@@ -112,7 +112,8 @@ all three stages at once, and seeing each hit's stage and mark.
 `npm run eldamo-lookup`, this repo's command line for a writer who has
 fetched Eldamo's data file, does that. It works in Sindarin unless
 `--language` names another language that the repo's settings define
-([The Languages](architecture.md#the-languages)). It lists the Sindarin,
+([The Languages](architecture.md#the-languages)), as they define Quenya
+([The Lexicon's Quenya](quenya.md#the-lexicons-quenya)). It lists the Sindarin,
 Noldorin and neo-Sindarin entries whose English gloss has a term, or
 whose Elvish form is a term, each on a line, Sindarin first, with its
 stage, its mark,

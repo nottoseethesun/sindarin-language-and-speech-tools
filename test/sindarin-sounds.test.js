@@ -1,9 +1,12 @@
 /**
- * Tests of the Sindarin sounds tool: the rules of `lib/sindarin-sounds.js`,
- * which give a Sindarin text its sounds, held to the rules of
- * `docs/pronouncing.md` and to the IPA file the repo keeps for
- * the worked example, the caption of a README banner; and its command line,
- * `bin/end-user/sindarin-sounds.js`, run as its user runs it.
+ * Tests of Sindarin's rules of spelling and sound,
+ * `lib/sindarin-sounds.js`, which give a Sindarin text its sounds, held to
+ * the rules of `docs/pronouncing.md` and to the IPA file the repo keeps
+ * for the worked example, the caption of a README banner; and of the
+ * sounds tool's command line, `bin/end-user/text-sounds.js`, run as its
+ * user runs it, in Sindarin and in the language `--language` names, with
+ * an owner's `config.json` of the test's own
+ * (`test/helpers/own-settings.js`).
  * @module test/sindarin-sounds.test
  */
 
@@ -15,12 +18,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  NoRuleError,
   soundsOfText,
   soundsOfWord,
   textAsEspeakCodes,
   textAsIpa,
 } from "../lib/sindarin-sounds.js";
+import { NoRuleError } from "../lib/spelling-sounds.js";
+import { ownSettingsEnv } from "./helpers/own-settings.js";
 
 /** The repo's top folder. */
 const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
@@ -65,17 +69,15 @@ function sindarinFile(name) {
  * Runs the command line from the repo's top folder.
  *
  * @param {string[]} args - Its arguments
+ * @param {object} [own] - What the owner's `config.json` holds: no settings, unless a test gives some
  * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
  */
-function run(args) {
-  return spawnSync(
-    process.execPath,
-    ["bin/end-user/sindarin-sounds.js", ...args],
-    {
-      cwd: REPO_TOP,
-      encoding: "utf8",
-    },
-  );
+function run(args, own = {}) {
+  return spawnSync(process.execPath, ["bin/end-user/text-sounds.js", ...args], {
+    cwd: REPO_TOP,
+    encoding: "utf8",
+    env: { ...process.env, ...ownSettingsEnv(own) },
+  });
 }
 
 describe("a Sindarin word's sounds", () => {
@@ -169,7 +171,7 @@ describe("a Sindarin text's sounds", () => {
   });
 });
 
-describe("the Sindarin sounds command line", () => {
+describe("the sounds tool's command line", () => {
   let folder;
   let textFile;
 
@@ -224,6 +226,38 @@ describe("the Sindarin sounds command line", () => {
     assert.match(
       refused.stderr,
       /^Error: no rule for the letter "q" in "quiz"/,
+    );
+  });
+
+  it("prints a text by the rules of the language --language names, and refuses a language the settings do not define and one with no rules of sounds", () => {
+    const quenya = path.join(folder, "quenya.txt");
+    fs.writeFileSync(quenya, "Elen síla lúmenna.\n");
+    const printed = run([quenya, "--language", "quenya"]);
+    assert.equal(printed.stderr, "");
+    assert.equal(printed.stdout, "ˈɛ.lɛn ˈsiː.la luːˈmɛn.na.\n");
+    assert.equal(
+      run([quenya, "--language", "quenya", "--format", "espeak"]).stdout,
+      "[['elen]] [[s'i:la]] [[lu:m'enna]].\n",
+    );
+    const none = run([quenya, "--language", "telerin"]);
+    assert.equal(none.status, 1);
+    assert.match(
+      none.stderr,
+      /argument 'telerin' is invalid\. Allowed choices are sindarin, quenya\./,
+    );
+    const telerin = {
+      name: "Telerin",
+      tag: "art-x-telerin",
+      kind: "an Elvish language of J. R. R. Tolkien's",
+      stages: [{ code: "t", name: "Telerin" }],
+    };
+    const ruleless = run([quenya, "--language", "telerin"], {
+      languages: { telerin },
+    });
+    assert.equal(ruleless.status, 1);
+    assert.equal(
+      ruleless.stderr,
+      "Error: No rules of sounds are written for Telerin: they are written for sindarin and quenya\n",
     );
   });
 });

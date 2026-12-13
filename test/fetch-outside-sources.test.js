@@ -29,13 +29,17 @@ import {
   keptPath,
   outsideFileAt,
   outsideFolder,
+  voiceOf,
 } from "../lib/outside-sources.js";
 
 /** The repo's top folder. */
 const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
 
-/** The manifest, which gives each outside source's version and rights. */
+/** The manifest that gives the lexicon's and the Welsh voice's version and rights. */
 const MANIFEST = "assets/sindarin/MANIFEST.md";
+
+/** The manifest that gives the Finnish voice's version and rights. */
+const QUENYA_MANIFEST = "assets/quenya/MANIFEST.md";
 
 /** The temp folders made and not yet removed. */
 const tempFolders = [];
@@ -321,11 +325,13 @@ describe("the fetch of the outside sources", () => {
 });
 
 describe("the files the repo pins", () => {
-  it("are Eldamo's data file and a Piper voice with its settings, each at one commit of the repository that publishes it, with its size and its SHA-256", () => {
+  it("are Eldamo's data file and, for Sindarin and for Quenya, a Piper voice with its settings, each at one commit of the repository that publishes it, with its size and its SHA-256", () => {
     assert.deepEqual(Object.keys(OUTSIDE_FILES), [
       "lexicon",
-      "voice",
-      "voiceSettings",
+      "sindarinVoice",
+      "sindarinVoiceSettings",
+      "quenyaVoice",
+      "quenyaVoiceSettings",
     ]);
     for (const file of Object.values(OUTSIDE_FILES)) {
       assert.match(
@@ -337,9 +343,26 @@ describe("the files the repo pins", () => {
       assert.equal(Number.isInteger(file.bytes) && file.bytes > 0, true);
       assert.notEqual(file.from, "");
     }
+    for (const language of ["sindarin", "quenya"]) {
+      assert.equal(
+        OUTSIDE_FILES[`${language}VoiceSettings`].name,
+        `${OUTSIDE_FILES[`${language}Voice`].name}.json`,
+      );
+    }
+  });
+
+  it("give each language that has a reading its voice, and name a language that has none", () => {
     assert.equal(
-      OUTSIDE_FILES.voiceSettings.name,
-      `${OUTSIDE_FILES.voice.name}.json`,
+      voiceOf({ key: "sindarin", name: "Sindarin" }).name,
+      "cy_GB-bu_tts-medium.onnx",
+    );
+    assert.equal(
+      voiceOf({ key: "quenya", name: "Quenya" }).name,
+      "fi_FI-harri-medium.onnx",
+    );
+    assert.throws(
+      () => voiceOf({ key: "telerin", name: "Telerin" }),
+      /^Error: No voice is pinned for Telerin: lib\/outside-sources\.js pins none, and --voice names one$/,
     );
   });
 
@@ -359,10 +382,19 @@ describe("the files the repo pins", () => {
     }
   });
 
-  it("are those the manifest names, with the lexicon's version and each large file's size", () => {
+  it("are those the manifests name, with the lexicon's version and each large file's size", () => {
     const manifest = fs.readFileSync(path.join(REPO_TOP, MANIFEST), "utf8");
     const megabytes = (file) => Math.round(file.bytes / 1e6);
-    const { lexicon, voice } = OUTSIDE_FILES;
+    const { lexicon, sindarinVoice: voice, quenyaVoice } = OUTSIDE_FILES;
+    const quenyaManifest = fs.readFileSync(
+      path.join(REPO_TOP, QUENYA_MANIFEST),
+      "utf8",
+    );
+    for (const words of [
+      `| \`${path.basename(quenyaVoice.name, ".onnx")}\`, a Piper voice`,
+      `, ${megabytes(quenyaVoice)} megabytes |`,
+    ])
+      assert.equal(quenyaManifest.includes(words), true, `it has "${words}"`);
     for (const words of [
       `| \`${lexicon.name}\`, `,
       `| ${lexicon.version}, as its first lines say |`,

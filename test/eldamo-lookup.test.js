@@ -37,12 +37,12 @@ const SAMPLE = "test/fixtures/eldamo-sample.xml";
 /** Eldamo's codes of Sindarin's stages, in the order the settings give them. */
 const SINDARIN_STAGES = Object.freeze(["s", "n", "ns"]);
 
-/** A second language, as an owner's `config.json` may define one. */
-const QUENYA = Object.freeze({
-  name: "Quenya",
-  tag: "qya",
-  kind: "an Elvish language of J. R. R. Tolkien's",
-  stages: [{ code: "q", name: "Quenya" }],
+/** A third language, as an owner's `config.json` may define one. */
+const PRIMITIVE = Object.freeze({
+  name: "Primitive Elvish",
+  tag: "art-x-elvish",
+  kind: "the first speech of J. R. R. Tolkien's Elves",
+  stages: [{ code: "p", name: "Primitive Elvish" }],
 });
 
 /**
@@ -253,37 +253,44 @@ describe("the lookup's command line", () => {
   });
 
   it("looks words up in the language --language names, of those the settings define, an owner's among them, and refuses one they do not define", () => {
-    const own = { languages: { quenya: QUENYA } };
-    const quenya = run(["--language", "quenya", "gloss", "moon"], SAMPLE, own);
+    const quenya = run(["--language", "quenya", "gloss", "moon"]);
     assert.equal(quenya.stderr, "");
     assert.equal(quenya.stdout, '=== moon\n q    isil  [n] "Moon"\n');
     assert.equal(
-      run(["gloss", "moon"], SAMPLE, own).stdout,
+      run(["gloss", "moon"]).stdout,
       '=== moon\n s    Ithil  [n] "Moon"\n',
     );
+    const own = { languages: { primitive: PRIMITIVE } };
+    const floor = '=== floor\n p    talam  [n] "floor"\n';
     assert.equal(
-      run(["gloss", "moon"], SAMPLE, { ...own, language: "quenya" }).stdout,
-      quenya.stdout,
+      run(["--language", "primitive", "gloss", "floor"], SAMPLE, own).stdout,
+      floor,
     );
-    const none = run(["--language", "quenya", "gloss", "moon"]);
+    assert.equal(
+      run(["gloss", "floor"], SAMPLE, { ...own, language: "primitive" }).stdout,
+      floor,
+    );
+    const none = run(["--language", "primitive", "gloss", "floor"]);
     assert.equal(none.status, 1);
     assert.equal(none.stdout, "");
     assert.match(
       none.stderr,
-      /option '--language <language>' argument 'quenya' is invalid\. Allowed choices are sindarin\./,
+      /option '--language <language>' argument 'primitive' is invalid\. Allowed choices are sindarin, quenya\./,
     );
   });
 
   it("lists the languages the settings define in its help, and stops on a config.json that its check refuses, though it still answers --help", () => {
-    const help = run(["--help"], SAMPLE, { languages: { quenya: QUENYA } });
+    const help = run(["--help"], SAMPLE, {
+      languages: { primitive: PRIMITIVE },
+    });
     assert.equal(help.status, 0);
     assert.match(
       help.stdout,
-      /\n {2}sindarin {2}Sindarin: s Sindarin, n Noldorin, ns neo-Sindarin\n {2}quenya {2}Quenya: q Quenya\n/,
+      /\n {2}sindarin {2}Sindarin: s Sindarin, n Noldorin, ns neo-Sindarin\n {2}quenya {2}Quenya: q Quenya, mq Middle Quenya, nq neo-Quenya\n {2}primitive {2}Primitive Elvish: p Primitive Elvish\n/,
     );
     assert.match(
       help.stdout,
-      /\(choices:\s+"sindarin",\s+"quenya",\s+default:\s+"sindarin"\)/,
+      /\(choices:\s+"sindarin",\s+"quenya",\s+"primitive",\s+default:\s+"sindarin"\)/,
     );
     const refused = run(["marks"], SAMPLE, { colour: "blue" });
     assert.equal(refused.status, 1);

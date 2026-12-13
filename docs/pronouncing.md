@@ -173,7 +173,7 @@ them.
 ### The Tool
 
 Working out the sounds and the stress of every word by hand is slow, and
-a slip is not seen until the text is heard. `npm run sindarin-sounds`,
+a slip is not seen until the text is heard. `npm run text-sounds`,
 this repo's command line for a writer who has a Sindarin text in a file,
 applies the rules of [The Sounds](#the-sounds) and [Stress](#stress) to
 each word and prints the text in one of three forms: in IPA, with a dot
@@ -183,7 +183,8 @@ as JSON, a text format for data that programs read, one object for each
 word with its IPA, its codes, its count of syllables and the number of its
 stressed syllable. [The command
 list](project-commands.md#the-tools) gives its options, and its
-rules are in `lib/sindarin-sounds.js`.
+rules are in `lib/sindarin-sounds.js`. With `--language quenya` it
+applies Quenya's rules, which [`quenya.md`](quenya.md#the-sounds) gives.
 
 Six things the tool decides that the rules leave open:
 
@@ -209,14 +210,15 @@ Six things the tool decides that the rules leave open:
 ### What Is Not Spoken
 
 A written caption holds marks and figures that a reading leaves out.
-Before the text is written as codes, the year in brackets, `(1937)`, is
-taken out, since a voice would read the figure in Welsh, and so are the
-quotation marks. The commas and full stops stay, and a colon is given as
+Before the text is written as codes, whatever stands in round brackets is
+taken out: in the example the year, `(1937)`, which a voice would read as
+a figure in Welsh, and in another caption a reference or a name given a
+second way. The quotation marks are taken out too. The commas and full stops stay, and a colon is given as
 a comma: the voice pauses at each.
 
 ### The Steps
 
-The reading is made by `npm run sindarin-reading`, this repo's command
+The reading is made by `npm run spoken-reading`, this repo's command
 line for a writer who has the voice's file, espeak-ng and ffmpeg on their
 computer: it speaks the Sindarin sentences of a gloss file with the Piper
 voice, raises the upper part of the voice's pitch range, and writes the
@@ -233,8 +235,8 @@ which the tool reads and checks, so that none is written in its code.
 
 ```bash
 npm run fetch-outside-sources
-node bin/end-user/sindarin-sounds.js ~/sindarin/sentences.txt --exceptions assets/sindarin/caption.names.json > assets/sindarin/caption.ipa.txt
-npm run sindarin-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
+node bin/end-user/text-sounds.js ~/sindarin/sentences.txt --exceptions assets/sindarin/caption.names.json > assets/sindarin/caption.ipa.txt
+npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
 ```
 
 The first command fetches the voice, unless it is already there. The
@@ -317,6 +319,9 @@ The example's is `assets/sindarin/caption.page.json`:
 | `heading` | The page's heading: the words of the README's link to the page. |
 | `introduction` | A sentence or more, above the player, saying what the caption describes and where it stands. |
 | `voice_note` | A sentence or more, beneath the player, on whose voice is heard and what of the written caption it leaves out. |
+| `voice` | The name of the voice the reading was made with, such as `cy_GB-bu_tts-medium`. |
+| `voice_address` | The address the page links the voice's name to. |
+| `voice_credit` | What the voice is, and the recordings it was made from, with their licence: the words that follow the voice's name among the page's sources. |
 | `lead` | The words that introduce the caption in its language, up to their colon, as the README's caption has them. |
 | `audio` | The name the reading takes beside the page: the name of an MP3 file, with no folder. |
 

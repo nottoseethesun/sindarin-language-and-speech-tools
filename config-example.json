@@ -6,9 +6,37 @@
       "tag": "sjn",
       "kind": "an Elvish language of J. R. R. Tolkien's",
       "stages": [
-        { "code": "s", "name": "Sindarin" },
-        { "code": "n", "name": "Noldorin" },
-        { "code": "ns", "name": "neo-Sindarin" }
+        {
+          "code": "s",
+          "name": "Sindarin"
+        },
+        {
+          "code": "n",
+          "name": "Noldorin"
+        },
+        {
+          "code": "ns",
+          "name": "neo-Sindarin"
+        }
+      ]
+    },
+    "quenya": {
+      "name": "Quenya",
+      "tag": "qya",
+      "kind": "an Elvish language of J. R. R. Tolkien's",
+      "stages": [
+        {
+          "code": "q",
+          "name": "Quenya"
+        },
+        {
+          "code": "mq",
+          "name": "Middle Quenya"
+        },
+        {
+          "code": "nq",
+          "name": "neo-Quenya"
+        }
       ]
     }
   }

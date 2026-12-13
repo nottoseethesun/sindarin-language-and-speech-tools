@@ -9,6 +9,10 @@ api-keys.json.tmp
 # tool works in when none is named
 /config.json
 
+# The repo's site on GitHub Pages, as `npm run listening-page` builds it
+# for a look at it before a push: the workflow pages.yml builds it anew
+_site/
+
 # The outside sources the tools read, which `npm run fetch-outside-sources`
 # fetches: Eldamo's data file, and a Piper voice with its settings. Others
 # hold rights in them, so no commit holds them

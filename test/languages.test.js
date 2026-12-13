@@ -32,12 +32,24 @@ const SINDARIN = Object.freeze({
   ],
 });
 
-/** A second language, as an owner's `config.json` may define one. */
+/** Quenya, as the shipped defaults define it. */
 const QUENYA = Object.freeze({
   name: "Quenya",
   tag: "qya",
   kind: "an Elvish language of J. R. R. Tolkien's",
-  stages: [{ code: "q", name: "Quenya" }],
+  stages: [
+    { code: "q", name: "Quenya" },
+    { code: "mq", name: "Middle Quenya" },
+    { code: "nq", name: "neo-Quenya" },
+  ],
+});
+
+/** A third language, as an owner's `config.json` may define one. */
+const TELERIN = Object.freeze({
+  name: "Telerin",
+  tag: "art-x-telerin",
+  kind: "an Elvish language of J. R. R. Tolkien's",
+  stages: [{ code: "t", name: "Telerin" }],
 });
 
 describe("the languages the settings define", () => {
@@ -65,10 +77,10 @@ describe("the languages the settings define", () => {
     return file;
   }
 
-  it("are Sindarin alone in the shipped defaults, with its three stages, and Sindarin is the language a tool works in when none is named", () => {
+  it("are Sindarin and Quenya in the shipped defaults, each with its three stages, and Sindarin is the language a tool works in when none is named", () => {
     assert.deepEqual(readShippedSettings(), {
       language: "sindarin",
-      languages: { sindarin: SINDARIN },
+      languages: { sindarin: SINDARIN, quenya: QUENYA },
     });
   });
 
@@ -86,35 +98,43 @@ describe("the languages the settings define", () => {
       () =>
         readShippedSettings(
           written("other.json", {
-            language: "quenya",
+            language: "telerin",
             languages: { sindarin: SINDARIN },
           }),
         ),
-      /^Error: config-example\.json → language must be one of the languages defined \(sindarin\); it is "quenya"$/,
+      /^Error: config-example\.json → language must be one of the languages defined \(sindarin\); it is "telerin"$/,
     );
   });
 
-  it("gain each language an owner's config.json defines, the shipped ones kept, and take its language as the one to work in", () => {
+  it("gain each language an owner's config.json defines, the shipped ones kept or replaced whole, and take its language as the one to work in", () => {
     const shipped = readShippedSettings();
     assert.deepEqual(
       readSettings(
         shipped,
         written("own.json", {
-          language: "quenya",
-          languages: { quenya: QUENYA },
+          language: "telerin",
+          languages: { telerin: TELERIN },
         }),
       ),
       {
-        language: "quenya",
-        languages: { sindarin: SINDARIN, quenya: QUENYA },
+        language: "telerin",
+        languages: { sindarin: SINDARIN, quenya: QUENYA, telerin: TELERIN },
       },
     );
     assert.deepEqual(
       readSettings(
         shipped,
-        written("more.json", { languages: { quenya: QUENYA } }),
+        written("more.json", { languages: { telerin: TELERIN } }),
       ).language,
       "sindarin",
+    );
+    const lateQuenya = { ...QUENYA, stages: [{ code: "q", name: "Quenya" }] };
+    assert.deepEqual(
+      readSettings(
+        shipped,
+        written("less.json", { languages: { quenya: lateQuenya } }),
+      ).languages,
+      { sindarin: SINDARIN, quenya: lateQuenya },
     );
     assert.deepEqual(
       readSettings(shipped, path.join(folder, "none.json")),
@@ -148,8 +168,8 @@ describe("the languages the settings define", () => {
         ].every((problem) => message.split("\n").includes(problem)),
     );
     assert.throws(
-      () => readSettings(shipped, written("far.json", { language: "quenya" })),
-      /^Error: config\.json → language must be one of the languages defined \(sindarin\); it is "quenya"$/,
+      () => readSettings(shipped, written("far.json", { language: "telerin" })),
+      /^Error: config\.json → language must be one of the languages defined \(sindarin, quenya\); it is "telerin"$/,
     );
     assert.throws(
       () => readSettings(shipped, written("broken.json", "{ not json")),
@@ -190,7 +210,7 @@ describe("the languages the settings define", () => {
     );
     assert.equal(
       languagesHelp(settings),
-      "  sindarin  Sindarin: s Sindarin, n Noldorin, ns neo-Sindarin\n  quenya  Quenya: q Quenya",
+      "  sindarin  Sindarin: s Sindarin, n Noldorin, ns neo-Sindarin\n  quenya  Quenya: q Quenya, mq Middle Quenya, nq neo-Quenya",
     );
   });
 });

@@ -2,13 +2,15 @@
 
 How the three tools work, with the command that fetches the outside
 sources two of them read and the one that builds a web page for a
-reading: what each reads, what it does with it, and what it writes. The tools are for Sindarin, an Elvish language of J. R. R.
-Tolkien's. For the files, the gates and the tests, see
-[`docs/engineering.md`](engineering.md); for every command, see
-[`docs/project-commands.md`](project-commands.md); for how the tools are
-used to put a text into Sindarin and to speak it, see
+reading: what each reads, what it does with it, and what it writes. The
+tools are for the languages J. R. R. Tolkien invented, and work today in
+two of his Elvish ones, Sindarin and Quenya. For the files, the gates and
+the tests, see [`docs/engineering.md`](engineering.md); for every
+command, see [`docs/project-commands.md`](project-commands.md); for how
+the tools are used to put a text into Sindarin and to speak it, see
 [`docs/translating.md`](translating.md) and
-[`docs/pronouncing.md`](pronouncing.md).
+[`docs/pronouncing.md`](pronouncing.md); and for what is Quenya's own,
+[`docs/quenya.md`](quenya.md).
 
 ---
 
@@ -39,8 +41,8 @@ tool's name in `lib/`, made of functions the tests call directly.
 | Tool | Command line | Module |
 | ---- | ------------ | ------ |
 | The lookup | `bin/end-user/eldamo-lookup.js` | `lib/eldamo-lookup.js` |
-| The sounds tool | `bin/end-user/sindarin-sounds.js` | `lib/sindarin-sounds.js` |
-| The reading tool | `bin/end-user/sindarin-reading.js` | `lib/sindarin-reading.js`, with `lib/sindarin-sounds.js` |
+| The sounds tool | `bin/end-user/text-sounds.js` | `lib/spelling-sounds.js`, with each language's rules: `lib/sindarin-sounds.js` and `lib/quenya-sounds.js`, which `lib/language-sounds.js` gives by language |
+| The reading tool | `bin/end-user/spoken-reading.js` | `lib/spoken-reading.js`, with the sounds tool's modules |
 | The fetch of the outside sources | `bin/end-user/fetch-outside-sources.js` | `lib/fetch-outside-sources.js`, with `lib/outside-sources.js` |
 | The builder of a listening page | `bin/end-user/listening-page.js` | `lib/listening-page.js` |
 
@@ -68,18 +70,24 @@ such as `sindarin`:
 | `stages` | The stages of the language that Eldamo files its words under, each with Eldamo's code and its name. The first is the language's own: it is listed first, and its grammar articles are the ones printed. | The lookup. |
 
 The settings also name, as `language`, the key of the language a tool
-works in when it is not told. The lookup and the page builder take
-another with `--language`, whose choices are the keys the settings
-define. The sounds tool and the reading tool take no language: their
-rules and their voice are Sindarin's, in code, and a second language
-would need rules and a voice of its own before either could work in it.
+works in when it is not told. Each of the four tools takes another with
+`--language`, whose choices are the keys the settings define.
+
+For the lookup and the page builder a language's settings are all it
+takes, so either works in any language the settings define. The sounds
+tool and the reading tool need more, which is code: the language's rules
+of spelling and sound, a module of its own ([The Sounds](#the-sounds)),
+and, for a reading, a voice trained on the sounds those rules write
+([The Reading](#the-reading)). Two languages have both, Sindarin and
+Quenya, the two the shipped settings define. Either tool refuses a
+language that has no rules, and names those that have.
 
 The settings are read from two files at the repo's top folder, as every
 tool of the owner's projects reads its settings
 ([Files on Disk](engineering.md#files-on-disk)). `config-example.json`,
 which git keeps, holds the shipped defaults and must hold every setting,
-so no default is written in a tool's code: it defines Sindarin, and names
-it as the language to work in. The owner's `config.json`, which git
+so no default is written in a tool's code: it defines Sindarin and
+Quenya, and names Sindarin as the language to work in. The owner's `config.json`, which git
 ignores and which may be missing, is laid over it: its `language`
 replaces the shipped one, and each language it defines is added to the
 shipped ones, or replaces the one of its key whole. So a language whose
@@ -97,17 +105,20 @@ file's problems, one to a line.
 
 Two of the tools read a file that is another's work. The lookup reads
 Eldamo's data file, and the reading tool a Piper voice, which is a model's
-file with its settings in a second file. The repo keeps no copy of the
-three files, since others hold rights in them
+file with its settings in a second file: one voice for Sindarin and one
+for Quenya. The repo keeps no copy of the five files, since others hold
+rights in them
 ([the manifest](../assets/sindarin/MANIFEST.md#outside-sources) gives
-those rights). `lib/outside-sources.js` pins one version of each instead:
+those rights, and [the Quenya example's](../assets/quenya/MANIFEST.md#the-voice)
+those in its voice). `lib/outside-sources.js` pins one version of each
+instead:
 the file's address at one commit of the repository that publishes it,
-Eldamo's on GitHub and the voice's on Hugging Face, a website that hosts
+Eldamo's on GitHub and the voices' on Hugging Face, a website that hosts
 models, with the file's size and its SHA-256, the checksum that changes
 when any byte of a file does. An address at a commit gives the same file
 however the repository changes afterwards.
 
-`npm run fetch-outside-sources` puts the three files in
+`npm run fetch-outside-sources` puts the five files in
 `outside-sources/` at the repo's top folder, which git ignores. For each
 file in turn, `runFetchOutsideSources`:
 
@@ -123,8 +134,9 @@ file in turn, `runFetchOutsideSources`:
 A file that fails does not stop the others: the command goes on to the
 next, and ends with exit code 1 when any failed. The lookup's
 `--data-file` and the reading tool's `--voice` take the files of that
-folder unless they name another, and a tool whose file is not there names
-the command that fetches it.
+folder unless they name another, the reading tool the voice pinned for
+its text's language, and a tool whose file is not there names the command
+that fetches it.
 
 A new version of a source is taken by changing its pins, and its version
 and size in the manifest, which a test holds to the pins.
@@ -162,16 +174,28 @@ names are asked for.
 
 ## The Sounds
 
-Sindarin's spelling gives each letter, or pair of letters, one sound, and
-a word's stress follows from the weight of its syllables
-([The Sounds](pronouncing.md#the-sounds), [Stress](pronouncing.md#stress)).
-`soundsOfWord` applies those rules in three moves. It reads the word's
-letters into segments, each a vowel or a consonant, taking two letters
-that spell one sound together. It finds where each syllable starts and
-which one is stressed: the first of two; of more, the second from the end
-when that syllable is heavy, else the third. It then writes the segments
-out twice: in the International Phonetic Alphabet (IPA), and as the
-phoneme codes of the Welsh voice of espeak-ng, a speech synthesizer.
+Tolkien's spelling of his Elvish languages gives each letter, or pair of
+letters, one sound, and a word's stress follows from the weight of its
+syllables. The letters and their sounds are a language's own:
+Sindarin's are in [`pronouncing.md`](pronouncing.md#the-sounds), and
+Quenya's in [`quenya.md`](quenya.md#the-sounds). The rule of stress is
+one for both ([Stress](pronouncing.md#stress)).
+
+The code is divided the same way. A language's module, `lib/sindarin-sounds.js`
+or `lib/quenya-sounds.js`, holds its letters, the sound each spells, and
+what a voice of espeak-ng, a speech synthesizer, calls each sound: the
+Welsh voice for Sindarin, and the Finnish one for Quenya, each the voice
+the language's neural voice was trained on. It hands them over as one
+object of rules, and `lib/language-sounds.js` gives a language's rules by
+its key. `lib/spelling-sounds.js` holds what the two share.
+
+Its `soundsOfWord` applies a language's rules in three moves. It reads
+the word's letters into segments, each a vowel or a consonant, taking two
+letters that spell one sound together. It finds where each syllable
+starts and which one is stressed: the first of two; of more, the second
+from the end when that syllable is heavy, else the third. It then writes
+the segments out twice: in the International Phonetic Alphabet (IPA), and
+as the phoneme codes of the rules' voice of espeak-ng.
 
 `textAsIpa` and `textAsEspeakCodes` put each word of a text through it
 and keep the text's punctuation. A word in the exceptions the caller
@@ -180,20 +204,29 @@ listed for it.
 
 ## The Reading
 
-A reading is made by a neural voice, a Piper voice of Welsh speakers,
-which takes a string of sounds rather than spelling, written as
-espeak-ng writes the sounds of Welsh ([The Voice](pronouncing.md#the-voice)).
-The reading tool makes that string, has the voice speak it, and then
-changes the pitch of what was spoken. `lib/sindarin-reading.js` holds
-every step that needs no outside program, and the command line runs the
-three programs.
+A reading is made by a neural voice, a Piper voice, which takes a string
+of sounds rather than spelling, written as espeak-ng writes the sounds of
+the language the voice was trained on: Welsh for the voice that reads
+Sindarin ([The Voice](pronouncing.md#the-voice)), and Finnish for the one
+that reads Quenya ([The Voice](quenya.md#the-voice)). The reading tool
+makes that string, has the voice speak it, and then changes the pitch of
+what was spoken, when the reading's figures say so.
+`lib/spoken-reading.js` holds every step that needs no outside program,
+and the command line runs the three programs.
 
-1. `spokenRuns` cuts each sentence into runs of words, each ended by its
-   mark of punctuation, without the year in brackets or the quotation
-   marks. The sounds module gives each run's phoneme codes, and espeak-ng
-   prints the codes as IPA.
-2. `inWelshVowels` gives the vowels the forms the voice was trained on,
-   and `phonemeIds` turns the sounds into the numbers the voice takes.
+1. `sentencesOf` takes the gloss's sentences in the reading's language,
+   and `spokenRuns` cuts each into runs of words, each ended by its mark
+   of punctuation, without the quotation marks or what stands in round
+   brackets, such as a year or a reference. The language's rules give
+   each run's phoneme codes, and espeak-ng prints the codes as IPA, with
+   the voice of its own that the rules are written for.
+2. `inVoiceForms` gives the sounds the forms the Piper voice was trained
+   on, which for the Welsh voice changes some vowels (`inWelshVowels`)
+   and for the Finnish one changes nothing. `speakerOf` checks that the
+   Piper voice was trained on that voice of espeak-ng's, and finds the
+   reading's speaker among the voice's, or none for a voice of one
+   speaker. `phonemeIds` turns the sounds into the numbers the voice
+   takes.
 3. onnxruntime-node, a package that runs such a model, speaks each
    sentence. The command line loads it only when a reading is made, so
    `--help` and a refused argument do not wait for it. `wavOf` joins the
@@ -225,16 +258,14 @@ project to copy into its repo. It publishes nothing.
 The page is `assets/listening-page/index.html`. It holds what is the same
 for every caption: its layout, for a light screen and a dark one; one
 player with its controls, which plays nothing until its play button is
-pressed; the credits of the lexicon and of the voice the repo pins, so
-that a reading made with another voice needs that credit changed in its
-page; and no script. It keeps a name between `{{` and `}}` where each
-caption's own value goes. The builder takes the language's name, its tag
-and its kind from the settings ([The Languages](#the-languages)), and the
-other values from three files:
+pressed; the credit of the lexicon; and no script. It keeps a name
+between `{{` and `}}` where each caption's own value goes. The builder
+takes the language's name, its tag and its kind from the settings
+([The Languages](#the-languages)), and the other values from three files:
 
-- the page file, a JSON file of the page's own words, which
-  `readPageWords` checks against `PAGE_SCHEMA`
-  ([Files on Disk](engineering.md#files-on-disk));
+- the page file, a JSON file of the page's own words, the credit of the
+  reading's voice among them, which `readPageWords` checks against
+  `PAGE_SCHEMA` ([Files on Disk](engineering.md#files-on-disk));
 - the caption's gloss, from which `readCaption` takes the sentences in
   the language, each under the language's key, and the English each
   renders, each joined by one space;
