@@ -63,8 +63,10 @@ Paul Strack's lexicon of Tolkien's languages, an outside work published
 at `eldamo.org`, which gives each word with its meaning, its mark for how
 far it is attested, and the page of each source that has it. Eldamo
 publishes all of it as one file, `eldamo-data.xml`. The repo keeps no
-copy of it: [the manifest](../assets/sindarin/MANIFEST.md#the-lexicon)
-gives its address, its licence and the version this work used.
+copy of it: a command fetches the version this work used
+([Looking a Word Up](#looking-a-word-up)), and
+[the manifest](../assets/sindarin/MANIFEST.md#the-lexicon) gives its
+address and its licence.
 
 ### Languages and Marks
 
@@ -108,7 +110,7 @@ which Eldamo's page on its notation does not define.
 Finding the Sindarin for an English word means searching the meanings of
 all three stages at once, and seeing each hit's stage and mark.
 `npm run eldamo-lookup`, this repo's command line for a writer who has
-downloaded `eldamo-data.xml`, does that. It lists the Sindarin, Noldorin
+fetched Eldamo's data file, does that. It lists the Sindarin, Noldorin
 and neo-Sindarin entries whose English gloss has a term, or whose Elvish
 form is a term, each on a line, Sindarin first, with its stage, its mark,
 the word Eldamo recommends instead after `⚠`, and the mutated and plural
@@ -116,22 +118,28 @@ forms the sources attest. It also prints Eldamo's articles on Sindarin
 grammar, which the same file holds, and counts the entries under each
 mark. [The command list](project-commands.md#the-tools) gives its options.
 
-The data file is kept in a folder outside the repo, here `~/eldamo/`: the
-repo keeps no copy of it, and the repo's checks read every file in its
-folders.
+The data file is fetched first, once in a copy of the repo.
+`npm run fetch-outside-sources`, this repo's command for the outside
+sources its tools read, puts it in `outside-sources/` at the repo's top
+folder, where the lookup reads it, and checks that it is the version this
+repo pins ([The Outside Sources](architecture.md#the-outside-sources)).
+Git ignores that folder, so no commit holds the file.
 
 ```bash
-npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml gloss moon waterfall
-npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml word talan --notes
-npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml word Imladris --names
-npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml grammar "soft mutation"
+npm run fetch-outside-sources
+npm run eldamo-lookup -- gloss moon waterfall
+npm run eldamo-lookup -- word talan --notes
+npm run eldamo-lookup -- word Imladris --names
+npm run eldamo-lookup -- grammar "soft mutation"
 ```
 
-The first command lists the words that mean moon, then those that mean
-waterfall. The second shows the entries of `talan`, one for each stage
-that has the word, with their sources and Eldamo's notes. The third shows
-the entry of a name: a listing leaves names and phrases out unless
-`--names` is given. The fourth prints one grammar article.
+The first command fetches the data file, with the voice that the reading
+tool of [`pronouncing.md`](pronouncing.md) speaks with. The second lists
+the words that mean moon, then those that mean waterfall. The third shows
+the entries of `talan`, one for each stage that has the word, with their
+sources and Eldamo's notes. The fourth shows the entry of a name: a
+listing leaves names and phrases out unless `--names` is given. The
+fifth prints one grammar article.
 
 A term is matched as text, never as a pattern. A gloss must have it as a
 whole word, in any letter case, and an Elvish form must be it, with or

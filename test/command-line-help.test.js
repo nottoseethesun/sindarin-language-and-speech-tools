@@ -8,12 +8,12 @@
  * the owner's repo of code his projects share, so every repo holds its help
  * to the same rule. Each command line runs in a child process, from the
  * repo's top folder, with no way to the owner's keys; a help is printed
- * before any file is read. `commandLines` lists the three tools, in
- * `bin/end-user/`, and the bins of crypto-price-fetchers the npm targets
- * run: its versions tool, which `npm run github-project-deps` runs, and
- * `run-actionlint`, which the lint and `npm run audit:actionlint` run. A
- * second test holds the list to the repo, so a command line added later is
- * held to the rule too.
+ * before any file is read. `commandLines` lists the three tools and the
+ * fetch of the outside sources, in `bin/end-user/`, and the bins of
+ * crypto-price-fetchers the npm targets run: its versions tool, which
+ * `npm run github-project-deps` runs, and `run-actionlint`, which the lint
+ * and `npm run audit:actionlint` run. A second test holds the list to the
+ * repo, so a command line added later is held to the rule too.
  */
 
 import { describe, it } from "node:test";
@@ -70,10 +70,19 @@ function commandLines() {
     { file: "bin/end-user/eldamo-lookup.js", command: [] },
     { file: "bin/end-user/sindarin-sounds.js", command: [] },
     { file: "bin/end-user/sindarin-reading.js", command: [] },
+    { file: "bin/end-user/fetch-outside-sources.js", command: [] },
     { file: bins["github-project-deps"], command: [] },
     { file: bins["run-actionlint"], command: [] },
   ];
 }
+
+/**
+ * The modules that declare a command for a command line run from another
+ * file, by the file node runs.
+ */
+const COMMAND_MODULES = Object.freeze({
+  "lib/fetch-outside-sources.js": "bin/end-user/fetch-outside-sources.js",
+});
 
 describe("every command line's help", () => {
   for (const commandLine of commandLines()) {
@@ -113,7 +122,7 @@ describe("the list of command lines", () => {
     }
     for (const file of filesUsingCommander(REPO_TOP))
       assert.ok(
-        listed.has(file),
+        listed.has(file) || listed.has(COMMAND_MODULES[file]),
         `${file} declares a command; list its command line`,
       );
   });

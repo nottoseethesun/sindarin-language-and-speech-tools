@@ -3,7 +3,9 @@
  * the matching of `lib/eldamo-lookup.js`, and its command line,
  * `bin/end-user/eldamo-lookup.js`, run as its user runs it, against a
  * sample in the form of Eldamo's file, `test/fixtures/eldamo-sample.xml`,
- * written for these tests. The repo keeps no copy of Eldamo's own file.
+ * written for these tests and named with `--data-file`. The repo keeps no
+ * copy of Eldamo's own file, and no test reads the copy
+ * `npm run fetch-outside-sources` fetches.
  * @module test/eldamo-lookup.test
  */
 
@@ -52,14 +54,14 @@ function entry(stage, word) {
 /**
  * Runs the command line on the sample, from the repo's top folder.
  *
- * @param {string[]} args - What follows the data file
+ * @param {string[]} args - The command and what follows it
  * @param {string} [dataFile] - The data file, the sample unless another is named
  * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
  */
 function run(args, dataFile = SAMPLE) {
   return spawnSync(
     process.execPath,
-    ["bin/end-user/eldamo-lookup.js", dataFile, ...args],
+    ["bin/end-user/eldamo-lookup.js", "--data-file", dataFile, ...args],
     { cwd: REPO_TOP, encoding: "utf8" },
   );
 }
@@ -212,7 +214,7 @@ describe("the lookup's command line", () => {
     );
   });
 
-  it("ends with exit code 1 when nothing is found, for terms that do not fit the command, and for a data file it cannot read", () => {
+  it("ends with exit code 1 when nothing is found, for terms that do not fit the command, and for a data file that is not there, naming the command that fetches it", () => {
     const none = run(["word", "zzz"]);
     assert.equal(none.status, 1);
     assert.equal(none.stdout, "=== zzz\n   (none)\n");
@@ -223,6 +225,9 @@ describe("the lookup's command line", () => {
     assert.equal(run(["marks", "extra"]).status, 1);
     const missing = run(["marks"], "test/fixtures/none.xml");
     assert.equal(missing.status, 1);
-    assert.match(missing.stderr, /^Error: .*none\.xml/);
+    assert.equal(
+      missing.stderr,
+      "Error: There is no file test/fixtures/none.xml: npm run fetch-outside-sources fetches the copy this repo pins, and --data-file names another.\n",
+    );
   });
 });

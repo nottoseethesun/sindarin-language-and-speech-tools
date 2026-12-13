@@ -58,14 +58,18 @@ commit, and `-- release` to its latest release.
 
 The tools read these files. Git, the version-control program that keeps
 the repo's history, keeps those that are the repo's own work. The others
-are outside sources, which the user fetches and keeps in a folder outside
-the repo; [the manifest](../assets/sindarin/MANIFEST.md#outside-sources)
-gives the address of each.
+are outside sources, which `npm run fetch-outside-sources` fetches into
+`outside-sources/` at the repo's top folder
+([The Outside Sources](architecture.md#the-outside-sources)). Git ignores
+that folder, and Prettier and secretlint pass over it.
+[The manifest](../assets/sindarin/MANIFEST.md#outside-sources) gives the
+version and the rights of each source.
 
 | File | In git | What it holds |
 | ---- | ------ | ------------- |
-| `eldamo-data.xml` | no | The lexicon of Eldamo, which the lookup reads: every entry and every grammar article, in one xml file. |
-| a Piper voice's `.onnx` file, and the file of the same name with `.json` after it | no | The neural voice the reading tool speaks with, and its settings: its samples a second, its speakers, and the number of each sound it takes. |
+| `outside-sources/eldamo-data.xml` | no | The lexicon of Eldamo, which the lookup reads unless `--data-file` names another copy: every entry and every grammar article, in one xml file. |
+| `outside-sources/cy_GB-bu_tts-medium.onnx`, and the file of the same name with `.json` after it | no | The Piper voice the reading tool speaks with unless `--voice` names another, and its settings: its samples a second, its speakers, and the number of each sound it takes. |
+| `lib/outside-sources.js` | yes | The pins of those three files: the address of each at one commit of the repository that publishes it, its size and its SHA-256, which the fetch holds each download to. |
 | `assets/sindarin/caption.reading.json` | yes | The figures of the worked example's reading, which the reading tool takes with `--figures`: speaker, pace, pauses, loudness, rise, and the form of the MP3 file. `readFigures` checks the file against `FIGURES_SCHEMA` in `lib/sindarin-reading.js`: a figure left out, a key that is no figure or a value of the wrong kind stops the run, with every problem listed. |
 | `assets/sindarin/caption.gloss.json` | yes | The worked example's Sindarin sentences, which the reading tool takes with `--gloss` and speaks. |
 | `assets/sindarin/caption.names.json` | yes | The words of the worked example that are not spelt by Sindarin's rules, each with its sounds, which the sounds tool and the reading tool take with `--exceptions`. |
@@ -109,15 +113,18 @@ It runs five tools in turn:
 
 The tests are in `test/`, on Node's test runner. They ask nothing outside
 the computer, and rely on no outside source or program: not Eldamo's data
-file, a voice, espeak-ng or ffmpeg.
+file, a voice, espeak-ng or ffmpeg. The fetch of the outside sources is
+run with a stand-in for Node's fetch, so no test downloads a file, and no
+test reads `outside-sources/`.
 
 | Test | What it covers |
 | ---- | -------------- |
-| `eldamo-lookup.test.js` | The lookup: the entries read from a sample in the form of Eldamo's data file, those of the three stages alone, each with its sources, attested forms, notes, mark and the word Eldamo recommends instead; xml with a tag or a comment that never ends refused; a gloss found by a whole word and an Elvish form found whole, or either in part when asked; names and grammar articles left out of a listing; an entry's line; the grammar articles and the counts under each mark; and the command line, its listings and its exit code of 1 when nothing is found, for terms that do not fit the command and for a data file it cannot read. |
+| `eldamo-lookup.test.js` | The lookup: the entries read from a sample in the form of Eldamo's data file, those of the three stages alone, each with its sources, attested forms, notes, mark and the word Eldamo recommends instead; xml with a tag or a comment that never ends refused; a gloss found by a whole word and an Elvish form found whole, or either in part when asked; names and grammar articles left out of a listing; an entry's line; the grammar articles and the counts under each mark; and the command line, run on the sample with `--data-file`, its listings and its exit code of 1 when nothing is found, for terms that do not fit the command and for a data file that is not there, which names the command that fetches it. |
 | `sindarin-sounds.test.js` | The sounds tool: a word's sounds by the rules of `docs/pronouncing.md`, its consonants, its stress by the weight of its syllables, its diphthongs, the short words with no stress and the apostrophe of a lost g, in IPA and in the codes of espeak-ng's Welsh voice; a word the exceptions list, and one with a letter the rules do not cover, refused; a text's punctuation kept; the worked example's sentences giving `assets/sindarin/caption.ipa.txt` as the repo keeps it; and the command line, its three forms and its refusals, each with exit code 1. |
-| `sindarin-reading.test.js` | The reading tool: the steps of `lib/sindarin-reading.js` that need no outside program, the runs of words a sentence is spoken in, the vowels in a Welsh voice's forms, the numbers a voice takes for its sounds, a WAV file written and read back, the pitch of a tone found and none in silence, the rise of the pitch at the voice's high points alone, and the commands for ffmpeg's rubberband filter; the figures of the worked example's reading read, and a file that leaves a figure out, has one of the wrong kind or has a key that is no figure, refused; and the command line ending with exit code 1 for a voice that is not there, before it runs an outside program. |
+| `sindarin-reading.test.js` | The reading tool: the steps of `lib/sindarin-reading.js` that need no outside program, the runs of words a sentence is spoken in, the vowels in a Welsh voice's forms, the numbers a voice takes for its sounds, a WAV file written and read back, the pitch of a tone found and none in silence, the rise of the pitch at the voice's high points alone, and the commands for ffmpeg's rubberband filter; the figures of the worked example's reading read, and a file that leaves a figure out, has one of the wrong kind or has a key that is no figure, refused; and the command line ending with exit code 1, naming the command that fetches a voice, for a voice that is not there and for one with no settings file beside it, before it runs an outside program. |
+| `fetch-outside-sources.test.js` | The fetch of the outside sources, its command line run with a stand-in fetch, stand-in files and a temp folder: each file fetched into a folder the command makes, checked against its SHA-256 and kept, and kept as it is by a later run, which asks for nothing; a kept file that has changed fetched again; a download whose SHA-256 or size is not the one written for it refused, with nothing of it kept, the other files fetched and exit code 1; a failed download named by its address, and one not complete in time by its service; its help, and its refusal of an argument. The pins of `lib/outside-sources.js`: each file at one commit of the repository that publishes it, with its size and its SHA-256, kept in `outside-sources/`, which git ignores, and named in the manifest with the lexicon's version and each large file's size. And a tool's refusal of an outside file that is not there, with the command that fetches it. |
 | `caption-example.test.js` | The worked example in `assets/sindarin/`: the record of its words holds each word of the gloss's Sindarin sentences and no other, each sentence has its literal reading and the English it renders, and the reading is an audio file. |
-| `command-line-help.test.js` | Every command line's help, `--help` and `-h`, and its help into a pipe closed before it is written, which must end with exit code 0 and nothing on stderr: the three tools', and those of the bins of crypto-price-fetchers the npm targets run, its versions tool and `run-actionlint`, each with its options, examples and exit codes, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/command-line-help`); and that its list holds every command line the repo runs. |
+| `command-line-help.test.js` | Every command line's help, `--help` and `-h`, and its help into a pipe closed before it is written, which must end with exit code 0 and nothing on stderr: the three tools', that of the fetch of the outside sources, and those of the bins of crypto-price-fetchers the npm targets run, its versions tool and `run-actionlint`, each with its options, examples and exit codes, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/command-line-help`); and that its list holds every command line the repo runs. |
 | `repo-checks.test.js` | The repo's tracked files, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/repo-checks`): every EVM address in EIP-55's form, of which the repo has none, every npm target named in `docs/project-commands.md`, every test file and helper named in this doc or `CLAUDE.md`, every link in a doc pointing at a file, folder or heading the repo keeps, and every path in a code span that starts at the doc's own folder, at a file or folder it keeps, and no committed `config.json`. |
 | `dependencies.test.js` | crypto-price-fetchers installed from GitHub, following its main branch or its latest release, `npm run github-project-deps` running its versions tool, and the three packages the tools run on listed as dependencies. |
 
@@ -161,7 +168,7 @@ by name, and the rest of its file runs.
 A file nothing in the repo uses is dead code. knip finds such a file: it
 follows the imports from each entry point, a file that a program or a test
 starts from, and reports any file it never reaches. `npm run knip:files`
-fails on one, as in LP Ranger. The three command lines are started by
+fails on one, as in LP Ranger. The four command lines are started by
 their paths rather than imported, so `knip.json` names them as entry
 points, with the security config and the tests. Unused exports are not
 gated.

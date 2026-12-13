@@ -14,16 +14,23 @@
  * the three outside programs: espeak-ng, which prints the codes as the
  * sounds of its Welsh voice; the Piper voice, a model that
  * onnxruntime-node runs, loaded only when a reading is made; and ffmpeg,
- * which raises the pitch and writes the MP3. It sets the run to end
- * quietly when the program reading its output stops reading.
+ * which raises the pitch and writes the MP3. The voice is the one
+ * `npm run fetch-outside-sources` keeps (`lib/outside-sources.js`),
+ * unless `--voice` names another. It sets the run to end quietly when
+ * the program reading its output stops reading.
  */
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Command } from "commander";
+import { Command, Option } from "commander";
 import { endQuietlyWhenOutputCloses } from "crypto-price-fetchers/lib/closed-output";
+import {
+  OUTSIDE_FILES,
+  keptPath,
+  outsideFileAt,
+} from "../../lib/outside-sources.js";
 import {
   inWelshVowels,
   phonemeIds,
@@ -45,23 +52,25 @@ const RAISE_FILTERS =
 const HELP_AFTER = `
 The voice is a Piper voice of Welsh speakers, a file whose name ends in
 .onnx, with its settings in a file of the same name and .json after it.
-The repo keeps no voice: docs/pronouncing.md says where one is
-found. The figures file gives the speaker, the pace, the pauses and by
-how much the high pitches are raised. espeak-ng and ffmpeg must be
-installed; --espeak-ng and --ffmpeg name them when they are not on the
-PATH.
+The repo keeps no voice: npm run fetch-outside-sources fetches one, with
+its settings, into outside-sources/ at the repo's top folder, where the
+tool takes it unless --voice names another. The figures file gives the
+speaker, the pace, the pauses and by how much the high pitches are
+raised. espeak-ng and ffmpeg must be installed; --espeak-ng and --ffmpeg
+name them when they are not on the PATH.
 
 Examples:
   The reading of the worked example, as the repo keeps it:
-    $ node bin/end-user/sindarin-reading.js --voice ~/sindarin/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
-  The same, through npm, with espeak-ng in a folder of its own:
-    $ npm run sindarin-reading -- --voice ~/sindarin/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3 --espeak-ng ~/espeak-ng/bin/espeak-ng
+    $ node bin/end-user/sindarin-reading.js --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
+  The same, through npm, with a voice kept in another folder and
+  espeak-ng in a folder of its own:
+    $ npm run sindarin-reading -- --voice ~/voices/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3 --espeak-ng ~/espeak-ng/bin/espeak-ng
 
 Exit codes:
   0  the reading was written
-  1  a mistake in the arguments, a file that could not be read or that
-     its check refused, a program that could not be run or that failed,
-     or a sound the voice does not take`;
+  1  a mistake in the arguments, a file that is not there, could not be
+     read or that its check refused, a program that could not be run or
+     that failed, or a sound the voice does not take`;
 
 /**
  * Runs an outside program to its end.
@@ -193,7 +202,12 @@ function buildCommand() {
     .description(
       "Speaks the Sindarin sentences of a gloss file with a neural Welsh voice, raises the upper part of the voice's pitch range, and writes the reading as an MP3 file.",
     )
-    .requiredOption("--voice <file>", "the Piper voice's .onnx file (required)")
+    .addOption(
+      new Option("--voice <file>", "the Piper voice's .onnx file").default(
+        keptPath(OUTSIDE_FILES.voice),
+        "the voice npm run fetch-outside-sources fetches",
+      ),
+    )
     .requiredOption(
       "--figures <file>",
       "the JSON file of the reading's figures: speaker, pace, pauses and rise (required)",
@@ -215,11 +229,12 @@ function buildCommand() {
         const figures = readFigures(options.figures);
         const exceptions = readExceptions(options.exceptions);
         const gloss = JSON.parse(fs.readFileSync(options.gloss, "utf8"));
-        fs.accessSync(`${options.voice}.json`);
+        const voice = outsideFileAt(options.voice, "--voice");
+        outsideFileAt(`${voice}.json`, "--voice");
         const sentences = gloss.sentences.map(({ sindarin }) =>
           phonemesOf(sindarin, exceptions, options.espeakNg),
         );
-        const wav = await spoken(options.voice, figures, sentences);
+        const wav = await spoken(voice, figures, sentences);
         const seconds = writeReading(options.ffmpeg, wav, figures, options.out);
         console.log(`${options.out}: ${seconds.toFixed(1)} seconds`);
       } catch (error) {

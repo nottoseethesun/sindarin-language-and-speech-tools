@@ -221,24 +221,29 @@ computer: it speaks the Sindarin sentences of a gloss file with the Piper
 voice, raises the upper part of the voice's pitch range, and writes the
 MP3 file. [The command list](project-commands.md#the-tools) gives
 its options. The voice's file is not in the repo:
+`npm run fetch-outside-sources`, this repo's command for the outside
+sources its tools read, fetches it, with its settings file, into
+`outside-sources/` at the repo's top folder, where the tool takes it
+([The Outside Sources](architecture.md#the-outside-sources)), and
 [the manifest](../assets/sindarin/MANIFEST.md#the-programs) gives its
-address, and it is kept, with its settings file beside it, in a folder
-outside the repo, here `~/sindarin/`, since the repo's checks read every
-file in its folders. The figures of the example's reading, its speaker,
+rights. The figures of the example's reading, its speaker,
 pace, pauses and rise, are in `assets/sindarin/caption.reading.json`,
 which the tool reads and checks, so that none is written in its code.
 
 ```bash
+npm run fetch-outside-sources
 node bin/end-user/sindarin-sounds.js ~/sindarin/sentences.txt --exceptions assets/sindarin/caption.names.json > assets/sindarin/caption.ipa.txt
-npm run sindarin-reading -- --voice ~/sindarin/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
+npm run sindarin-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
 ```
 
-The first command writes the caption's file of sounds from
-`sentences.txt`, the `sindarin` values of
-`assets/sindarin/caption.gloss.json` written one to a line by hand. It
-runs the sounds tool with `node`, not through npm, since npm prints the
-command it runs ahead of the command's output, which would go into the
-file. The second command makes the reading, in five steps:
+The first command fetches the voice, unless it is already there. The
+second writes the caption's file of sounds from `sentences.txt`, the
+`sindarin` values of `assets/sindarin/caption.gloss.json` written one to
+a line by hand, a working file kept in a folder outside the repo, here
+`~/sindarin/`. It runs the sounds tool with `node`, not through npm,
+since npm prints the command it runs ahead of the command's output, which
+would go into the file. The third command makes the reading, in five
+steps:
 
 1. It takes each sentence without its year and quotation marks
    ([What Is Not Spoken](#what-is-not-spoken)), and writes each run of

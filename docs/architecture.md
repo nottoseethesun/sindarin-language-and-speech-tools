@@ -1,6 +1,7 @@
 # sindarin-language-and-speech-tools — System Architecture
 
-How the three tools work: what each reads, what it does with it, and what
+How the three tools work, and the command that fetches the outside
+sources two of them read: what each reads, what it does with it, and what
 it writes. The tools are for Sindarin, an Elvish language of J. R. R.
 Tolkien's. For the files, the gates and the tests, see
 [`docs/engineering.md`](engineering.md); for every command, see
@@ -14,6 +15,7 @@ used to put a text into Sindarin and to speak it, see
 ## Table of Contents
 
 - [The Tools](#the-tools)
+- [The Outside Sources](#the-outside-sources)
 - [The Lookup](#the-lookup)
 - [The Sounds](#the-sounds)
 - [The Reading](#the-reading)
@@ -24,27 +26,71 @@ used to put a text into Sindarin and to speak it, see
 
 ## The Tools
 
-The repo is one package, with three command lines in `bin/end-user/`.
-Each is declared with commander, the package that reads a command line's
-options, and does nothing but read its arguments and files and print or
-write the result. The work is in a module of the tool's name in `lib/`,
-made of functions the tests call directly.
+The repo is one package, with four command lines in `bin/end-user/`: the
+three tools, and the fetch of the outside sources that two of them read.
+Each tool's command line is declared with commander, the package that
+reads a command line's options, and does nothing but read its arguments
+and files and print or write the result. The work is in a module of the
+tool's name in `lib/`, made of functions the tests call directly.
 
 | Tool | Command line | Module |
 | ---- | ------------ | ------ |
 | The lookup | `bin/end-user/eldamo-lookup.js` | `lib/eldamo-lookup.js` |
 | The sounds tool | `bin/end-user/sindarin-sounds.js` | `lib/sindarin-sounds.js` |
 | The reading tool | `bin/end-user/sindarin-reading.js` | `lib/sindarin-reading.js`, with `lib/sindarin-sounds.js` |
+| The fetch of the outside sources | `bin/end-user/fetch-outside-sources.js` | `lib/fetch-outside-sources.js`, with `lib/outside-sources.js` |
+
+The fetch's command line is declared with commander too, but in its
+module, which its start file in `bin/end-user/` runs: the tests run the
+whole command with a stand-in for Node's fetch, the function that asks a
+web address for a file, and so ask nothing outside the computer.
 
 A module reads no file and prints nothing as it loads: each command line
 is the one place where its program starts.
+
+## The Outside Sources
+
+Two of the tools read a file that is another's work. The lookup reads
+Eldamo's data file, and the reading tool a Piper voice, which is a model's
+file with its settings in a second file. The repo keeps no copy of the
+three files, since others hold rights in them
+([the manifest](../assets/sindarin/MANIFEST.md#outside-sources) gives
+those rights). `lib/outside-sources.js` pins one version of each instead:
+the file's address at one commit of the repository that publishes it,
+Eldamo's on GitHub and the voice's on Hugging Face, a website that hosts
+models, with the file's size and its SHA-256, the checksum that changes
+when any byte of a file does. An address at a commit gives the same file
+however the repository changes afterwards.
+
+`npm run fetch-outside-sources` puts the three files in
+`outside-sources/` at the repo's top folder, which git ignores. For each
+file in turn, `runFetchOutsideSources`:
+
+1. keeps the file when one is already there with the pinned SHA-256;
+2. otherwise downloads it, through crypto-price-fetchers' time-limited
+   fetch, which stops a download that is not complete within the limit
+   the command's help gives;
+3. refuses a download whose status is not 200, or whose size or SHA-256
+   is not the pinned one, and keeps nothing of it;
+4. writes the file beside its final name and then renames it, so that a
+   run that stops halfway leaves no file a tool would read.
+
+A file that fails does not stop the others: the command goes on to the
+next, and ends with exit code 1 when any failed. The lookup's
+`--data-file` and the reading tool's `--voice` take the files of that
+folder unless they name another, and a tool whose file is not there names
+the command that fetches it.
+
+A new version of a source is taken by changing its pins, and its version
+and size in the manifest, which a test holds to the pins.
 
 ## The Lookup
 
 A translation into Sindarin starts from a dictionary that says where each
 word comes from. Eldamo, Paul Strack's lexicon of Tolkien's languages, is
 that dictionary, and it publishes all its entries as one xml file,
-`eldamo-data.xml`, which the user fetches. xml is a text format in which
+`eldamo-data.xml`, which the repo fetches rather than keeps
+([The Outside Sources](#the-outside-sources)). xml is a text format in which
 each thing is an element, with named attributes, that may hold other
 elements.
 
@@ -120,12 +166,14 @@ JSON file, which `readFigures` checks before anything is spoken
 ## crypto-price-fetchers
 
 crypto-price-fetchers is the owner's repo of code his projects share,
-which this repo installs from GitHub. The tools use two of its helpers:
+which this repo installs from GitHub. The tools use four of its helpers:
 `endQuietlyWhenOutputCloses`, which ends a command line without a stack
-trace when the program reading its output stops reading, and its reader
-of settings files, which checks the reading's figures against their
-schema. The tests use its checks of each command line's help and of the
-repo's tracked files.
+trace when the program reading its output stops reading; its reader of
+settings files, which checks the reading's figures against their schema;
+and, for the fetch of the outside sources, its time-limited fetch, which
+stops a download that is not complete in time, and `messageOf`, which
+gives the message of whatever a failed step threw. The tests use its
+checks of each command line's help and of the repo's tracked files.
 
 ## Technology Choices
 
@@ -137,4 +185,8 @@ repo's tracked files.
 - **onnxruntime-node** to run the voice. It is the largest package the
   repo installs, about 290 megabytes; `.npmrc` tells its install to leave
   out the files for graphics cards, which a reading does not use.
+- **A fetch command in place of copies.** The lexicon and the voice are
+  others' work, so the repo commits neither: it pins a version of each
+  and fetches it, and the pinned SHA-256 makes every fetch give the same
+  file ([The Outside Sources](#the-outside-sources)).
 - **No build step.** The tools run from their source files.

@@ -31,14 +31,21 @@ the data file of Eldamo, a lexicon of Tolkien's languages;
 `sindarin-reading` speaks a text with a neural voice. Each is a command
 line, declared with commander, the package that reads a command line's
 options, beside the module that does its work, which the tests run
-directly. One package holds all three, the top `package.json`.
+directly. A fourth command line, `fetch-outside-sources`, fetches the
+outside sources two of them read ([Outside sources](#outside-sources)).
+It is declared with commander in its module,
+`lib/fetch-outside-sources.js`, which its start file runs, so that its
+tests run the whole command with a stand-in for Node's fetch. One package
+holds all four, the top `package.json`.
 
 ## Where things are
 
 The programs a reader runs from a terminal are in `bin/`. Those only an
 end user normally runs are in `bin/end-user/`, the owner's rule: the three
-tools. Any other program goes anywhere under `bin/` but there. Each tool's
-module is in `lib/`, under the tool's name. The worked example, the
+tools and the fetch of the outside sources. Any other program goes
+anywhere under `bin/` but there. Each tool's module is in `lib/`, under
+the tool's name, and `lib/outside-sources.js` holds the pins of the
+outside sources. The worked example, the
 caption of a README banner in Sindarin with its record and its reading,
 is in `assets/sindarin/`.
 
@@ -71,9 +78,18 @@ owner's: crypto-price-fetchers' `configExampleProblems`, in
 
 The repo copies nothing that others hold rights in, the owner's rule: no
 lexicon, no book and no voice. `assets/sindarin/MANIFEST.md` names each
-outside source with its version, its rights and its address. A tool that
-needs one, Eldamo's data file or a voice's file, is handed its path, and
-the file is kept in a folder outside the repo.
+outside source with its version, its rights and its address.
+
+Those a tool reads, Eldamo's data file and a voice with its settings, are
+fetched by `npm run fetch-outside-sources` into `outside-sources/`, which
+git ignores, the owner's choice over keeping copies. Each file is taken
+at one commit of the repository that publishes it, never at a branch, and
+is refused unless its SHA-256 is the one `lib/outside-sources.js` pins:
+that module is the one home of each file's address, size and SHA-256
+([The Outside Sources](docs/architecture.md#the-outside-sources)). A new
+version is taken by changing the pins and the manifest together, which a
+test holds to each other. A tool takes its file from that folder unless
+an option names another.
 
 ## Tolkien's names
 
@@ -94,8 +110,9 @@ file git keeps, nor a command-line argument.
 
 The top `package.json` installs crypto-price-fetchers from GitHub,
 following its main branch (`#main`); `package-lock.json` keeps the commit
-installed. The tools use its helpers for a closed pipe and for the check
-of a settings file against its schema, and the tests its checks of each
+installed. The tools use its helpers for a closed pipe, for the check of
+a settings file against its schema, for a time limit on a download and
+for the message of what was thrown, and the tests its checks of each
 command line's help and of the repo's tracked files
 (`test/repo-checks.test.js`). crypto-price-fetchers' versions tool, which
 this repo runs as `npm run github-project-deps -- main|release`, sets the
@@ -224,8 +241,10 @@ file's name, so `main`'s required checks stay as they are.
 
 The tests are in `test/`, on Node's own test runner, and ask nothing outside
 the computer: the lookup reads a sample in the form of Eldamo's data file
-(`test/fixtures/eldamo-sample.xml`), and no test runs espeak-ng, a voice
-or ffmpeg, the outside programs a reading needs. `docs/engineering.md`
+(`test/fixtures/eldamo-sample.xml`), no test runs espeak-ng, a voice
+or ffmpeg, the outside programs a reading needs, and the fetch of the
+outside sources is run with a stand-in for Node's fetch, so no test
+downloads a file or reads `outside-sources/`. `docs/engineering.md`
 lists them.
 
 ```bash

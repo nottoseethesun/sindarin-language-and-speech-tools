@@ -56,11 +56,8 @@ npm ci
 
 ### What the Repo Does Not Keep
 
-The repo copies nothing that others hold rights in, so two of the tools
-are handed a file that you fetch yourself, and the reading tool runs two
-programs that you install.
-[The manifest](assets/sindarin/MANIFEST.md#outside-sources) gives the
-address, the version and the rights of each.
+The repo copies nothing that others hold rights in. Two of the tools read
+such a file, and the reading tool runs two programs that you install.
 
 | Tool | What it needs |
 | ---- | ------------- |
@@ -68,8 +65,23 @@ address, the version and the rights of each.
 | `sindarin-sounds` | Nothing more. |
 | `sindarin-reading` | A Piper voice, a model of Welsh speakers: a file whose name ends in `.onnx`, with its settings in a file of the same name and `.json` after it. espeak-ng, a speech synthesizer, and ffmpeg, a converter of audio, installed on the computer. |
 
-Keep the fetched files in a folder outside the repo, such as `~/eldamo/`
-and `~/sindarin/`: the repo's checks read every file in its folders.
+One command fetches the lexicon and the voice, with the voice's settings,
+into `outside-sources/` at the repo's top folder, where the two tools look
+for them. Git ignores that folder, so no commit holds them:
+
+```bash
+npm run fetch-outside-sources
+```
+
+The command takes each file from one commit of the repository that
+publishes it, and refuses a download whose SHA-256, the checksum that
+changes when any byte of a file does, is not the one this repo writes for
+it. Run again, it keeps each file that is still as it was fetched and
+fetches any other again.
+[The manifest](assets/sindarin/MANIFEST.md#outside-sources) gives the
+version, the size and the rights of each source. A tool reads another
+copy of its file when an option names one: `--data-file` for the lookup,
+and `--voice` for the reading tool.
 
 ## Run
 
@@ -82,8 +94,8 @@ command.
 ### Look a Word Up
 
 ```bash
-npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml gloss moon
-npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml word talan --notes
+npm run eldamo-lookup -- gloss moon
+npm run eldamo-lookup -- word talan --notes
 ```
 
 The first command lists the words whose English meaning has the word
@@ -107,12 +119,12 @@ speech sound: `Ithil` comes out as `ˈi.θil`.
 ### Speak a Text
 
 ```bash
-npm run sindarin-reading -- --voice ~/sindarin/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3
+npm run sindarin-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3
 ```
 
-The command speaks the sentences of the worked example and writes
-`reading.mp3`. The voice does not speak a sentence the same way twice, so
-each run is a new take.
+The command speaks the sentences of the worked example with the fetched
+voice and writes `reading.mp3`. The voice does not speak a sentence the
+same way twice, so each run is a new take.
 [The Steps](docs/pronouncing.md#the-steps) says what each file is, and
 what the tool does with it.
 
@@ -126,7 +138,7 @@ what the tool does with it.
   and what was chosen for it.
 - [`assets/sindarin/MANIFEST.md`](assets/sindarin/MANIFEST.md): the files
   of the worked example, and the outside sources, none of which the repo
-  copies.
+  copies, each with its version and its rights.
 - [`docs/architecture.md`](docs/architecture.md): how the tools work.
 - [`docs/engineering.md`](docs/engineering.md): the files, the gates, the
   tests and CI, the checks GitHub runs on each pull request and each push
