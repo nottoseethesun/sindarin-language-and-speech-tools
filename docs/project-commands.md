@@ -54,15 +54,15 @@ codes: `npm run eldamo-lookup -- --help`.
 ## The Tools
 
 The three tools are what the repo is for:
-[`docs/translating.md`](translating.md) uses the lookup, and
-[`docs/pronouncing.md`](pronouncing.md) the other two, for Sindarin;
-[`docs/quenya.md`](quenya.md) uses all three for Quenya.
+[`docs/language/translating.md`](language/translating.md) uses the lookup, and
+[`docs/language/pronouncing.md`](language/pronouncing.md) the other two, for Sindarin;
+[`docs/language/quenya.md`](language/quenya.md) uses all three for Quenya.
 `fetch-outside-sources` is run first, once in a new copy of the repo: it
 fetches the two outside sources that the lookup and the reading tool
 read ([The Outside Sources](architecture.md#the-outside-sources)).
 `listening-page` comes last: it builds a web page that plays a reading,
 for the project the caption belongs to
-([A Page That Plays the Reading](pronouncing.md#a-page-that-plays-the-reading)).
+([A Page That Plays the Reading](language/pronouncing.md#a-page-that-plays-the-reading)).
 Each command ends with exit code 0 when it has done what was asked, and
 with 1 otherwise.
 

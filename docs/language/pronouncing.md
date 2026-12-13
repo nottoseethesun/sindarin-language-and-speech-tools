@@ -11,7 +11,7 @@ a Sindarin text into an audio file, for the next reading.
 
 [`translating.md`](translating.md) says how a text is put into Sindarin,
 [`banner-caption.md`](banner-caption.md) what was chosen for the banner's
-caption, and [the manifest](../assets/sindarin/MANIFEST.md) which files
+caption, and [the manifest](../../assets/sindarin/MANIFEST.md) which files
 `assets/sindarin/` keeps and which outside programs and sources the work
 used.
 
@@ -136,7 +136,7 @@ speaker's intonation suits it. Four outside programs take part:
 - ffmpeg, an open-source program, run from a terminal, that converts
   audio and video from one format to another and changes their sound.
 
-[The manifest](../assets/sindarin/MANIFEST.md#the-programs) gives the
+[The manifest](../../assets/sindarin/MANIFEST.md#the-programs) gives the
 version, the rights and the address of each.
 
 ### The Voice
@@ -182,7 +182,7 @@ in the codes of the Welsh voice, each word between `[[` and `]]`; or
 as JSON, a text format for data that programs read, one object for each
 word with its IPA, its codes, its count of syllables and the number of its
 stressed syllable. [The command
-list](project-commands.md#the-tools) gives its options, and its
+list](../project-commands.md#the-tools) gives its options, and its
 rules are in `lib/sindarin-sounds.js`. With `--language quenya` it
 applies Quenya's rules, which [`quenya.md`](quenya.md#the-sounds) gives.
 
@@ -222,13 +222,13 @@ The reading is made by `npm run spoken-reading`, this repo's command
 line for a writer who has the voice's file, espeak-ng and ffmpeg on their
 computer: it speaks the Sindarin sentences of a gloss file with the Piper
 voice, raises the upper part of the voice's pitch range, and writes the
-MP3 file. [The command list](project-commands.md#the-tools) gives
+MP3 file. [The command list](../project-commands.md#the-tools) gives
 its options. The voice's file is not in the repo:
 `npm run fetch-outside-sources`, this repo's command for the outside
 sources its tools read, fetches it, with its settings file, into
 `outside-sources/` at the repo's top folder, where the tool takes it
-([The Outside Sources](architecture.md#the-outside-sources)), and
-[the manifest](../assets/sindarin/MANIFEST.md#the-programs) gives its
+([The Outside Sources](../architecture.md#the-outside-sources)), and
+[the manifest](../../assets/sindarin/MANIFEST.md#the-programs) gives its
 rights. The figures of the example's reading, its speaker,
 pace, pauses and rise, are in `assets/sindarin/caption.reading.json`,
 which the tool reads and checks, so that none is written in its code.
@@ -304,8 +304,8 @@ site on GitHub Pages, the service of GitHub that serves a repo's web
 pages. `npm run listening-page`, this repo's command line for a writer
 who has a caption's gloss and its reading, builds that page: it writes
 `index.html` and a copy of the reading into a folder.
-[The command list](project-commands.md#the-tools) gives its options, and
-[The Listening Page](architecture.md#the-listening-page) says what the
+[The command list](../project-commands.md#the-tools) gives its options, and
+[The Listening Page](../architecture.md#the-listening-page) says what the
 page holds.
 
 The page's own words, those that are neither the caption's nor the same
@@ -334,7 +334,7 @@ beside the repo, and prints the two files it wrote. The page is in
 Sindarin, the language the repo's settings name: it takes the language's
 name and its tag from the settings, and the gloss's sentences under the
 language's key, `sindarin`. `--language` names another language that the
-settings define ([The Languages](architecture.md#the-languages)). It publishes nothing,
+settings define ([The Languages](../architecture.md#the-languages)). It publishes nothing,
 since a project's site is built from the project's own repo. The project
 takes the page in three steps:
 

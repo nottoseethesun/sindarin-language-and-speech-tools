@@ -152,10 +152,11 @@ again; the tool lives there, and this repo keeps no copy.
 covers the files, the gates, the tests and CI (the gates, run by GitHub
 Actions on each pull request and each push to `main`), and
 `docs/project-commands.md` lists every command, those npm runs and those
-run with `node`, as LP Ranger's `docs/` does. `docs/translating.md` is the
-home of how a text is put into Sindarin, `docs/pronouncing.md` of its
-sounds and its recording, `docs/banner-caption.md` of the Sindarin
-worked example, and `docs/quenya.md` of what is Quenya's own: its
+run with `node`, as LP Ranger's `docs/` does. The docs on the languages
+themselves are in `docs/language/`, the owner's place for them:
+`translating.md` is the home of how a text is put into Sindarin,
+`pronouncing.md` of its sounds and its recording, `banner-caption.md` of
+the Sindarin worked example, and `quenya.md` of what is Quenya's own: its
 sounds, its voice and its worked example. A change keeps them true.
 
 Every doc passes the owner's documentation audit: it tells no story of an

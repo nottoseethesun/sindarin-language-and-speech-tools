@@ -8,7 +8,7 @@
  * and a voice, with a neural voice; raises the upper part of the voice's
  * pitch range when the figures say so; and writes the reading as an MP3
  * file. `--help` gives its options, examples and exit codes;
- * `docs/pronouncing.md` gives the steps and what each is for.
+ * `docs/language/pronouncing.md` gives the steps and what each is for.
  *
  * How: the rules of the language `--language` names
  * (`lib/language-sounds.js`) give each word's sounds as phoneme codes,

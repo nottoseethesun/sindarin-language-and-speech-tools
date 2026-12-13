@@ -12,7 +12,7 @@ the Sindarin says something other than the English, whose words it is
 made of, and what in it remains open to doubt.
 
 The caption's own files are in `assets/sindarin/`, which
-[the manifest](../assets/sindarin/MANIFEST.md) lists.
+[the manifest](../../assets/sindarin/MANIFEST.md) lists.
 [`translating.md`](translating.md) gives the method and the rules of
 grammar the Sindarin was made by, and [`pronouncing.md`](pronouncing.md)
 the rules and steps the reading was made by.
@@ -57,7 +57,7 @@ The Sindarin is an adaptation of the English caption, since Sindarin has
 no word for much of it ([What a Translation Can
 Claim](translating.md#what-a-translation-can-claim)). Its six sentences,
 each with a literal reading in English, are in
-[`caption.gloss.json`](../assets/sindarin/caption.gloss.json). The
+[`caption.gloss.json`](../../assets/sindarin/caption.gloss.json). The
 table gives each place where a reader of both would find a difference,
 and the reason.
 
@@ -94,7 +94,7 @@ Noldor, which is Quenya.
 ## Whose Words They Are
 
 A reader who knows Sindarin asks first which of the words are Tolkien's.
-[`caption.words.json`](../assets/sindarin/caption.words.json) records
+[`caption.words.json`](../../assets/sindarin/caption.words.json) records
 each of the 76 forms in the sentences with its dictionary form, the mark
 Eldamo gives it ([Languages and
 Marks](translating.md#languages-and-marks)) and a source. The 76 forms

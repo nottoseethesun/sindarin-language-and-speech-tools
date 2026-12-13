@@ -11,7 +11,7 @@ The folder copies nothing that others hold rights in. The lexicon and the
 programs the work rests on are those of the first worked example, and
 [its manifest](../sindarin/MANIFEST.md#outside-sources) lists them. This
 manifest lists what is this example's own: its voice, and the text the
-banner's picture is of. [`docs/quenya.md`](../../docs/quenya.md) gives
+banner's picture is of. [`docs/language/quenya.md`](../../docs/language/quenya.md) gives
 the sounds, the voice and what was chosen for the caption.
 
 ---
@@ -30,7 +30,7 @@ the sounds, the voice and what was chosen for the caption.
 
 Each file is written by hand but the reading, which this repo's reading
 tool, `npm run spoken-reading`, makes from the sentences of
-`caption.gloss.json` ([The Steps](../../docs/quenya.md#the-steps)). The
+`caption.gloss.json` ([The Steps](../../docs/language/quenya.md#the-steps)). The
 reading is made again when a sentence changes.
 
 | File | What it holds |

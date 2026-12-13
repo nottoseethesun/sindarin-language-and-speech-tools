@@ -8,9 +8,9 @@ two of his Elvish ones, Sindarin and Quenya. For the files, the gates and
 the tests, see [`docs/engineering.md`](engineering.md); for every
 command, see [`docs/project-commands.md`](project-commands.md); for how
 the tools are used to put a text into Sindarin and to speak it, see
-[`docs/translating.md`](translating.md) and
-[`docs/pronouncing.md`](pronouncing.md); and for what is Quenya's own,
-[`docs/quenya.md`](quenya.md).
+[`docs/language/translating.md`](language/translating.md) and
+[`docs/language/pronouncing.md`](language/pronouncing.md); and for what is Quenya's own,
+[`docs/language/quenya.md`](language/quenya.md).
 
 ---
 
@@ -177,9 +177,9 @@ names are asked for.
 Tolkien's spelling of his Elvish languages gives each letter, or pair of
 letters, one sound, and a word's stress follows from the weight of its
 syllables. The letters and their sounds are a language's own:
-Sindarin's are in [`pronouncing.md`](pronouncing.md#the-sounds), and
-Quenya's in [`quenya.md`](quenya.md#the-sounds). The rule of stress is
-one for both ([Stress](pronouncing.md#stress)).
+Sindarin's are in [`pronouncing.md`](language/pronouncing.md#the-sounds), and
+Quenya's in [`quenya.md`](language/quenya.md#the-sounds). The rule of stress is
+one for both ([Stress](language/pronouncing.md#stress)).
 
 The code is divided the same way. A language's module, `lib/sindarin-sounds.js`
 or `lib/quenya-sounds.js`, holds its letters, the sound each spells, and
@@ -207,8 +207,8 @@ listed for it.
 A reading is made by a neural voice, a Piper voice, which takes a string
 of sounds rather than spelling, written as espeak-ng writes the sounds of
 the language the voice was trained on: Welsh for the voice that reads
-Sindarin ([The Voice](pronouncing.md#the-voice)), and Finnish for the one
-that reads Quenya ([The Voice](quenya.md#the-voice)). The reading tool
+Sindarin ([The Voice](language/pronouncing.md#the-voice)), and Finnish for the one
+that reads Quenya ([The Voice](language/quenya.md#the-voice)). The reading tool
 makes that string, has the voice speak it, and then changes the pitch of
 what was spoken, when the reading's figures say so.
 `lib/spoken-reading.js` holds every step that needs no outside program,
@@ -251,7 +251,7 @@ kept in a repo has no player. A listening page is the web page that plays
 it: the README of the caption's project links to the page, on that
 project's site on GitHub Pages, the service of GitHub that serves a
 repo's web pages
-([A Page That Plays the Reading](pronouncing.md#a-page-that-plays-the-reading)).
+([A Page That Plays the Reading](language/pronouncing.md#a-page-that-plays-the-reading)).
 `buildListeningPage` builds the page for any caption, as a folder for the
 project to copy into its repo. It publishes nothing.
 

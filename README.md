@@ -38,10 +38,10 @@ looking up and the sounding out, and the docs give the method.
 
 The repo has two worked examples, each the caption of a README banner,
 put into one of the languages and read aloud. The Sindarin one is the
-caption of another repo's banner: [what was chosen for it](docs/banner-caption.md),
+caption of another repo's banner: [what was chosen for it](docs/language/banner-caption.md),
 and its reading, which [a page of that repo](https://nottoseethesun.github.io/pulsechain-validator-analytics/)
 plays. The Quenya one is the caption at the top of this page:
-[what was chosen for it](docs/quenya.md#the-worked-example), and its
+[what was chosen for it](docs/language/quenya.md#the-worked-example), and its
 reading, which the link beneath the caption opens.
 
 The tools run on Node, the program that runs JavaScript outside a
@@ -131,7 +131,7 @@ The first command lists the words whose English meaning has the word
 "moon", each with the stage of the language it comes from and Eldamo's
 mark for how far it is attested. The second shows the entries of `talan`
 with their sources and Eldamo's notes.
-[`docs/translating.md`](docs/translating.md) says how to read a listing,
+[`docs/language/translating.md`](docs/language/translating.md) says how to read a listing,
 and how a text is put into Sindarin with it.
 
 ### Write a Text as Its Sounds
@@ -143,9 +143,9 @@ npm run text-sounds -- text.txt
 The command prints the Sindarin text of `text.txt` in the International
 Phonetic Alphabet, the alphabet in which each symbol stands for one
 speech sound: `Ithil` comes out as `ˈi.θil`.
-[`docs/pronouncing.md`](docs/pronouncing.md) gives the rules. With
+[`docs/language/pronouncing.md`](docs/language/pronouncing.md) gives the rules. With
 `--language quenya` it prints a Quenya text by Quenya's rules
-([The Sounds](docs/quenya.md#the-sounds)).
+([The Sounds](docs/language/quenya.md#the-sounds)).
 
 ### Speak a Text
 
@@ -156,10 +156,10 @@ npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss
 The command speaks the sentences of the Sindarin worked example with the
 fetched Welsh voice and writes `reading.mp3`. The voice does not speak a
 sentence the same way twice, so each run is a new take.
-[The Steps](docs/pronouncing.md#the-steps) says what each file is, and
+[The Steps](docs/language/pronouncing.md#the-steps) says what each file is, and
 what the tool does with it. The Quenya example is spoken with
 `--language quenya` and its own files
-([The Steps](docs/quenya.md#the-steps)).
+([The Steps](docs/language/quenya.md#the-steps)).
 
 ### Build a Page That Plays the Reading
 
@@ -175,19 +175,19 @@ in `listening-page/`, a new folder beside the repo. It publishes nothing.
 The folder is copied into the repo of the project the caption belongs to,
 whose own build of GitHub Pages, the service of GitHub that serves a
 repo's web pages, publishes it.
-[A Page That Plays the Reading](docs/pronouncing.md#a-page-that-plays-the-reading)
+[A Page That Plays the Reading](docs/language/pronouncing.md#a-page-that-plays-the-reading)
 gives the steps, and the words a page file holds.
 
 ## Documentation
 
-- [`docs/translating.md`](docs/translating.md): the method and the rules
-  of grammar by which a text is put into Sindarin.
-- [`docs/pronouncing.md`](docs/pronouncing.md): Sindarin's sounds and
-  stress, and how a spoken reading is made.
-- [`docs/banner-caption.md`](docs/banner-caption.md): the Sindarin
-  worked example, and what was chosen for it.
-- [`docs/quenya.md`](docs/quenya.md): Quenya's sounds and its voice, and
-  the Quenya worked example.
+- [`docs/language/translating.md`](docs/language/translating.md): the
+  method and the rules of grammar by which a text is put into Sindarin.
+- [`docs/language/pronouncing.md`](docs/language/pronouncing.md):
+  Sindarin's sounds and stress, and how a spoken reading is made.
+- [`docs/language/banner-caption.md`](docs/language/banner-caption.md):
+  the Sindarin worked example, and what was chosen for it.
+- [`docs/language/quenya.md`](docs/language/quenya.md): Quenya's sounds
+  and its voice, and the Quenya worked example.
 - [`assets/sindarin/MANIFEST.md`](assets/sindarin/MANIFEST.md): the files
   of the Sindarin worked example, and the outside sources, none of which
   the repo copies, each with its version and its rights.

@@ -8,7 +8,7 @@
  * term, each with the stage of the language it comes from and Eldamo's
  * mark for how far it is attested; prints the language's grammar
  * articles; and counts the entries under each mark. `--help` gives its
- * commands, options, examples and exit codes; `docs/translating.md` says
+ * commands, options, examples and exit codes; `docs/language/translating.md` says
  * what it is used for.
  *
  * How: the reading of the data file and the matching are in

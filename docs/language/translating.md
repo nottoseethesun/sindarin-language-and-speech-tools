@@ -12,7 +12,7 @@ it.
 Three texts hold the rest. [`pronouncing.md`](pronouncing.md) says how a
 Sindarin text is pronounced and recorded.
 [`banner-caption.md`](banner-caption.md) gives what was chosen for the
-banner's caption, and why. [The manifest](../assets/sindarin/MANIFEST.md)
+banner's caption, and why. [The manifest](../../assets/sindarin/MANIFEST.md)
 lists the files kept in `assets/sindarin/` and the outside sources, none of
 which the repo copies.
 
@@ -65,7 +65,7 @@ far it is attested, and the page of each source that has it. Eldamo
 publishes all of it as one file, `eldamo-data.xml`. The repo keeps no
 copy of it: a command fetches the version this work used
 ([Looking a Word Up](#looking-a-word-up)), and
-[the manifest](../assets/sindarin/MANIFEST.md#the-lexicon) gives its
+[the manifest](../../assets/sindarin/MANIFEST.md#the-lexicon) gives its
 address and its licence.
 
 ### Languages and Marks
@@ -112,7 +112,7 @@ all three stages at once, and seeing each hit's stage and mark.
 `npm run eldamo-lookup`, this repo's command line for a writer who has
 fetched Eldamo's data file, does that. It works in Sindarin unless
 `--language` names another language that the repo's settings define
-([The Languages](architecture.md#the-languages)), as they define Quenya
+([The Languages](../architecture.md#the-languages)), as they define Quenya
 ([The Lexicon's Quenya](quenya.md#the-lexicons-quenya)). It lists the Sindarin,
 Noldorin and neo-Sindarin entries whose English gloss has a term, or
 whose Elvish form is a term, each on a line, Sindarin first, with its
@@ -120,13 +120,13 @@ stage, its mark,
 the word Eldamo recommends instead after `⚠`, and the mutated and plural
 forms the sources attest. It also prints Eldamo's articles on Sindarin
 grammar, which the same file holds, and counts the entries under each
-mark. [The command list](project-commands.md#the-tools) gives its options.
+mark. [The command list](../project-commands.md#the-tools) gives its options.
 
 The data file is fetched first, once in a copy of the repo.
 `npm run fetch-outside-sources`, this repo's command for the outside
 sources its tools read, puts it in `outside-sources/` at the repo's top
 folder, where the lookup reads it, and checks that it is the version this
-repo pins ([The Outside Sources](architecture.md#the-outside-sources)).
+repo pins ([The Outside Sources](../architecture.md#the-outside-sources)).
 Git ignores that folder, so no commit holds the file.
 
 ```bash
