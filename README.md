@@ -1,0 +1,149 @@
+# Sindarin Language and Speech Tools
+
+[![Lint (JS+MD)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/sindarin-language-and-speech-tools/ci.yml?branch=main&label=lint)](https://github.com/nottoseethesun/sindarin-language-and-speech-tools/actions/workflows/ci.yml)
+[![Tests (Node 24/26)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/sindarin-language-and-speech-tools/ci.yml?branch=main&label=tests)](https://github.com/nottoseethesun/sindarin-language-and-speech-tools/actions/workflows/ci.yml)
+[![Security Audit](https://img.shields.io/github/actions/workflow/status/nottoseethesun/sindarin-language-and-speech-tools/security-audit.yml?branch=main&label=security)](https://github.com/nottoseethesun/sindarin-language-and-speech-tools/actions/workflows/security-audit.yml)
+
+## Overview
+
+Tools for writing and speaking Sindarin, the Elvish language that J. R. R.
+Tolkien gave the Elves of Middle-earth for their daily speech in *The Lord
+of the Rings*. Tolkien left the language unfinished, so a text written in
+it today is pieced together from his words and his rules. These tools do
+the looking up and the sounding out, and the docs give the method.
+
+- The lookup, `eldamo-lookup`, finds the Sindarin for an English word in
+  Eldamo, a lexicon of Tolkien's languages, and shows where each word
+  comes from: Tolkien's own writing, or a later writer's.
+- The sounds tool, `sindarin-sounds`, writes a Sindarin text as its
+  sounds, with each word's syllables and stress.
+- The reading tool, `sindarin-reading`, speaks a Sindarin text with a
+  neural voice, a model trained on recordings of a person. The voice is a
+  Welsh speaker's, since Welsh is the language whose sounds Tolkien
+  modelled Sindarin's on.
+
+The repo's worked example is the caption of a README banner, put into
+Sindarin and read aloud: [what was chosen for it](docs/banner-caption.md),
+and [its reading](assets/sindarin/caption.reading.mp3).
+
+The tools run on Node, the program that runs JavaScript outside a
+browser, and are written for nothing else.
+
+## Table of Contents
+
+- [Install](#install)
+  - [What the Repo Does Not Keep](#what-the-repo-does-not-keep)
+- [Run](#run)
+  - [Look a Word Up](#look-a-word-up)
+  - [Write a Text as Its Sounds](#write-a-text-as-its-sounds)
+  - [Speak a Text](#speak-a-text)
+- [Documentation](#documentation)
+- [Development](#development)
+- [License](#license)
+
+## Install
+
+The tools need Node 24 or newer, and npm, the package manager that comes
+with it, which installs the packages they run on. git, the version-control
+program, fetches the code from GitHub, the website that hosts it:
+
+```bash
+git clone https://github.com/nottoseethesun/sindarin-language-and-speech-tools.git
+cd sindarin-language-and-speech-tools
+npm ci
+```
+
+### What the Repo Does Not Keep
+
+The repo copies nothing that others hold rights in, so two of the tools
+are handed a file that you fetch yourself, and the reading tool runs two
+programs that you install.
+[The manifest](assets/sindarin/MANIFEST.md#outside-sources) gives the
+address, the version and the rights of each.
+
+| Tool | What it needs |
+| ---- | ------------- |
+| `eldamo-lookup` | `eldamo-data.xml`, the one file in which Eldamo publishes its lexicon. |
+| `sindarin-sounds` | Nothing more. |
+| `sindarin-reading` | A Piper voice, a model of Welsh speakers: a file whose name ends in `.onnx`, with its settings in a file of the same name and `.json` after it. espeak-ng, a speech synthesizer, and ffmpeg, a converter of audio, installed on the computer. |
+
+Keep the fetched files in a folder outside the repo, such as `~/eldamo/`
+and `~/sindarin/`: the repo's checks read every file in its folders.
+
+## Run
+
+Each tool is an npm command, run from the repo's top folder, with its
+flags after a `--`. Each answers `--help` with its options, examples and
+exit codes, as `npm run sindarin-sounds -- --help`.
+[`docs/project-commands.md`](docs/project-commands.md) lists every
+command.
+
+### Look a Word Up
+
+```bash
+npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml gloss moon
+npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml word talan --notes
+```
+
+The first command lists the words whose English meaning has the word
+"moon", each with the stage of the language it comes from and Eldamo's
+mark for how far it is attested. The second shows the entries of `talan`
+with their sources and Eldamo's notes.
+[`docs/translating.md`](docs/translating.md) says how to read a listing,
+and how a text is put into Sindarin with it.
+
+### Write a Text as Its Sounds
+
+```bash
+npm run sindarin-sounds -- text.txt
+```
+
+The command prints the Sindarin text of `text.txt` in the International
+Phonetic Alphabet, the alphabet in which each symbol stands for one
+speech sound: `Ithil` comes out as `ˈi.θil`.
+[`docs/pronouncing.md`](docs/pronouncing.md) gives the rules.
+
+### Speak a Text
+
+```bash
+npm run sindarin-reading -- --voice ~/sindarin/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3
+```
+
+The command speaks the sentences of the worked example and writes
+`reading.mp3`. The voice does not speak a sentence the same way twice, so
+each run is a new take.
+[The Steps](docs/pronouncing.md#the-steps) says what each file is, and
+what the tool does with it.
+
+## Documentation
+
+- [`docs/translating.md`](docs/translating.md): the method and the rules
+  of grammar by which a text is put into Sindarin.
+- [`docs/pronouncing.md`](docs/pronouncing.md): Sindarin's sounds and
+  stress, and how a spoken reading is made.
+- [`docs/banner-caption.md`](docs/banner-caption.md): the worked example,
+  and what was chosen for it.
+- [`assets/sindarin/MANIFEST.md`](assets/sindarin/MANIFEST.md): the files
+  of the worked example, and the outside sources, none of which the repo
+  copies.
+- [`docs/architecture.md`](docs/architecture.md): how the tools work.
+- [`docs/engineering.md`](docs/engineering.md): the files, the gates, the
+  tests and CI, the checks GitHub runs on each pull request and each push
+  to `main`.
+- [`docs/project-commands.md`](docs/project-commands.md): every command,
+  with its flags and an example.
+
+## Development
+
+The repo follows the coding standards of LP Ranger, another of the
+owner's repos: its `CLAUDE.md` and everything under its `docs/claude/`.
+One command runs every check a change must pass, and
+[`docs/engineering.md`](docs/engineering.md) says what it runs:
+
+```bash
+npm run check
+```
+
+## License
+
+Licensed under the MIT License. See [LICENSE](LICENSE) for the full text.

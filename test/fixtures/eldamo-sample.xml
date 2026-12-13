@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A sample in the form of Eldamo's data file, written for this repo's tests. -->
+<word-data version="0.0.0">
+   <language-cat name="Sample" id="sample">
+      <language name="Sindarin" id="s">
+         <word l="s" v="basic grammar" speech="grammar" page-id="1">
+            <notes><![CDATA[<p>The first rule: an adjective follows its noun.</p>]]></notes>
+         </word>
+         <word l="s" v="soft mutation" speech="grammar" page-id="2">
+            <notes><![CDATA[<p>After <i>i</i>, the, <b>t</b> becomes <b>d</b>.</p>]]></notes>
+         </word>
+      </language>
+   </language-cat>
+   <word l="s" v="Ithil" speech="n" gloss="Moon" page-id="10">
+      <notes><![CDATA[<p>The usual name of the Moon; "a &gt; b" stays as written.</p>]]></notes>
+      <ref v="Ithil" source="LotR/1114.3503" gloss="Moon"/>
+   </word>
+   <word l="s" v="talan" speech="n" gloss="platform, flet" page-id="11">
+      <notes><![CDATA[<p>A platform in a tree.</p>]]></notes>
+      <ref v="talan" source="LotR/0342.4112"/>
+      <ref v="telain" source="NM/362.1611">
+         <inflect v="telain" form="plural"/>
+      </ref>
+      <word l="p" v="talam" speech="n" gloss="floor"/>
+   </word>
+   <word l="n" v="talan" speech="n" gloss="flet" page-id="12">
+      <combine l="s" v="talan"/>
+   </word>
+   <word l="s" v="dôr" speech="n" gloss="land" tengwar="nd-" page-id="13"/>
+   <word l="n" v="thia-" speech="vb" gloss="to appear, seem" page-id="14">
+      <deprecated l="ns" v="nev-"/>
+      <ref v="thia" source="Ety/THĒ.021">
+         <inflect v="thia" form="present"/>
+      </ref>
+   </word>
+   <word l="ns" v="nev-" speech="vb" gloss="to seem, appear" mark="!" page-id="15"/>
+   <word l="s" v="na¹" speech="prep" gloss="to, towards; at" page-id="16"/>
+   <word l="s" v="Imladris" speech="place-name" gloss="Rivendell, &quot;Deep Dale of the Cleft&quot;" page-id="17"/>
+   <word l="s" v="ithildin" speech="n" gloss="moon-star" ngloss="an alloy that shows by moonlight" page-id="18"/>
+   <word l="q" v="isil" speech="n" gloss="Moon" page-id="19">
+      <notes><![CDATA[<p>A Quenya word, which the lookup leaves out.</p>]]></notes>
+   </word>
+</word-data>

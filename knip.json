@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "bin/end-user/*.js",
+    "eslint-security.config.js",
+    "test/**/*.test.js"
+  ],
+  "project": ["**/*.js"]
+}

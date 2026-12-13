@@ -1,0 +1,36 @@
+{
+  "about": "The Sindarin sentences of the README banner's caption, in order. 'literal' reads each one back into English word by word, with the words Sindarin leaves out in square brackets; 'english' is the part of the English caption it renders. The README's Sindarin is the 'sindarin' values joined by one space.",
+  "language": "neo-Sindarin",
+  "sentences": [
+    {
+      "sindarin": "Elrond bo i dalan 'ondren nan ost edhellen, vi galad Ithil, nu 'aladh na lûth garalluin.",
+      "literal": "Elrond [is] on the stone platform of an Elvish fortress, in the light of the Moon, under a tree with red-blue blossom.",
+      "english": "Elrond stands on a moonlit stone balcony of an Elven fortress, beneath a tree in violet blossom."
+    },
+    {
+      "sindarin": "Rî gelebrin bo i finnel vorn dîn, ar luin, caralluin ar caran i goll hiriol dîn.",
+      "literal": "A garland like silver [is] on his dark long hair, and blue, red-blue and red [is] his flowing cloak.",
+      "english": "A silver circlet rests on his long dark hair, and he wears flowing robes in deep blues, purples, and magentas."
+    },
+    {
+      "sindarin": "Trî i chem dîn siria ui sîr na thîw calad elu, luin, caralluin ar caran, nu Ithil bant: lîr, enethil ar tîw.",
+      "literal": "Through his hands flows ever a river of letters of pale-blue, blue, red-blue and red light, under a full Moon: lines, six-points and letters.",
+      "english": "He holds his hands open as a continuous stream of luminous digital data—glowing lines, hexagons, charts, and symbols in cyan, blue, purple, and magenta—flows through them under a bright full moon,"
+    },
+    {
+      "sindarin": "Adel Elrond lenthir ar beraid vain in Edhil.",
+      "literal": "Behind Elrond [are] waterfalls and fair towers of the Elves.",
+      "english": "with waterfalls and ornate Elven architecture visible behind him."
+    },
+    {
+      "sindarin": "I em sui i narn nelui, \"Post Thent\", vi \"I Berian\" Tolkien (1937): mi Imladris, erin aduial enedh laer, Elrond ortha deithad Thrór na gúron ar henna i thîw Ithil, cirth i chenir ero ir síla Ithil adel hain.",
+      "literal": "The picture [is] like the third tale, \"A Short Rest\", in Tolkien's \"The Halfling\" (1937): in Rivendell, on the evening of the middle of summer, Elrond raises Thrór's drawing to a crescent moon and reads the letters of the Moon, runes that [people] see only when the Moon shines behind them.",
+      "english": "The picture recalls a scene in J. R. R. Tolkien's The Hobbit (1937), chapter 3, \"A Short Rest\": at Rivendell on midsummer's eve, Elrond holds Thrór's Map up to a crescent moon and reads the moon-letters on it, runes that show only when the moon shines behind them."
+    },
+    {
+      "sindarin": "Sí Ithil pant, ar i chirth tîw PulseChain.",
+      "literal": "Here the Moon [is] full, and the runes [are] the letters of PulseChain.",
+      "english": "In the picture the moon is full, and the runes are PulseChain's data."
+    }
+  ]
+}

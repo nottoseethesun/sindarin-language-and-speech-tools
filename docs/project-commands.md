@@ -1,0 +1,145 @@
+# sindarin-language-and-speech-tools — Project Commands
+
+Every command of sindarin-language-and-speech-tools, the owner's tools
+for Sindarin, an Elvish language of J. R. R. Tolkien's, with what each
+does and what to type. All run through npm, the package manager of Node,
+the program that runs JavaScript outside a browser, from the repo's
+`package.json`, in the repo's top folder; the three tools also run with
+`node`, at a terminal
+([Commands Run Without npm](#commands-run-without-npm)). Three commands
+run tools of crypto-price-fetchers, the owner's repo of code his projects
+share, which this repo installs from GitHub, the website that hosts his
+code: `github-project-deps`, its versions tool, and `lint` and
+`audit:actionlint`, its `run-actionlint`, which runs actionlint, the
+checker of GitHub Actions workflow files, from its official release.
+
+Each command runs on both major versions of Node the repo supports: the
+newest LTS (long-term support) version, today 26, and the version two
+majors before it, today 24.
+
+Companion to [`docs/engineering.md`](engineering.md), which covers how the
+gates work. This file covers how to drive them.
+
+---
+
+## Table of Contents
+
+- [Passing Flags](#passing-flags)
+- [The Tools](#the-tools)
+- [Dependency Versions](#dependency-versions)
+- [Developer Tools](#developer-tools)
+- [Test](#test)
+- [Commands That Are Usually Not Run Alone](#commands-that-are-usually-not-run-alone)
+- [Commands Run Without npm](#commands-run-without-npm)
+- [See Also](#see-also)
+
+---
+
+## Passing Flags
+
+Run with `npm run <name>`; `test` also works without `run`. Flags go after
+a `--` separator, which tells npm the rest belongs to the script:
+
+```sh
+npm run sindarin-sounds -- text.txt --format json
+```
+
+A command that runs one of the repo's command lines passes `--help` on to
+it, which then lists its options, examples of its common uses and its exit
+codes: `npm run eldamo-lookup -- --help`.
+
+---
+
+## The Tools
+
+The three tools are what the repo is for:
+[`docs/translating.md`](translating.md) uses the lookup, and
+[`docs/pronouncing.md`](pronouncing.md) the other two. Each ends with exit
+code 0 when it has done what was asked, and with 1 otherwise.
+
+| Command | Flags | Description | Example |
+| ------- | ----- | ----------- | ------- |
+| `eldamo-lookup` | `<data-file>`, `<command>`, `[terms...]`, `--part`, `--names`, `--notes`, `--help` | Looks words up in `eldamo-data.xml`, the data file of Eldamo, a lexicon of Tolkien's languages, which the repo does not keep. The command is `gloss`, for the words whose English gloss has each term; `word`, for the words whose Elvish form is each term; `grammar`, for the titles of the Sindarin grammar articles, or the one named; or `marks`, for the count of entries under each mark. A term is matched as a whole word, or as part of one with `--part`; `--names` lists names and phrases too; `--notes` shows each entry's sources and notes. Exit code 1 also says that nothing was found. | `npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml gloss moon` |
+| `sindarin-sounds` | `<text-file>`, `--format <form>`, `--exceptions <file>`, `--help` | Prints the text of the file, written in Sindarin, as its sounds: in the International Phonetic Alphabet, with a dot between syllables and a mark before each stressed one; with `--format espeak`, as the phoneme codes that the Welsh voice of espeak-ng, a speech synthesizer, reads; with `--format json`, as one object for each word. `--exceptions` names a JSON file of the words not spelt by Sindarin's rules, each with its sounds. | `npm run sindarin-sounds -- text.txt --format json` |
+| `sindarin-reading` | `--voice <file>`, `--figures <file>`, `--gloss <file>`, `--exceptions <file>`, `--out <file>`, `--espeak-ng <program>`, `--ffmpeg <program>`, `--help` | Speaks the Sindarin sentences of a gloss file with a Piper voice, a neural voice of Welsh speakers, raises the upper part of the voice's pitch range, and writes the reading as an MP3 file. The first five flags are required: the voice's `.onnx` file, which the repo does not keep; the JSON file of the reading's figures, its speaker, pace, pauses and rise; the gloss, whose sentences are spoken; the JSON file of the words not spelt by Sindarin's rules; and the file to write. `--espeak-ng` and `--ffmpeg` name those two programs, which must be installed, when they are not on the PATH. | `npm run sindarin-reading -- --voice ~/sindarin/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3` |
+
+---
+
+## Dependency Versions
+
+crypto-price-fetchers is installed from GitHub, at a commit of its main
+branch or at its latest release. Its versions tool switches between the
+two.
+
+| Command | Flags | Description | Example |
+| ------- | ----- | ----------- | ------- |
+| `github-project-deps` | `main` or `release`, `--help` | Sets the ref of crypto-price-fetchers in `package.json` to its main branch or to its latest release, and makes `package-lock.json` again. | `npm run github-project-deps -- release` |
+
+---
+
+## Developer Tools
+
+These commands check or fix the form of the code: `lint` runs the checks,
+and `format` and `lint:fix` make the fixes the tools can make.
+
+| Command | Flags | Description | Example |
+| ------- | ----- | ----------- | ------- |
+| `format` | — | The write pass of Prettier, the package that formats code, over every JavaScript, JSON and YAML file. | `npm run format` |
+| `knip:files` | — | The dead-code check: fails on any file nothing reaches. `lint` runs it. | `npm run knip:files` |
+| `lint` | — | The linters: ESLint, markdownlint, Prettier in check mode, actionlint, and knip's check for files nothing uses ([Lint](engineering.md#lint)). husky, the package that runs scripts at the hooks of git, the version-control program, runs it before each commit. | `npm run lint` |
+| `lint:fix` | — | ESLint and markdownlint with their fixes, then `format`. | `npm run lint:fix` |
+
+---
+
+## Test
+
+The tests run on Node's own test runner, and `check` is the gate that
+every change passes before a commit and a push.
+
+| Command | Flags | Description | Example |
+| ------- | ----- | ----------- | ------- |
+| `test` | — | Every test in `test/`, each stopped after a minute. | `npm test` |
+| `test:coverage` | — | The tests, failing below 80% of lines covered. | `npm run test:coverage` |
+| `check` | — | The gate: `lint`, `test:coverage`, then the three audits ([The Gate](engineering.md#the-gate-npm-run-check)). | `npm run check` |
+
+---
+
+## Commands That Are Usually Not Run Alone
+
+`check`, `lint` and npm itself run these; each can be run alone to see one
+check's result.
+
+| Command | Flags | Description | Example |
+| ------- | ----- | ----------- | ------- |
+| `prepare` | — | Sets up husky's hooks. npm runs it after `npm ci` and `npm install`. | `npm run prepare` |
+| `format:check` | — | Prettier in check mode: fails on a file it would change. `lint` runs it. | `npm run format:check` |
+| `audit:deps` | — | npm audit of the packages the tools run on, failing on a vulnerability of high severity, then `audit:actionlint`. | `npm run audit:deps` |
+| `audit:actionlint` | — | Checks every archive of actionlint's release against the SHA-256 that crypto-price-fetchers pins. | `npm run audit:actionlint` |
+| `audit:security` | — | The security lint, ESLint with `eslint-security.config.js`. | `npm run audit:security` |
+| `audit:secrets` | — | secretlint, which looks for keys and credentials in every file. | `npm run audit:secrets` |
+
+---
+
+## Commands Run Without npm
+
+npm prints the command it runs ahead of that command's output. So a tool
+whose output goes into a file is run with `node`, from the repo's top
+folder; its flags are those of its npm command above.
+
+| Command | Flags | Description | Example |
+| ------- | ----- | ----------- | ------- |
+| `node bin/end-user/eldamo-lookup.js` | the flags of `eldamo-lookup` above | The lookup, as `npm run eldamo-lookup` runs it. | `node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml grammar "soft mutation" > soft-mutation.txt` |
+| `node bin/end-user/sindarin-sounds.js` | the flags of `sindarin-sounds` above | The sounds tool, as `npm run sindarin-sounds` runs it. | `node bin/end-user/sindarin-sounds.js text.txt > sounds.txt` |
+| `node bin/end-user/sindarin-reading.js` | the flags of `sindarin-reading` above | The reading tool, as `npm run sindarin-reading` runs it. | `node bin/end-user/sindarin-reading.js --help` |
+
+---
+
+## See Also
+
+- [`docs/engineering.md`](engineering.md) — the gates, the tests and CI,
+  the checks GitHub Actions runs on each pull request and each push to
+  `main`.
+- [`docs/architecture.md`](architecture.md) — how the tools work.
+- [LP Ranger's `docs/claude/CLAUDE-CI.md`](https://github.com/nottoseethesun/lp-ranger/blob/main/docs/claude/CLAUDE-CI.md)
+  — the merge protocol of LP Ranger, the owner's bot that manages his 9mm V3
+  liquidity positions, which these gates feed.

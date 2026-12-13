@@ -1,0 +1,55 @@
+{
+  "name": "sindarin-language-and-speech-tools",
+  "version": "1.0.0",
+  "description": "Tools for Sindarin, the Elvish language of J. R. R. Tolkien's: a lookup in the Eldamo lexicon, a text's sounds, and a spoken reading by a neural Welsh voice",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "eldamo-lookup": "node bin/end-user/eldamo-lookup.js",
+    "sindarin-sounds": "node bin/end-user/sindarin-sounds.js",
+    "sindarin-reading": "node bin/end-user/sindarin-reading.js",
+    "github-project-deps": "github-project-deps",
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings 0 && markdownlint-cli2 && npm run format:check && run-actionlint .github/workflows/*.yml && npm run knip:files",
+    "lint:fix": "eslint . --fix && markdownlint-cli2 --fix && npm run format",
+    "format": "prettier --write \"**/*.{js,json,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{js,json,yml,yaml}\"",
+    "knip:files": "knip --include files",
+    "test": "node --test --test-timeout=60000 \"test/*.test.js\"",
+    "test:coverage": "node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-lines=80 \"test/*.test.js\"",
+    "audit:deps": "npm audit --audit-level=high --omit=dev && npm run audit:actionlint",
+    "audit:actionlint": "run-actionlint --check",
+    "audit:security": "eslint -c eslint-security.config.js . --max-warnings 0",
+    "audit:secrets": "secretlint \"**/*\"",
+    "check": "npm run lint && npm run test:coverage && npm run audit:deps && npm run audit:security && npm run audit:secrets"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "crypto-price-fetchers": "github:nottoseethesun/crypto-price-fetchers#main",
+    "onnxruntime-node": "^1.31.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@secretlint/secretlint-rule-preset-recommend": "^11.7.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-n": "^17.24.0",
+    "eslint-plugin-no-secrets": "^2.3.3",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "knip": "^5.88.1",
+    "markdownlint-cli2": "^0.24.2",
+    "prettier": "^3.10.1",
+    "secretlint": "^11.7.1"
+  },
+  "overrides": {
+    "ethers": {
+      "ws": "^8.23.0"
+    }
+  }
+}

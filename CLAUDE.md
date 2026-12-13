@@ -1,0 +1,235 @@
+# sindarin-language-and-speech-tools — notes for Claude
+
+## Conventions
+
+Follow the coding standards of LP Ranger, the owner's bot that manages his
+9mm V3 liquidity positions: its `CLAUDE.md` and everything under
+`docs/claude/`, in [nottoseethesun/lp-ranger](https://github.com/nottoseethesun/lp-ranger)
+or its local clone, which is at `~/code/lp-ranger-project/lp-ranger/` on the
+owner's development computer and at `~/code/lp-ranger/github-repo/lp-ranger/`
+on his staging computer. Read them, and never change anything in LP Ranger.
+
+The repo's programs run on Node, the program that runs JavaScript outside a
+browser; npm, Node's package manager, installs their packages and runs the
+commands `package.json` names; git, the version-control program, keeps the
+repo's history, on GitHub, the website that hosts it. Everything in the repo
+is written for Node, the owner's rule: no tool, script or one-off helper in
+another language.
+
+Work in this repo, never in a copy of it. Code written to check something goes
+into the tests, so that later sessions reuse it instead of writing it again.
+
+**Never show any character of an api key once it is entered**: not in a
+reply, a log line, an error message, a test's output, or a listing.
+
+## The tools
+
+The repo has three tools for Sindarin, an Elvish language of J. R. R.
+Tolkien's. `eldamo-lookup` finds words, and prints the grammar articles, in
+the data file of Eldamo, a lexicon of Tolkien's languages;
+`sindarin-sounds` gives a Sindarin text as its sounds; and
+`sindarin-reading` speaks a text with a neural voice. Each is a command
+line, declared with commander, the package that reads a command line's
+options, beside the module that does its work, which the tests run
+directly. One package holds all three, the top `package.json`.
+
+## Where things are
+
+The programs a reader runs from a terminal are in `bin/`. Those only an
+end user normally runs are in `bin/end-user/`, the owner's rule: the three
+tools. Any other program goes anywhere under `bin/` but there. Each tool's
+module is in `lib/`, under the tool's name. The worked example, the
+caption of a README banner in Sindarin with its record and its reading,
+is in `assets/sindarin/`.
+
+## Settings
+
+No setting's default is written in a tool's code, the owner's rule. The
+reading's figures, its speaker, pace, pauses and rise, are in a JSON file
+the reading tool is handed with `--figures`. `readFigures` checks the file
+against its JSON Schema, `FIGURES_SCHEMA` in `lib/sindarin-reading.js`, a
+description in JSON of the keys the file may hold and the kind of value
+each takes, with crypto-price-fetchers' shared reader of settings files
+(`crypto-price-fetchers/lib/settings-file`), which every tool of the
+owner's projects reads its settings with, keeping no copy of its steps
+(the owner's rule), and its kinds of value
+(`crypto-price-fetchers/lib/settings-schema`), as LP Ranger checks its
+settings: Ajv, an npm package that checks JSON against a schema, on draft
+2020-12, strict. A file that is not JSON, a key the schema does not name,
+a value of the wrong kind, or a figure left out stops the run, with every
+problem listed, one line each; a value is refused, never corrected. A
+schema names only the keys its tool reads; a key is added to one with the
+owner's go-ahead.
+
+The repo has no `config.json`. Should a tool come to read one, it ships
+with a `config-example.json` beside it, which git keeps and never ignores,
+as its shipped defaults, and git ignores the `config.json`, which is the
+owner's: crypto-price-fetchers' `configExampleProblems`, in
+`test/repo-checks.test.js`, holds the repo to that.
+
+## Outside sources
+
+The repo copies nothing that others hold rights in, the owner's rule: no
+lexicon, no book and no voice. `assets/sindarin/MANIFEST.md` names each
+outside source with its version, its rights and its address. A tool that
+needs one, Eldamo's data file or a voice's file, is handed its path, and
+the file is kept in a folder outside the repo.
+
+## Keys
+
+The tools send no api key today. Should they come to, the key is kept as
+the key store of crypto-price-fetchers, the owner's repo of code his
+projects share, which this repo installs (below), keeps keys
+(`crypto-price-fetchers/api-key-store`). A key is never a setting in a
+file git keeps, nor a command-line argument.
+
+## crypto-price-fetchers
+
+The top `package.json` installs crypto-price-fetchers from GitHub,
+following its main branch (`#main`); `package-lock.json` keeps the commit
+installed. The tools use its helpers for a closed pipe and for the check
+of a settings file against its schema, and the tests its checks of each
+command line's help and of the repo's tracked files
+(`test/repo-checks.test.js`). crypto-price-fetchers' versions tool, which
+this repo runs as `npm run github-project-deps -- main|release`, sets the
+ref to `#main` or `#semver:*` (the latest release) and makes the lockfile
+again; the tool lives there, and this repo keeps no copy.
+`test/dependencies.test.js` holds the ref to that.
+
+## Docs
+
+`docs/architecture.md` says how the tools work, `docs/engineering.md`
+covers the files, the gates, the tests and CI (the gates, run by GitHub
+Actions on each pull request and each push to `main`), and
+`docs/project-commands.md` lists every command, those npm runs and those
+run with `node`, as LP Ranger's `docs/` does. `docs/translating.md` is the
+home of how a text is put into Sindarin, `docs/pronouncing.md` of its
+sounds and its recording, and `docs/banner-caption.md` of the worked
+example. A change keeps them true.
+
+Every doc passes the owner's documentation audit: it tells no story of an
+old bug, leads every topic and sub-topic with the context it needs,
+introduces each tool once, keeps each fact in one home, explains with
+facts rather than adjectives, and leaves out no step in the logic of an
+explanation.
+
+A tool is anything a reader runs or a program uses: an `npm run` command, a
+bin, a script, a package or an outside service. Its introduction starts
+from the big picture, gives a few words of context or a scenario where the
+tool is used, says which codebase it comes from, and says what it does in
+precise words. A basic tool or term, such as git, npm, Node or an outside
+service, is introduced only in `docs/glossary.md`, and a part of this repo
+in its home doc. A command line's help, or a help page a user sees alone,
+introduces what its reader needs in a few words.
+
+Each fact lives in one text, its home, and the other texts link to its
+heading. The docs above are the homes of what they cover. The README is
+the home of a user's steps; `docs/glossary.md`, of tools and terms; and a
+topic's own doc, where the repo has one, of that topic. This file is the
+home of rules, with links to the docs that hold their facts, and states no
+fact a doc holds.
+
+An audit, one round of checking the repo's texts against the documentation
+audit, is led by the code. It looks first for code bugs, each of which
+gets a known-bug test ([Known bugs](#known-bugs)). It reports a text only
+for a wrong fact, a missing turning point (a condition that changes the
+outcome), or a passage that would mislead. It leaves wording alone unless
+the owner asks for an English audit.
+
+The fresh-reader loop is for big rewrites. In it, fresh readers, agents
+that know nothing of the repo but their brief, check a text one after
+another until one reports no significant issue. The loop checks a new doc,
+a rewrite of a whole section or more, or an audit report that rewrites
+text at that scale. A report of code fixes with tests, and of short
+corrections of facts, skips it: the editor, whoever runs the audit, checks
+each finding, makes the fixes with their tests, and runs the gate,
+`npm run check`.
+
+crypto-price-fetchers' `docs/claude/CLAUDE-DOC-AUDIT.md`
+([on GitHub](https://github.com/nottoseethesun/crypto-price-fetchers/blob/main/docs/claude/CLAUDE-DOC-AUDIT.md))
+gives the audit in full: each rule with examples, how to check a doc
+and its JSDoc against the code, how to write a fix, and the fresh-reader
+loop with its briefs.
+
+## Command lines
+
+Every command line in this repo answers `--help`, and `-h`, with all it
+takes and how to use it: each option and argument with what it does, then
+examples of its common uses, each a full command and what it does, and its
+exit codes. An npm target that runs one passes the flag through, as
+`npm run <target> -- --help`. Each is declared with commander, the package
+that parses command lines, so the options its help lists come from the
+declaration the program parses; the examples and exit codes go in the
+help's closing text (`addHelpText("after", …)`). Each option's value is
+checked as commander parses it, with `InvalidArgumentError` or with the
+choices commander is given, so a mistake names its option or argument
+before any file is read. Each entry point calls crypto-price-fetchers'
+`endQuietlyWhenOutputCloses` (`crypto-price-fetchers/lib/closed-output`)
+before it starts, so a command line whose output is piped into a program
+that stops reading, such as `head`, ends with its exit code and no stack
+trace; the help test checks it of each command line.
+`docs/project-commands.md` lists every npm target, including those that
+run other tools, such as `lint` and `check`, and every command line run
+with `node`, each with its flags and an example.
+
+## Gates and CI
+
+`npm run check` is the one gate, LP Ranger's: the lint (ESLint, which checks
+JavaScript against rules, here LP Ranger's and crypto-price-fetchers'
+`no-or-default`, which refuses a default made with `||`; markdownlint, which checks the
+form of Markdown files; Prettier, which formats code; actionlint, which
+checks the GitHub Actions workflow files, run from its official release by
+crypto-price-fetchers' bin `run-actionlint`, which refuses an archive whose
+SHA-256 differs from the one it pins; and knip, which finds files nothing
+uses), the tests with at least 80% of lines covered and a minute's time limit on each (`--test-timeout=60000`), and the security
+audits (npm audit, npm's check of the installed packages against known
+vulnerabilities, with `run-actionlint --check`, which checks every archive
+of that release; the security lint in `eslint-security.config.js` with
+crypto-price-fetchers' `no-secret-logging`, a rule that refuses printing a
+name that may hold a secret; and secretlint, which looks for keys and
+credentials in files). It must pass before a commit and a push; husky, the
+package that runs scripts at git's hooks, runs `npm run lint` before each
+commit. CI runs `npm run check` on both supported versions of Node
+(below), in `ci.yml`, each run stopped at 20 minutes (`timeout-minutes`),
+and each audit as a job of its own (`security-audit.yml`). `main` is
+protected: those five checks must pass on a pull request, never squashed,
+and no branch is deleted. LP Ranger's eight steps in
+`docs/claude/CLAUDE-CI.md` take a change to `main`.
+
+## Supported versions of Node
+
+The repo supports two major versions of Node: the newest LTS (long-term
+support) version, today 26, and the version two majors before it, today 24.
+Every tool, every test and every npm command, each a target `package.json`
+names (`docs/project-commands.md` lists them), runs on both. `engines` in
+`package.json` names only the oldest supported major as a minimum, `>=24`,
+raised to a minor version, such as `>=24.15`, only when the code needs what
+that version added; no file pins or requires one exact version of Node.
+
+CI runs the gate on each, as two checks named for their roles, never for
+their versions: `check-latest-nodejs-lts` and
+`check-oldest-nodejs-supported`, in `ci.yml`. Moving to newer versions
+changes the two `node-version` values there, `NODE_VERSION` in
+`security-audit.yml`, `engines` and the docs, but never a check's or a
+file's name, so `main`'s required checks stay as they are.
+
+## Tests
+
+The tests are in `test/`, on Node's own test runner, and ask nothing outside
+the computer: the lookup reads a sample in the form of Eldamo's data file
+(`test/fixtures/eldamo-sample.xml`), and no test runs espeak-ng, a voice
+or ffmpeg, the outside programs a reading needs. `docs/engineering.md`
+lists them.
+
+```bash
+npm ci
+npm run check
+```
+
+## Known bugs
+
+None is known. When one is found, it gets a test in
+`test/known-bugs.test.js`, declared with `knownBug`
+(`test/helpers/known-bug.js`), so the test passes while the bug is present.
+The bug's fix makes its test fail; declare that test with `it` instead, in
+the same change, among the tests of the code it is about.

@@ -1,0 +1,640 @@
+{
+  "about": "Every word of the Sindarin sentences in caption.gloss.json, in the order of its first use. 'entry' is the word's dictionary form in Eldamo 0.8.14, after the code of its stage: s Sindarin, n Noldorin, ns neo-Sindarin. 'mark' is Eldamo's mark for how far the word is attested, empty for a word in Tolkien's writing: # derived by a rule of grammar or found only in a compound, ^ reformulated from an early form, ! made by an author other than Tolkien, - deleted by Tolkien. 'shows' is the change the form in the text carries and what causes it. 'source' is one source in Eldamo's notation: an abbreviation and a page, or, for The Etymologies, the root the word stands under.",
+  "words": [
+    {
+      "form": "Elrond",
+      "entry": "s.Elrond",
+      "meaning": "the master of Rivendell",
+      "mark": "",
+      "shows": "",
+      "source": "Let/281"
+    },
+    {
+      "form": "bo",
+      "entry": "s.po",
+      "meaning": "on",
+      "mark": "#",
+      "shows": "soft mutation, as a preposition within its sentence",
+      "source": "VT44/21",
+      "note": "Attested only in this mutated form, once. Eldamo recommends it for 'on top of'."
+    },
+    {
+      "form": "i",
+      "entry": "s.i¹",
+      "meaning": "the",
+      "mark": "",
+      "shows": "",
+      "source": "SD/129",
+      "note": "Before a singular noun it causes soft mutation; before a plural noun, where it stands for in, nasal mutation."
+    },
+    {
+      "form": "i",
+      "entry": "s.i²",
+      "meaning": "that, who",
+      "mark": "",
+      "shows": "",
+      "source": "Let/417",
+      "note": "After a plural noun it stands for in and causes nasal mutation, as in Tolkien's 'Dor Gyrth i chuinar', the land of the dead that live (Let/417); an earlier form of that name has soft mutation."
+    },
+    {
+      "form": "dalan",
+      "entry": "s.talan",
+      "meaning": "a platform; the flet of Lórien",
+      "mark": "",
+      "shows": "soft mutation after i",
+      "source": "LotR/0342",
+      "note": "Stands for the balcony, for which no word is recorded."
+    },
+    {
+      "form": "'ondren",
+      "entry": "n.gondren",
+      "meaning": "of stone",
+      "mark": "#",
+      "shows": "soft mutation after its noun",
+      "source": "TI/268",
+      "note": "Attested only in this mutated form, in a place-name."
+    },
+    {
+      "form": "nan",
+      "entry": "s.na(n)",
+      "meaning": "of; with",
+      "mark": "",
+      "shows": "the form before a vowel",
+      "source": "LotR/0469"
+    },
+    {
+      "form": "ost",
+      "entry": "s.ost",
+      "meaning": "a fortress, a stronghold",
+      "mark": "",
+      "shows": "",
+      "source": "NM/228"
+    },
+    {
+      "form": "edhellen",
+      "entry": "s.edhellen",
+      "meaning": "Elvish",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0307"
+    },
+    {
+      "form": "vi",
+      "entry": "s.mi",
+      "meaning": "in",
+      "mark": "",
+      "shows": "soft mutation, as a preposition within its sentence",
+      "source": "VT44/22"
+    },
+    {
+      "form": "galad",
+      "entry": "s.calad",
+      "meaning": "light",
+      "mark": "",
+      "shows": "soft mutation after vi",
+      "source": "PE17/050"
+    },
+    {
+      "form": "Ithil",
+      "entry": "s.Ithil",
+      "meaning": "the Moon",
+      "mark": "",
+      "shows": "",
+      "source": "Let/425"
+    },
+    {
+      "form": "nu",
+      "entry": "s.nu",
+      "meaning": "under",
+      "mark": "",
+      "shows": "",
+      "source": "S/106"
+    },
+    {
+      "form": "'aladh",
+      "entry": "s.galadh",
+      "meaning": "a tree",
+      "mark": "",
+      "shows": "soft mutation after nu",
+      "source": "LotR/1113"
+    },
+    {
+      "form": "na",
+      "entry": "s.na(n)",
+      "meaning": "of; with",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0469"
+    },
+    {
+      "form": "na",
+      "entry": "s.na¹",
+      "meaning": "to, towards",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0238",
+      "note": "A different word from na, of, though spelt alike; this one causes soft mutation."
+    },
+    {
+      "form": "lûth",
+      "entry": "s.lûth",
+      "meaning": "blossom",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/161"
+    },
+    {
+      "form": "garalluin",
+      "entry": "s.caralluin",
+      "meaning": "red-blue",
+      "mark": "-",
+      "shows": "soft mutation after its noun",
+      "source": "VT48/30",
+      "note": "Tolkien wrote the compound, of caran, red, and luin, blue, and deleted it. It stands for violet and purple, for which no other word is recorded."
+    },
+    {
+      "form": "Rî",
+      "entry": "s.rî",
+      "meaning": "a garland, a wreath; in Noldorin, a crown",
+      "mark": "",
+      "shows": "",
+      "source": "PM/347",
+      "note": "Stands for the circlet."
+    },
+    {
+      "form": "gelebrin",
+      "entry": "s.celebrin",
+      "meaning": "like silver",
+      "mark": "",
+      "shows": "soft mutation after its noun",
+      "source": "PE17/042"
+    },
+    {
+      "form": "finnel",
+      "entry": "s.finnel",
+      "meaning": "a head of long hair",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/017"
+    },
+    {
+      "form": "vorn",
+      "entry": "s.morn",
+      "meaning": "dark, black",
+      "mark": "",
+      "shows": "soft mutation after its noun",
+      "source": "Let/382"
+    },
+    {
+      "form": "dîn",
+      "entry": "s.tîn²",
+      "meaning": "his",
+      "mark": "#",
+      "shows": "soft mutation after its noun",
+      "source": "SD/129",
+      "note": "Attested only in this mutated form, in the King's Letter."
+    },
+    {
+      "form": "ar",
+      "entry": "s.ar",
+      "meaning": "and",
+      "mark": "",
+      "shows": "",
+      "source": "SD/128",
+      "note": "The form of the King's Letter, where no mutation follows it. Eldamo recommends the later a."
+    },
+    {
+      "form": "luin",
+      "entry": "s.luin",
+      "meaning": "blue",
+      "mark": "",
+      "shows": "",
+      "source": "S/162"
+    },
+    {
+      "form": "caralluin",
+      "entry": "s.caralluin",
+      "meaning": "red-blue",
+      "mark": "-",
+      "shows": "no mutation: said of the cloak, and after the first adjective of a list, which alone is mutated",
+      "source": "VT48/30"
+    },
+    {
+      "form": "caran",
+      "entry": "s.caran",
+      "meaning": "red",
+      "mark": "",
+      "shows": "no mutation: said of the cloak, and after the first adjective of a list, which alone is mutated",
+      "source": "PE17/036",
+      "note": "Stands for magenta, for which no word is recorded."
+    },
+    {
+      "form": "goll",
+      "entry": "s.coll¹",
+      "meaning": "a cloak, a mantle",
+      "mark": "#",
+      "shows": "soft mutation after i",
+      "source": "PE17/072",
+      "note": "Stands for the robes."
+    },
+    {
+      "form": "hiriol",
+      "entry": "n.siria-",
+      "meaning": "flowing, from the verb to flow",
+      "mark": "",
+      "shows": "the participle in -ol, with soft mutation after its noun",
+      "source": "Ety/SIR"
+    },
+    {
+      "form": "Trî",
+      "entry": "n.trî",
+      "meaning": "through",
+      "mark": "",
+      "shows": "no mutation: it opens its sentence",
+      "source": "Ety/TER"
+    },
+    {
+      "form": "chem",
+      "entry": "s.cam",
+      "meaning": "hands; cam is the hand cupped to hold",
+      "mark": "",
+      "shows": "the plural, cem, with nasal mutation after the plural i",
+      "source": "VT47/22",
+      "note": "Stands for the hands held open: Tolkien's edra-, to open, is intransitive, so it gives no word for 'opened'."
+    },
+    {
+      "form": "siria",
+      "entry": "n.siria-",
+      "meaning": "flows",
+      "mark": "",
+      "shows": "the present tense",
+      "source": "Ety/SIR"
+    },
+    {
+      "form": "ui",
+      "entry": "s.ui",
+      "meaning": "ever",
+      "mark": "",
+      "shows": "",
+      "source": "Let/278"
+    },
+    {
+      "form": "sîr",
+      "entry": "s.sîr",
+      "meaning": "a river, a stream",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/037"
+    },
+    {
+      "form": "thîw",
+      "entry": "s.têw",
+      "meaning": "letters",
+      "mark": "",
+      "shows": "the plural, tîw, with nasal mutation after na or after the plural i",
+      "source": "LotR/0305",
+      "note": "With calad, light, it stands for the digital data; with Ithil, for the moon-letters."
+    },
+    {
+      "form": "calad",
+      "entry": "s.calad",
+      "meaning": "light",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/050"
+    },
+    {
+      "form": "elu",
+      "entry": "ns.elu",
+      "meaning": "pale blue",
+      "mark": "^",
+      "shows": "",
+      "source": "Ety/ƷEL",
+      "note": "Noldorin elw, in the form Eldamo gives it for neo-Sindarin. Stands for cyan."
+    },
+    {
+      "form": "bant",
+      "entry": "s.pant",
+      "meaning": "full",
+      "mark": "#",
+      "shows": "soft mutation after its noun",
+      "source": "SD/126"
+    },
+    {
+      "form": "lîr",
+      "entry": "s.lîr",
+      "meaning": "lines",
+      "mark": "#",
+      "shows": "the plural, which is as the singular",
+      "source": "RC/011"
+    },
+    {
+      "form": "enethil",
+      "entry": "",
+      "meaning": "six-points: hexagons",
+      "mark": "!",
+      "shows": "the plural, which is as the singular",
+      "source": "",
+      "note": "Made for this caption and in no lexicon: eneg, six (VT48/06), and till, a point (PE17/036), on the pattern of Noldorin nelthil, triangle (Ety/NEL), and of canthil, square, a neologism Eldamo lists, with eneg shortened as in enephaen, sixty, another."
+    },
+    {
+      "form": "tîw",
+      "entry": "s.têw",
+      "meaning": "letters",
+      "mark": "",
+      "shows": "the plural",
+      "source": "LotR/0305"
+    },
+    {
+      "form": "Adel",
+      "entry": "n.adel",
+      "meaning": "behind",
+      "mark": "",
+      "shows": "",
+      "source": "Ety/TELES"
+    },
+    {
+      "form": "lenthir",
+      "entry": "s.lanthir",
+      "meaning": "waterfalls",
+      "mark": "",
+      "shows": "the plural",
+      "source": "PM/349"
+    },
+    {
+      "form": "beraid",
+      "entry": "s.barad",
+      "meaning": "towers",
+      "mark": "",
+      "shows": "the plural",
+      "source": "LotR/1097"
+    },
+    {
+      "form": "vain",
+      "entry": "s.bain",
+      "meaning": "fair, beautiful",
+      "mark": "",
+      "shows": "soft mutation after its noun; the plural is as the singular",
+      "source": "PE17/150"
+    },
+    {
+      "form": "in",
+      "entry": "s.i¹",
+      "meaning": "of the, before a plural",
+      "mark": "",
+      "shows": "",
+      "source": "SD/129"
+    },
+    {
+      "form": "Edhil",
+      "entry": "s.Edhel",
+      "meaning": "Elves",
+      "mark": "",
+      "shows": "the plural",
+      "source": "PE17/045"
+    },
+    {
+      "form": "em",
+      "entry": "ns.em",
+      "meaning": "a picture",
+      "mark": "!",
+      "shows": "",
+      "source": "",
+      "note": "A neologism of Fiona Jallings's, after Quenya emma; Eldamo lists it."
+    },
+    {
+      "form": "sui",
+      "entry": "s.sui",
+      "meaning": "as, like",
+      "mark": "",
+      "shows": "no mutation, as in Tolkien's line 'bo Ceven sui vi Menel'",
+      "source": "VT44/27"
+    },
+    {
+      "form": "narn",
+      "entry": "s.narn",
+      "meaning": "a tale",
+      "mark": "",
+      "shows": "",
+      "source": "MR/373",
+      "note": "Stands for the chapter."
+    },
+    {
+      "form": "nelui",
+      "entry": "s.nelui",
+      "meaning": "third",
+      "mark": "",
+      "shows": "",
+      "source": "VT42/25"
+    },
+    {
+      "form": "Post",
+      "entry": "n.post",
+      "meaning": "a pause, a halt, a rest",
+      "mark": "",
+      "shows": "",
+      "source": "Ety/PUS"
+    },
+    {
+      "form": "Thent",
+      "entry": "s.thent",
+      "meaning": "short",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/141"
+    },
+    {
+      "form": "Berian",
+      "entry": "s.Perian",
+      "meaning": "a Halfling, a Hobbit",
+      "mark": "",
+      "shows": "soft mutation after i",
+      "source": "Let/425"
+    },
+    {
+      "form": "Tolkien",
+      "entry": "",
+      "meaning": "the author's name",
+      "mark": "",
+      "shows": "",
+      "source": ""
+    },
+    {
+      "form": "mi",
+      "entry": "s.mi",
+      "meaning": "in",
+      "mark": "",
+      "shows": "no mutation: it opens its clause",
+      "source": "VT44/22"
+    },
+    {
+      "form": "Imladris",
+      "entry": "s.Imladris",
+      "meaning": "Rivendell",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/1134"
+    },
+    {
+      "form": "erin",
+      "entry": "s.erin",
+      "meaning": "on the",
+      "mark": "",
+      "shows": "",
+      "source": "SD/129",
+      "note": "Tolkien has it in dates, as 'erin dolothen Ethuil', on the eighth day of Spring; here it stands before the evening of a day."
+    },
+    {
+      "form": "aduial",
+      "entry": "s.aduial",
+      "meaning": "the twilight of evening",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/1111"
+    },
+    {
+      "form": "enedh",
+      "entry": "s.enedh",
+      "meaning": "the middle",
+      "mark": "",
+      "shows": "",
+      "source": "UT/264"
+    },
+    {
+      "form": "laer",
+      "entry": "s.laer¹",
+      "meaning": "summer",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/1107"
+    },
+    {
+      "form": "ortha",
+      "entry": "s.ortha-",
+      "meaning": "raises",
+      "mark": "#",
+      "shows": "the present tense",
+      "source": "MR/373"
+    },
+    {
+      "form": "deithad",
+      "entry": "s.teitha-",
+      "meaning": "a drawing, from the verb to write or draw",
+      "mark": "",
+      "shows": "the noun of the action, teithad, with soft mutation as the object of ortha",
+      "source": "LotR/0305",
+      "note": "Stands for the map, for which no word is recorded."
+    },
+    {
+      "form": "Thrór",
+      "entry": "",
+      "meaning": "the Dwarf-king whose map it is",
+      "mark": "",
+      "shows": "",
+      "source": "",
+      "note": "With the accent of The Lord of the Rings, Appendix A; The Hobbit prints Thror."
+    },
+    {
+      "form": "gúron",
+      "entry": "ns.cúron",
+      "meaning": "a crescent moon",
+      "mark": "^",
+      "shows": "soft mutation after na, to",
+      "source": "Ety/KUƷ",
+      "note": "Noldorin cúran, in the form Eldamo gives it for neo-Sindarin."
+    },
+    {
+      "form": "henna",
+      "entry": "ns.henna-",
+      "meaning": "reads",
+      "mark": "!",
+      "shows": "the present tense",
+      "source": "",
+      "note": "A neologism Eldamo lists; no verb for reading is recorded in Tolkien's Sindarin."
+    },
+    {
+      "form": "cirth",
+      "entry": "s.certh",
+      "meaning": "runes",
+      "mark": "",
+      "shows": "the plural",
+      "source": "LotR/1117"
+    },
+    {
+      "form": "chenir",
+      "entry": "s.cen-",
+      "meaning": "see",
+      "mark": "#",
+      "shows": "the present tense with a plural subject, cenir, with nasal mutation after the plural i, that",
+      "source": "PE17/037",
+      "note": "With no subject named it says 'people see', for 'are seen', as estathar, they will call, does in the King's Letter (SD/129)."
+    },
+    {
+      "form": "ero",
+      "entry": "s.ero",
+      "meaning": "only, alone",
+      "mark": "",
+      "shows": "",
+      "source": "VT50/18",
+      "note": "Its meaning is deduced: the sentence Tolkien wrote it in has no translation of his."
+    },
+    {
+      "form": "ir",
+      "entry": "s.ir",
+      "meaning": "when",
+      "mark": "",
+      "shows": "",
+      "source": "LB/354",
+      "note": "Its meaning is not certain: Eldamo gives it with a question mark. It opens Lúthien's song, 'ir Ithil', which has síla, shines, in its next line."
+    },
+    {
+      "form": "síla",
+      "entry": "s.síla-",
+      "meaning": "shines",
+      "mark": "#",
+      "shows": "the present tense",
+      "source": "LB/354"
+    },
+    {
+      "form": "hain",
+      "entry": "s.san",
+      "meaning": "them, of things",
+      "mark": "#",
+      "shows": "",
+      "source": "LotR/0305",
+      "note": "As on the gate of Moria: 'Im Narvi hain echant', I, Narvi, made them."
+    },
+    {
+      "form": "Sí",
+      "entry": "s.sí",
+      "meaning": "here",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0238"
+    },
+    {
+      "form": "pant",
+      "entry": "s.pant",
+      "meaning": "full",
+      "mark": "#",
+      "shows": "no mutation: it is said of the Moon, as 'is full'",
+      "source": "SD/126"
+    },
+    {
+      "form": "chirth",
+      "entry": "s.certh",
+      "meaning": "runes",
+      "mark": "",
+      "shows": "the plural, cirth, with nasal mutation after the plural i",
+      "source": "LotR/1117"
+    },
+    {
+      "form": "PulseChain",
+      "entry": "",
+      "meaning": "the chain's name",
+      "mark": "",
+      "shows": "",
+      "source": ""
+    }
+  ]
+}

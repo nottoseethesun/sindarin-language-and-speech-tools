@@ -1,0 +1,195 @@
+# sindarin-language-and-speech-tools — Engineering Reference
+
+The files the tools read, the gates every change passes, the tests, and
+CI: the same gates, run on each pull request and each push to `main` by
+GitHub Actions, the service of GitHub, the website that hosts the repo.
+The tools are for Sindarin, an Elvish language of J. R. R. Tolkien's. For
+how they work, see [`docs/architecture.md`](architecture.md); for every
+command, those the repo's `package.json` gives npm, the package manager
+of Node, the program that runs JavaScript outside a browser, to run and
+those run with `node`, see
+[`docs/project-commands.md`](project-commands.md).
+
+The repo follows the coding standards of LP Ranger, the owner's bot that
+manages his 9mm V3 liquidity positions: its `CLAUDE.md` and
+`docs/claude/`, in
+[nottoseethesun/lp-ranger](https://github.com/nottoseethesun/lp-ranger).
+
+---
+
+## Table of Contents
+
+- [Quick Start](#quick-start)
+- [Files on Disk](#files-on-disk)
+- [The Gate: `npm run check`](#the-gate-npm-run-check)
+- [Lint](#lint)
+- [Tests](#tests)
+- [Security Audits](#security-audits)
+- [Dead Code Detection](#dead-code-detection)
+- [CI and Branch Protection](#ci-and-branch-protection)
+- [Known Bugs](#known-bugs)
+
+---
+
+## Quick Start
+
+The repo supports two major versions of Node: the newest LTS (long-term
+support) version, today 26, and the version two majors before it, today
+24. Every tool, every test and every npm command runs on both, and CI runs
+the gate on each (below).
+
+A working copy needs Node 24 or later, and the repo's packages. From the
+repo's top folder:
+
+```bash
+npm ci
+npm run check
+```
+
+`npm ci` installs crypto-price-fetchers, the owner's repo of code his
+projects share, too, from GitHub, at the commit `package-lock.json` keeps
+for its main branch. Its versions tool, which this repo runs as
+`npm run github-project-deps`, moves it: `-- main` to main's newest
+commit, and `-- release` to its latest release.
+
+---
+
+## Files on Disk
+
+The tools read these files. Git, the version-control program that keeps
+the repo's history, keeps those that are the repo's own work. The others
+are outside sources, which the user fetches and keeps in a folder outside
+the repo; [the manifest](../assets/sindarin/MANIFEST.md#outside-sources)
+gives the address of each.
+
+| File | In git | What it holds |
+| ---- | ------ | ------------- |
+| `eldamo-data.xml` | no | The lexicon of Eldamo, which the lookup reads: every entry and every grammar article, in one xml file. |
+| a Piper voice's `.onnx` file, and the file of the same name with `.json` after it | no | The neural voice the reading tool speaks with, and its settings: its samples a second, its speakers, and the number of each sound it takes. |
+| `assets/sindarin/caption.reading.json` | yes | The figures of the worked example's reading, which the reading tool takes with `--figures`: speaker, pace, pauses, loudness, rise, and the form of the MP3 file. `readFigures` checks the file against `FIGURES_SCHEMA` in `lib/sindarin-reading.js`: a figure left out, a key that is no figure or a value of the wrong kind stops the run, with every problem listed. |
+| `assets/sindarin/caption.gloss.json` | yes | The worked example's Sindarin sentences, which the reading tool takes with `--gloss` and speaks. |
+| `assets/sindarin/caption.names.json` | yes | The words of the worked example that are not spelt by Sindarin's rules, each with its sounds, which the sounds tool and the reading tool take with `--exceptions`. |
+| `.npmrc` | yes | One setting for npm: it tells the install of onnxruntime-node, the package that runs the voice, to leave out the files for graphics cards. npm 11 prints a warning that it does not know the setting. |
+
+---
+
+## The Gate: `npm run check`
+
+One command runs every check a change must pass before a commit and a
+push: the lint, the tests with their coverage, and the security audits,
+in that order, stopping at the first that fails. CI runs the same command.
+
+---
+
+## Lint
+
+`npm run lint` checks the form of every file a tool can check, and husky,
+the package that runs scripts at git's hooks, runs it before each commit.
+It runs five tools in turn:
+
+- ESLint, which checks JavaScript against rules, here LP Ranger's: no
+  function above cyclomatic complexity 17, no file above 500 lines of
+  code, no line above 80 characters but strings, template literals,
+  regular expressions, urls and comments, `===` always, no unused name,
+  and no default made with `||` (`no-or-default`, crypto-price-fetchers'
+  rule).
+- markdownlint, which checks the form of Markdown files: among its
+  rules, no HTML in Markdown, and a top-level heading on the first line.
+- Prettier, which formats code, in check mode, over every JavaScript,
+  JSON and YAML file.
+- actionlint, which checks the GitHub Actions workflow files, run from
+  its official release by crypto-price-fetchers' bin `run-actionlint`,
+  which refuses an archive whose SHA-256 differs from the one it pins.
+- knip, which finds files nothing uses
+  ([Dead Code Detection](#dead-code-detection)).
+
+---
+
+## Tests
+
+The tests are in `test/`, on Node's test runner. They ask nothing outside
+the computer, and rely on no outside source or program: not Eldamo's data
+file, a voice, espeak-ng or ffmpeg.
+
+| Test | What it covers |
+| ---- | -------------- |
+| `eldamo-lookup.test.js` | The lookup: the entries read from a sample in the form of Eldamo's data file, those of the three stages alone, each with its sources, attested forms, notes, mark and the word Eldamo recommends instead; xml with a tag or a comment that never ends refused; a gloss found by a whole word and an Elvish form found whole, or either in part when asked; names and grammar articles left out of a listing; an entry's line; the grammar articles and the counts under each mark; and the command line, its listings and its exit code of 1 when nothing is found, for terms that do not fit the command and for a data file it cannot read. |
+| `sindarin-sounds.test.js` | The sounds tool: a word's sounds by the rules of `docs/pronouncing.md`, its consonants, its stress by the weight of its syllables, its diphthongs, the short words with no stress and the apostrophe of a lost g, in IPA and in the codes of espeak-ng's Welsh voice; a word the exceptions list, and one with a letter the rules do not cover, refused; a text's punctuation kept; the worked example's sentences giving `assets/sindarin/caption.ipa.txt` as the repo keeps it; and the command line, its three forms and its refusals, each with exit code 1. |
+| `sindarin-reading.test.js` | The reading tool: the steps of `lib/sindarin-reading.js` that need no outside program, the runs of words a sentence is spoken in, the vowels in a Welsh voice's forms, the numbers a voice takes for its sounds, a WAV file written and read back, the pitch of a tone found and none in silence, the rise of the pitch at the voice's high points alone, and the commands for ffmpeg's rubberband filter; the figures of the worked example's reading read, and a file that leaves a figure out, has one of the wrong kind or has a key that is no figure, refused; and the command line ending with exit code 1 for a voice that is not there, before it runs an outside program. |
+| `caption-example.test.js` | The worked example in `assets/sindarin/`: the record of its words holds each word of the gloss's Sindarin sentences and no other, each sentence has its literal reading and the English it renders, and the reading is an audio file. |
+| `command-line-help.test.js` | Every command line's help, `--help` and `-h`, and its help into a pipe closed before it is written, which must end with exit code 0 and nothing on stderr: the three tools', and those of the bins of crypto-price-fetchers the npm targets run, its versions tool and `run-actionlint`, each with its options, examples and exit codes, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/command-line-help`); and that its list holds every command line the repo runs. |
+| `repo-checks.test.js` | The repo's tracked files, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/repo-checks`): every EVM address in EIP-55's form, of which the repo has none, every npm target named in `docs/project-commands.md`, every test file and helper named in this doc or `CLAUDE.md`, every link in a doc pointing at a file, folder or heading the repo keeps, and every path in a code span that starts at the doc's own folder, at a file or folder it keeps, and no committed `config.json`. |
+| `dependencies.test.js` | crypto-price-fetchers installed from GitHub, following its main branch or its latest release, `npm run github-project-deps` running its versions tool, and the three packages the tools run on listed as dependencies. |
+
+`test/helpers/` holds one helper, `known-bug.js`, which declares a
+known-bug test. `test/fixtures/eldamo-sample.xml` is the sample the
+lookup's tests read: a few entries in the form of Eldamo's file, written
+for this repo.
+
+`npm run test:coverage` fails below 80% of lines covered. Code written to
+check something goes into the tests, so it is kept and run again rather
+than written again. The parts of the reading tool's command line that run
+espeak-ng, the voice and ffmpeg are not covered, since no test relies on
+those being installed.
+
+`npm test` and `npm run test:coverage` pass `--test-timeout=60000` to
+Node's test runner, so a test or hook still running after a minute fails,
+by name, and the rest of its file runs.
+
+---
+
+## Security Audits
+
+`npm run check` ends with three audits, each also a job of its own in CI:
+
+- `npm run audit:deps`: npm audit, npm's check of the installed packages
+  against known vulnerabilities, for those the tools run on, failing on
+  one of high severity; then `run-actionlint --check`, which checks every
+  archive of actionlint's release against the SHA-256 crypto-price-fetchers
+  pins.
+- `npm run audit:security`: the security lint in
+  `eslint-security.config.js`, eslint-plugin-security's rules for code
+  patterns open to attack, with crypto-price-fetchers' `no-secret-logging`,
+  a rule that refuses printing a name that may hold a secret.
+- `npm run audit:secrets`: secretlint, which looks for keys and
+  credentials in every file.
+
+---
+
+## Dead Code Detection
+
+A file nothing in the repo uses is dead code. knip finds such a file: it
+follows the imports from each entry point, a file that a program or a test
+starts from, and reports any file it never reaches. `npm run knip:files`
+fails on one, as in LP Ranger. The three command lines are started by
+their paths rather than imported, so `knip.json` names them as entry
+points, with the security config and the tests. Unused exports are not
+gated.
+
+---
+
+## CI and Branch Protection
+
+CI is two workflows of GitHub Actions, each run on every pull request to
+`main`, every push to `main`, and on request.
+
+- `ci.yml` runs `npm run check` on each supported version of Node, as two
+  checks named for their roles: `check-latest-nodejs-lts` and
+  `check-oldest-nodejs-supported`. Each run is stopped at 20 minutes.
+- `security-audit.yml` runs each audit as a job of its own: Dependency
+  Audit, Security Lint and Secret Scan.
+
+`main` is protected: those five checks must pass on a pull request before
+it is merged, with a merge commit and never squashed, and no branch is
+deleted. LP Ranger's eight steps, in its `docs/claude/CLAUDE-CI.md`, take
+a change to `main`.
+
+---
+
+## Known Bugs
+
+None is known. When one is found, it gets a test in
+`test/known-bugs.test.js`, declared with `knownBug`
+(`test/helpers/known-bug.js`), so the test passes while the bug is
+present. The bug's fix makes its test fail; that test is then declared
+with `it`, in the same change, among the tests of the code it is about.
