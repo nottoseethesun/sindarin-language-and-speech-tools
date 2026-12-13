@@ -23,7 +23,6 @@ import {
   asHtmlText,
   buildListeningPage,
   pageFrom,
-  pageTemplateFile,
   readCaption,
   readPageWords,
 } from "../lib/listening-page.js";
@@ -44,7 +43,7 @@ const EXAMPLE = Object.freeze({
 /** The name the worked example's reading takes beside its page. */
 const AUDIO_NAME = "readme-banner-caption_sindarin-language.mp3";
 
-/** A second language, as an owner's `config.json` may define one. */
+/** A second language, as the settings define one. */
 const QUENYA = Object.freeze({
   name: "Quenya",
   tag: "qya",
@@ -162,7 +161,7 @@ describe("a page file and a gloss", () => {
     const words = readPageWords(path.join(REPO_TOP, EXAMPLE.pageFile));
     assert.equal(words.project, "PulseChain Validator Analytics");
     assert.equal(words.audio, AUDIO_NAME);
-    assert.equal(Object.keys(words).length, 7);
+    assert.equal(Object.keys(words).length, 10);
     const caption = readCaption(
       path.join(REPO_TOP, EXAMPLE.glossFile),
       "sindarin",
@@ -277,10 +276,19 @@ describe("the worked example's listening page", () => {
     assert.equal(page.includes(` id="${details[1]}" lang="sjn">`), true);
   });
 
-  it("credits the voice the repo pins, and names the repo it was built by", () => {
-    const voice = path.basename(OUTSIDE_FILES.voice.name, ".onnx");
-    const template = fs.readFileSync(pageTemplateFile(), "utf8");
-    assert.equal(template.includes(`><code>${voice}</code></a`), true);
+  it("credits the voice its page file names, which is the one the repo pins for Sindarin, and names the repo it was built by", () => {
+    const words = readPageWords(path.join(REPO_TOP, EXAMPLE.pageFile));
+    assert.equal(
+      words.voice,
+      path.basename(OUTSIDE_FILES.sindarinVoice.name, ".onnx"),
+    );
+    assert.equal(
+      page.includes(
+        `<a href="${words.voice_address}"><code>${words.voice}</code></a`,
+      ),
+      true,
+    );
+    assert.equal(page.includes(asHtmlText(words.voice_credit)), true);
     const { name } = JSON.parse(
       fs.readFileSync(path.join(REPO_TOP, "package.json"), "utf8"),
     );
@@ -308,6 +316,9 @@ describe("the worked example's listening page", () => {
         heading: "Listen to the caption in Quenya",
         introduction: "A caption, read aloud.",
         voice_note: "The voice is a speech synthesizer's.",
+        voice: "a-voice",
+        voice_address: "https://example.org/a-voice",
+        voice_credit: "a voice of the test's own.",
         lead: "In Quenya:",
         audio: "reading.mp3",
       }),
@@ -327,9 +338,11 @@ describe("the worked example's listening page", () => {
       ' lang="qya">Elen síla.</p>',
       "<p>A star shines.</p>",
       "The Quenya is made of words from",
+      '<a href="https://example.org/a-voice"><code>a-voice</code></a',
+      ">, a voice of the test&#39;s own.",
     ])
       assert.equal(inQuenya.includes(shown), true, `it has ${shown}`);
-    assert.doesNotMatch(inQuenya, /Sindarin|sjn/);
+    assert.doesNotMatch(inQuenya, /Sindarin|sjn|Welsh/);
   });
 
   it("is built again over an earlier build", () => {
@@ -403,7 +416,7 @@ describe("the page builder's command line", () => {
     assert.match(stderr, /required option '--gloss <file>' not specified/);
   });
 
-  it("builds the page in the language --language names, of those the settings define, an owner's among them, and refuses one they do not define", () => {
+  it("builds the page in the language --language names, of those the settings define, and refuses one they do not define", () => {
     const gloss = path.join(folder, "quenya.gloss.json");
     fs.writeFileSync(
       gloss,
@@ -417,16 +430,16 @@ describe("the page builder's command line", () => {
       ...["--gloss", gloss],
       ...["--language", "quenya"],
     ];
-    const made = runBuilder(options, { languages: { quenya: QUENYA } });
+    const made = runBuilder(options);
     assert.equal(made.stderr, "");
     assert.equal(made.status, 0);
     const page = fs.readFileSync(path.join(built, "index.html"), "utf8");
     assert.equal(page.includes(' lang="qya">Elen síla.</p>'), true);
-    const none = runBuilder(options);
+    const none = runBuilder([...options, ...["--language", "telerin"]]);
     assert.equal(none.status, 1);
     assert.match(
       none.stderr,
-      /option '--language <language>' argument 'quenya' is invalid\. Allowed choices are sindarin\./,
+      /option '--language <language>' argument 'telerin' is invalid\. Allowed choices are sindarin, quenya\./,
     );
     const refused = runBuilder(exampleOptions(built), { colour: "blue" });
     assert.equal(refused.status, 1);

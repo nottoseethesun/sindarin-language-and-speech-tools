@@ -73,8 +73,8 @@ function commandLines() {
   const env = ownSettingsEnv();
   return [
     { file: "bin/end-user/eldamo-lookup.js", command: [] },
-    { file: "bin/end-user/sindarin-sounds.js", command: [] },
-    { file: "bin/end-user/sindarin-reading.js", command: [] },
+    { file: "bin/end-user/text-sounds.js", command: [] },
+    { file: "bin/end-user/spoken-reading.js", command: [] },
     { file: "bin/end-user/fetch-outside-sources.js", command: [] },
     { file: "bin/end-user/listening-page.js", command: [] },
     { file: bins["github-project-deps"], command: [] },

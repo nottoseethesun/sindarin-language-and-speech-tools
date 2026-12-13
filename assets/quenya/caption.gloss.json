@@ -1,0 +1,51 @@
+{
+  "about": "The Quenya sentences of the caption of this repo's README banner, in order. 'literal' reads each one back into English word by word; 'english' is the part of the English caption it renders. The README's Quenya is the 'quenya' values joined by one space, and its English the 'english' values joined the same way. What stands in round brackets is a name or a reference kept as it is written elsewhere, which a reading leaves out.",
+  "language": "neo-Quenya",
+  "sentences": [
+    {
+      "quenya": "Mi parmasan Tol Eressëassë hára Quendingoldo (Pengolodh) Ondolindello, mi luini ar luicarni vaimar netinë telpenen.",
+      "literal": "In a library on Tol Eressëa sits Quendingoldo (Pengolodh) from Gondolin, in blue and purple robes adorned with silver.",
+      "english": "In a library on Tol Eressëa, Pengolodh of Gondolin, in robes of blue and purple traced with silver,"
+    },
+    {
+      "quenya": "Latyas márya yá hanquetis Ælfwinen, ye hára anqua ar lasta, mi collo lendamova.",
+      "literal": "He opens his hand when he answers Ælfwine, who sits opposite and listens, in a traveller's cloak.",
+      "english": "opens his hand as he answers Ælfwine, who listens from the chair facing him in a traveller's cloak."
+    },
+    {
+      "quenya": "Parmar ar teccelmar quantar i palustar, noremma caita i paluhtassë imbë i atta, ar han i netinë cúni aldar lótessë pelir i ëar ar nortil undómessë.",
+      "literal": "Books and scrolls fill the shelves, a map lies on the table between the two, and beyond the adorned arches trees in flower encircle the sea and a cape at twilight.",
+      "english": "Books and scrolls fill the shelves around them, a map lies on the table between them, and beyond the carved arches, trees in blossom frame the sea and a headland at dusk."
+    },
+    {
+      "quenya": "Quendingoldo ná i Eldaron túra ingolmo lambion, ar hyanë telwë sarmi Tolkieno quetir i tences i quentar lambion.",
+      "literal": "Quendingoldo is the Elves' great loremaster of languages, and other late writings of Tolkien say that he wrote the histories of the languages.",
+      "english": "Pengolodh is the Elves' great scholar of languages, and other late texts of J. R. R. Tolkien's present him as the author of their histories of tongues;"
+    },
+    {
+      "quenya": "Cato maris Tol Eressëassë, yassë Ælfwine i ciryamo maquetë se (glaemscrafu.jrrvf.com).",
+      "literal": "Afterwards he dwells on Tol Eressëa, where Ælfwine the mariner questions him (glaemscrafu.jrrvf.com).",
+      "english": "he lives in later days on Tol Eressëa, where Ælfwine, Tolkien's Anglo-Saxon seafarer, brings him questions (glaemscrafu.jrrvf.com)."
+    },
+    {
+      "quenya": "I emma tana i nyarna \"Hanquenta Quendingoldo\" (Dangweth Pengoloð), senta sarmë mi i parma \"Lier Endórëo\" (The Peoples of Middle-earth; The History of Middle-earth, vol. XII, pp. 396–402).",
+      "literal": "The picture shows the tale \"Quendingoldo's Answer\" (Dangweth Pengoloð), a short writing in the book \"Peoples of Middle-earth\" (The Peoples of Middle-earth; The History of Middle-earth, vol. XII, pp. 396–402).",
+      "english": "The picture shows the scene of \"Dangweth Pengoloð\" (\"The Answer of Pengolodh\"), a text of a few pages in The Peoples of Middle-earth (The History of Middle-earth, vol. XII, pp. 396–402)."
+    },
+    {
+      "quenya": "Ælfwine maquetë: maro i lambi Eldaron ahyaner ter i yéni, yá i Eldar allumë firir?",
+      "literal": "Ælfwine asks: why did the languages of the Elves change through the long years, when the Elves never die?",
+      "english": "Ælfwine asks why the languages of the Elves changed over the generations when the Elves themselves never die."
+    },
+    {
+      "quenya": "Quendingoldo hanquetë i ilyama Ardassë ahya, ar i Eldar yú indur ahya lambenta, pan melir curwë sina.",
+      "literal": "Quendingoldo answers that everything in Arda changes, and that the Elves too will to change their language, because they love this craft.",
+      "english": "Pengolodh answers that change is part of everything in Arda, and that the Elves also reshape their speech on purpose, because they enjoy it as a craft."
+    },
+    {
+      "quenya": "Sinomë Tolkieno sanwi pá lambi tulir mir Endor: Eldaryar melir i imya carmë quettaron ya melis, ar istima ingolmorya quetë Tolkieno ingolë.",
+      "literal": "Here Tolkien's thoughts about languages come into Middle-earth: his Elves love the same art of words that he loves, and his learned loremaster speaks Tolkien's lore.",
+      "english": "The text works Tolkien's own ideas about language into his world: his Elves practise and enjoy the same art of word-making that he did, and he hands his theory of language to his most learned character."
+    }
+  ]
+}

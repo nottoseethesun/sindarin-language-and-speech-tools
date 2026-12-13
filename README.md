@@ -1,8 +1,12 @@
 # Tolkien Language and Speech Tools
 
-![In a library on Tol Eressëa, Pengolodh of Gondolin, in robes of blue and purple traced with silver, opens his hand as he answers Ælfwine, who listens from the chair facing him in a traveller's cloak. Books and scrolls fill the shelves around them, a map lies on the table between them, and beyond the carved arches blossom frames the sea and a headland at dusk. Pengolodh is the Elves' great scholar of languages, and other late texts of J. R. R. Tolkien's present him as the author of their histories of tongues; he lives in later days on Tol Eressëa, where Ælfwine, Tolkien's Anglo-Saxon seafarer, brings him questions (glaemscrafu.jrrvf.com). The picture shows the scene of "Dangweth Pengoloð" ("The Answer of Pengolodh"), a text of a few pages in The Peoples of Middle-earth (The History of Middle-earth, vol. XII, pp. 396–402). Ælfwine asks why the languages of the Elves changed over the generations when the Elves themselves never die. Pengolodh answers that change is part of everything in Arda, and that the Elves also reshape their speech on purpose, because they enjoy it as a craft. The text works Tolkien's own ideas about language into his world: his Elves practise and enjoy the same art of word-making that he did, and he hands his theory of language to his most learned character.](./assets/images/pengolodh-answers-aelfwine.jpeg "Tolkien Language and Speech Tools")
+![In a library on Tol Eressëa, Pengolodh of Gondolin, in robes of blue and purple traced with silver, opens his hand as he answers Ælfwine, who listens from the chair facing him in a traveller's cloak. Books and scrolls fill the shelves around them, a map lies on the table between them, and beyond the carved arches, trees in blossom frame the sea and a headland at dusk. Pengolodh is the Elves' great scholar of languages, and other late texts of J. R. R. Tolkien's present him as the author of their histories of tongues; he lives in later days on Tol Eressëa, where Ælfwine, Tolkien's Anglo-Saxon seafarer, brings him questions (glaemscrafu.jrrvf.com). The picture shows the scene of "Dangweth Pengoloð" ("The Answer of Pengolodh"), a text of a few pages in The Peoples of Middle-earth (The History of Middle-earth, vol. XII, pp. 396–402). Ælfwine asks why the languages of the Elves changed over the generations when the Elves themselves never die. Pengolodh answers that change is part of everything in Arda, and that the Elves also reshape their speech on purpose, because they enjoy it as a craft. The text works Tolkien's own ideas about language into his world: his Elves practise and enjoy the same art of word-making that he did, and he hands his theory of language to his most learned character. In Quenya, the High-elven tongue of lore, built from the words Tolkien left and a few made after his: Mi parmasan Tol Eressëassë hára Quendingoldo (Pengolodh) Ondolindello, mi luini ar luicarni vaimar netinë telpenen. Latyas márya yá hanquetis Ælfwinen, ye hára anqua ar lasta, mi collo lendamova. Parmar ar teccelmar quantar i palustar, noremma caita i paluhtassë imbë i atta, ar han i netinë cúni aldar lótessë pelir i ëar ar nortil undómessë. Quendingoldo ná i Eldaron túra ingolmo lambion, ar hyanë telwë sarmi Tolkieno quetir i tences i quentar lambion. Cato maris Tol Eressëassë, yassë Ælfwine i ciryamo maquetë se (glaemscrafu.jrrvf.com). I emma tana i nyarna "Hanquenta Quendingoldo" (Dangweth Pengoloð), senta sarmë mi i parma "Lier Endórëo" (The Peoples of Middle-earth; The History of Middle-earth, vol. XII, pp. 396–402). Ælfwine maquetë: maro i lambi Eldaron ahyaner ter i yéni, yá i Eldar allumë firir? Quendingoldo hanquetë i ilyama Ardassë ahya, ar i Eldar yú indur ahya lambenta, pan melir curwë sina. Sinomë Tolkieno sanwi pá lambi tulir mir Endor: Eldaryar melir i imya carmë quettaron ya melis, ar istima ingolmorya quetë Tolkieno ingolë.](./assets/images/pengolodh-answers-aelfwine.jpeg "Tolkien Language and Speech Tools")
 
-*In a library on Tol Eressëa, Pengolodh of Gondolin, in robes of blue and purple traced with silver, opens his hand as he answers Ælfwine, who listens from the chair facing him in a traveller's cloak. Books and scrolls fill the shelves around them, a map lies on the table between them, and beyond the carved arches blossom frames the sea and a headland at dusk. Pengolodh is the Elves' great scholar of languages, and other late texts of J. R. R. Tolkien's present him as the author of their histories of tongues; he lives in later days on Tol Eressëa, where Ælfwine, Tolkien's Anglo-Saxon seafarer, brings him questions ([glaemscrafu.jrrvf.com](https://glaemscrafu.jrrvf.com/)). The picture shows the scene of "Dangweth Pengoloð" ("The Answer of Pengolodh"), a text of a few pages in The Peoples of Middle-earth (The History of Middle-earth, vol. XII, pp. 396–402). Ælfwine asks why the languages of the Elves changed over the generations when the Elves themselves never die. Pengolodh answers that change is part of everything in Arda, and that the Elves also reshape their speech on purpose, because they enjoy it as a craft. The text works Tolkien's own ideas about language into his world: his Elves practise and enjoy the same art of word-making that he did, and he hands his theory of language to his most learned character.*
+*In a library on Tol Eressëa, Pengolodh of Gondolin, in robes of blue and purple traced with silver, opens his hand as he answers Ælfwine, who listens from the chair facing him in a traveller's cloak. Books and scrolls fill the shelves around them, a map lies on the table between them, and beyond the carved arches, trees in blossom frame the sea and a headland at dusk. Pengolodh is the Elves' great scholar of languages, and other late texts of J. R. R. Tolkien's present him as the author of their histories of tongues; he lives in later days on Tol Eressëa, where Ælfwine, Tolkien's Anglo-Saxon seafarer, brings him questions ([glaemscrafu.jrrvf.com](https://glaemscrafu.jrrvf.com/)). The picture shows the scene of "Dangweth Pengoloð" ("The Answer of Pengolodh"), a text of a few pages in The Peoples of Middle-earth (The History of Middle-earth, vol. XII, pp. 396–402). Ælfwine asks why the languages of the Elves changed over the generations when the Elves themselves never die. Pengolodh answers that change is part of everything in Arda, and that the Elves also reshape their speech on purpose, because they enjoy it as a craft. The text works Tolkien's own ideas about language into his world: his Elves practise and enjoy the same art of word-making that he did, and he hands his theory of language to his most learned character.*
+
+*In Quenya, the High-elven tongue of lore, built from the words Tolkien left and a few made after his: Mi parmasan Tol Eressëassë hára Quendingoldo (Pengolodh) Ondolindello, mi luini ar luicarni vaimar netinë telpenen. Latyas márya yá hanquetis Ælfwinen, ye hára anqua ar lasta, mi collo lendamova. Parmar ar teccelmar quantar i palustar, noremma caita i paluhtassë imbë i atta, ar han i netinë cúni aldar lótessë pelir i ëar ar nortil undómessë. Quendingoldo ná i Eldaron túra ingolmo lambion, ar hyanë telwë sarmi Tolkieno quetir i tences i quentar lambion. Cato maris Tol Eressëassë, yassë Ælfwine i ciryamo maquetë se ([glaemscrafu.jrrvf.com](https://glaemscrafu.jrrvf.com/)). I emma tana i nyarna "Hanquenta Quendingoldo" (Dangweth Pengoloð), senta sarmë mi i parma "Lier Endórëo" (The Peoples of Middle-earth; The History of Middle-earth, vol. XII, pp. 396–402). Ælfwine maquetë: maro i lambi Eldaron ahyaner ter i yéni, yá i Eldar allumë firir? Quendingoldo hanquetë i ilyama Ardassë ahya, ar i Eldar yú indur ahya lambenta, pan melir curwë sina. Sinomë Tolkieno sanwi pá lambi tulir mir Endor: Eldaryar melir i imya carmë quettaron ya melis, ar istima ingolmorya quetë Tolkieno ingolë.*
+
+[Listen to the caption in Quenya, the High-elven tongue of lore](https://nottoseethesun.github.io/tolkien-language-and-speech-tools/)
 
 [![Lint (JS+MD)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/tolkien-language-and-speech-tools/ci.yml?branch=main&label=lint)](https://github.com/nottoseethesun/tolkien-language-and-speech-tools/actions/workflows/ci.yml)
 [![Tests (Node 24/26)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/tolkien-language-and-speech-tools/ci.yml?branch=main&label=tests)](https://github.com/nottoseethesun/tolkien-language-and-speech-tools/actions/workflows/ci.yml)
@@ -11,29 +15,34 @@
 ## Overview
 
 Tools for writing and speaking the languages that J. R. R. Tolkien
-invented. They cover one of them today: Sindarin, the Elvish language
+invented. They cover two of them today: Sindarin, the Elvish language
 that he gave the Elves of Middle-earth for their daily speech in *The Lord
-of the Rings*. Tolkien left the language unfinished, so a text written in
-it today is pieced together from his words and his rules. These tools do
-the looking up and the sounding out, and the docs give the method.
+of the Rings*, and Quenya, the High-elven language in which they kept
+their lore. Tolkien left both unfinished, so a text written in either
+today is pieced together from his words and his rules. These tools do the
+looking up and the sounding out, and the docs give the method.
 
-- The lookup, `eldamo-lookup`, finds the Sindarin for an English word in
-  Eldamo, a lexicon of Tolkien's languages, and shows where each word
-  comes from: Tolkien's own writing, or a later writer's.
-- The sounds tool, `sindarin-sounds`, writes a Sindarin text as its
-  sounds, with each word's syllables and stress.
-- The reading tool, `sindarin-reading`, speaks a Sindarin text with a
-  neural voice, a model trained on recordings of a person. The voice is a
-  Welsh speaker's, since Welsh is the language whose sounds Tolkien
-  modelled Sindarin's on.
+- The lookup, `eldamo-lookup`, finds the Sindarin or the Quenya for an
+  English word in Eldamo, a lexicon of Tolkien's languages, and shows
+  where each word comes from: Tolkien's own writing, or a later writer's.
+- The sounds tool, `text-sounds`, writes a text in either language as
+  its sounds, with each word's syllables and stress.
+- The reading tool, `spoken-reading`, speaks a text with a neural voice,
+  a model trained on recordings of a person. Sindarin is read by a Welsh
+  speaker's voice, since Welsh is the language whose sounds Tolkien
+  modelled Sindarin's on, and Quenya by a Finnish one, since he drew on
+  Finnish, with Latin and Greek, for Quenya's.
 - The page builder, `listening-page`, writes a web page that plays a
   reading and shows its words, for any project to publish beside a
-  caption that it gives in Sindarin.
+  caption that it gives in one of the two languages.
 
-The repo's worked example is the caption of a README banner, put into
-Sindarin and read aloud: [what was chosen for it](docs/banner-caption.md),
-and its reading, which [a page of the banner's repo](https://nottoseethesun.github.io/pulsechain-validator-analytics/)
-plays.
+The repo has two worked examples, each the caption of a README banner,
+put into one of the languages and read aloud. The Sindarin one is the
+caption of another repo's banner: [what was chosen for it](docs/banner-caption.md),
+and its reading, which [a page of that repo](https://nottoseethesun.github.io/pulsechain-validator-analytics/)
+plays. The Quenya one is the caption at the top of this page:
+[what was chosen for it](docs/quenya.md#the-worked-example), and its
+reading, which the link beneath the caption opens.
 
 The tools run on Node, the program that runs JavaScript outside a
 browser, and are written for nothing else.
@@ -66,17 +75,17 @@ npm ci
 ### What the Repo Does Not Keep
 
 The repo copies nothing that others hold rights in. Two of the tools read
-such a file, and the reading tool runs two programs that you install.
+such files, and the reading tool runs two programs that you install.
 
 | Tool | What it needs |
 | ---- | ------------- |
 | `eldamo-lookup` | `eldamo-data.xml`, the one file in which Eldamo publishes its lexicon. |
-| `sindarin-sounds` | Nothing more. |
-| `sindarin-reading` | A Piper voice, a model of Welsh speakers: a file whose name ends in `.onnx`, with its settings in a file of the same name and `.json` after it. espeak-ng, a speech synthesizer, and ffmpeg, a converter of audio, installed on the computer. |
+| `text-sounds` | Nothing more. |
+| `spoken-reading` | A Piper voice for the text's language, a model of Welsh speakers for Sindarin and of a Finnish speaker for Quenya: a file whose name ends in `.onnx`, with its settings in a file of the same name and `.json` after it. espeak-ng, a speech synthesizer, and ffmpeg, a converter of audio, installed on the computer. |
 
-One command fetches the lexicon and the voice, with the voice's settings,
-into `outside-sources/` at the repo's top folder, where the two tools look
-for them. Git ignores that folder, so no commit holds them:
+One command fetches the lexicon and the two voices, each with its
+settings, into `outside-sources/` at the repo's top folder, where the two
+tools look for them. Git ignores that folder, so no commit holds them:
 
 ```bash
 npm run fetch-outside-sources
@@ -88,7 +97,9 @@ changes when any byte of a file does, is not the one this repo writes for
 it. Run again, it keeps each file that is still as it was fetched and
 fetches any other again.
 [The manifest](assets/sindarin/MANIFEST.md#outside-sources) gives the
-version, the size and the rights of each source. A tool reads another
+version, the size and the rights of each source, and
+[the Quenya example's](assets/quenya/MANIFEST.md#the-voice) those of the
+Finnish voice. A tool reads another
 copy of its file when an option names one: `--data-file` for the lookup,
 and `--voice` for the reading tool.
 
@@ -96,17 +107,18 @@ and `--voice` for the reading tool.
 
 Each tool is an npm command, run from the repo's top folder, with its
 flags after a `--`. Each answers `--help` with its options, examples and
-exit codes, as `npm run sindarin-sounds -- --help`.
+exit codes, as `npm run text-sounds -- --help`.
 [`docs/project-commands.md`](docs/project-commands.md) lists every
 command.
 
-The lookup and the page builder work in the language that `--language`
-names, by its key: one of the languages that `config-example.json`, at
-the repo's top folder, defines. It defines `sindarin` today, and names it
-as the language taken when the option is left out. A `config.json` of
-your own beside it, which git ignores, adds languages and may name
-another: [The Languages](docs/architecture.md#the-languages) says what a
-language's definition holds.
+The four tools work in the language that `--language` names, by its key:
+one of the languages that `config-example.json`, at the repo's top
+folder, defines. It defines `sindarin` and `quenya`, and names
+`sindarin` as the language taken when the option is left out. A
+`config.json` of your own beside it, which git ignores, adds languages
+and may name another: [The Languages](docs/architecture.md#the-languages)
+says what a language's definition holds, and what a tool needs beside it
+to work in a language.
 
 ### Look a Word Up
 
@@ -125,25 +137,29 @@ and how a text is put into Sindarin with it.
 ### Write a Text as Its Sounds
 
 ```bash
-npm run sindarin-sounds -- text.txt
+npm run text-sounds -- text.txt
 ```
 
 The command prints the Sindarin text of `text.txt` in the International
 Phonetic Alphabet, the alphabet in which each symbol stands for one
 speech sound: `Ithil` comes out as `ˈi.θil`.
-[`docs/pronouncing.md`](docs/pronouncing.md) gives the rules.
+[`docs/pronouncing.md`](docs/pronouncing.md) gives the rules. With
+`--language quenya` it prints a Quenya text by Quenya's rules
+([The Sounds](docs/quenya.md#the-sounds)).
 
 ### Speak a Text
 
 ```bash
-npm run sindarin-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3
+npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3
 ```
 
-The command speaks the sentences of the worked example with the fetched
-voice and writes `reading.mp3`. The voice does not speak a sentence the
-same way twice, so each run is a new take.
+The command speaks the sentences of the Sindarin worked example with the
+fetched Welsh voice and writes `reading.mp3`. The voice does not speak a
+sentence the same way twice, so each run is a new take.
 [The Steps](docs/pronouncing.md#the-steps) says what each file is, and
-what the tool does with it.
+what the tool does with it. The Quenya example is spoken with
+`--language quenya` and its own files
+([The Steps](docs/quenya.md#the-steps)).
 
 ### Build a Page That Plays the Reading
 
@@ -168,11 +184,15 @@ gives the steps, and the words a page file holds.
   of grammar by which a text is put into Sindarin.
 - [`docs/pronouncing.md`](docs/pronouncing.md): Sindarin's sounds and
   stress, and how a spoken reading is made.
-- [`docs/banner-caption.md`](docs/banner-caption.md): the worked example,
-  and what was chosen for it.
+- [`docs/banner-caption.md`](docs/banner-caption.md): the Sindarin
+  worked example, and what was chosen for it.
+- [`docs/quenya.md`](docs/quenya.md): Quenya's sounds and its voice, and
+  the Quenya worked example.
 - [`assets/sindarin/MANIFEST.md`](assets/sindarin/MANIFEST.md): the files
-  of the worked example, and the outside sources, none of which the repo
-  copies, each with its version and its rights.
+  of the Sindarin worked example, and the outside sources, none of which
+  the repo copies, each with its version and its rights.
+- [`assets/quenya/MANIFEST.md`](assets/quenya/MANIFEST.md): the files of
+  the Quenya worked example, and its voice.
 - [`docs/architecture.md`](docs/architecture.md): how the tools work.
 - [`docs/engineering.md`](docs/engineering.md): the files, the gates, the
   tests and CI, the checks GitHub runs on each pull request and each push

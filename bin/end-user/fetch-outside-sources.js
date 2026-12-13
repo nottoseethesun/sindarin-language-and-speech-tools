@@ -4,7 +4,7 @@
  * @module bin/end-user/fetch-outside-sources
  *
  * What: fetches the files two of the tools read and the repo does not
- * keep, Eldamo's data file and a Piper voice with its settings, into
+ * keep, Eldamo's data file and the Piper voices with their settings, into
  * `outside-sources/` at the repo's top folder, each refused unless its
  * SHA-256 is the one `lib/outside-sources.js` pins. `--help` gives its
  * examples and exit codes.

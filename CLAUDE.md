@@ -24,11 +24,12 @@ reply, a log line, an error message, a test's output, or a listing.
 
 ## The tools
 
-The repo has three tools for Sindarin, an Elvish language of J. R. R.
-Tolkien's. `eldamo-lookup` finds words, and prints the grammar articles, in
-the data file of Eldamo, a lexicon of Tolkien's languages;
-`sindarin-sounds` gives a Sindarin text as its sounds; and
-`sindarin-reading` speaks a text with a neural voice. Each is a command
+The repo has three tools for the languages J. R. R. Tolkien invented,
+which work in two of his Elvish ones, Sindarin and Quenya, and take the
+language with `--language`. `eldamo-lookup` finds words, and prints the
+grammar articles, in the data file of Eldamo, a lexicon of Tolkien's
+languages; `text-sounds` gives a text as its sounds; and
+`spoken-reading` speaks a text with a neural voice. Each is a command
 line, declared with commander, the package that reads a command line's
 options, beside the module that does its work, which the tests run
 directly. A fourth command line, `fetch-outside-sources`, fetches the
@@ -48,17 +49,21 @@ tools, the fetch of the outside sources and the builder of a listening
 page. Any other program goes
 anywhere under `bin/` but there. Each tool's module is in `lib/`, under
 the tool's name, and `lib/outside-sources.js` holds the pins of the
-outside sources. The worked example, the
-caption of a README banner in Sindarin with its record and its reading,
-is in `assets/sindarin/`, and the listening page that the builder writes
-each caption's words into is in `assets/listening-page/`.
+outside sources. A language's rules of spelling and sound are a module
+of the language's name, `lib/sindarin-sounds.js` and
+`lib/quenya-sounds.js`, over `lib/spelling-sounds.js`, which holds what
+they share, and `lib/language-sounds.js` names them by language. The two
+worked examples, each the caption of a README banner with its record and
+its reading, are in `assets/sindarin/` and `assets/quenya/`, and the
+listening page that the builder writes each caption's words into is in
+`assets/listening-page/`.
 
 ## Settings
 
 No setting's default is written in a tool's code, the owner's rule. The
 reading's figures, its speaker, pace, pauses and rise, are in a JSON file
 the reading tool is handed with `--figures`. `readFigures` checks the file
-against its JSON Schema, `FIGURES_SCHEMA` in `lib/sindarin-reading.js`, a
+against its JSON Schema, `FIGURES_SCHEMA` in `lib/spoken-reading.js`, a
 description in JSON of the keys the file may hold and the kind of value
 each takes, with crypto-price-fetchers' shared reader of settings files
 (`crypto-price-fetchers/lib/settings-file`), which every tool of the
@@ -97,9 +102,11 @@ its own through crypto-price-fetchers' preload of stand-in settings
 
 The repo copies nothing that others hold rights in, the owner's rule: no
 lexicon, no book and no voice. `assets/sindarin/MANIFEST.md` names each
-outside source with its version, its rights and its address.
+outside source with its version, its rights and its address, and
+`assets/quenya/MANIFEST.md` those that are the Quenya example's own.
 
-Those a tool reads, Eldamo's data file and a voice with its settings, are
+Those a tool reads, Eldamo's data file and, for each language that has a
+reading, a voice with its settings, are
 fetched by `npm run fetch-outside-sources` into `outside-sources/`, which
 git ignores, the owner's choice over keeping copies. Each file is taken
 at one commit of the repository that publishes it, never at a branch, and
@@ -147,8 +154,9 @@ Actions on each pull request and each push to `main`), and
 `docs/project-commands.md` lists every command, those npm runs and those
 run with `node`, as LP Ranger's `docs/` does. `docs/translating.md` is the
 home of how a text is put into Sindarin, `docs/pronouncing.md` of its
-sounds and its recording, and `docs/banner-caption.md` of the worked
-example. A change keeps them true.
+sounds and its recording, `docs/banner-caption.md` of the Sindarin
+worked example, and `docs/quenya.md` of what is Quenya's own: its
+sounds, its voice and its worked example. A change keeps them true.
 
 Every doc passes the owner's documentation audit: it tells no story of an
 old bug, leads every topic and sub-topic with the context it needs,
@@ -234,7 +242,10 @@ credentials in files). It must pass before a commit and a push; husky, the
 package that runs scripts at git's hooks, runs `npm run lint` before each
 commit. CI runs `npm run check` on both supported versions of Node
 (below), in `ci.yml`, each run stopped at 20 minutes (`timeout-minutes`),
-and each audit as a job of its own (`security-audit.yml`). `main` is
+and each audit as a job of its own (`security-audit.yml`). A third
+workflow, `pages.yml`, builds the repo's site on GitHub Pages, the
+listening page of the README's caption, on each pull request, and
+publishes it on each push to `main`; it is no required check. `main` is
 protected: those five checks must pass on a pull request, never squashed,
 and no branch is deleted. LP Ranger's eight steps in
 `docs/claude/CLAUDE-CI.md` take a change to `main`.

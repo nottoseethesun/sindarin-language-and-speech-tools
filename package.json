@@ -6,8 +6,8 @@
   "private": true,
   "scripts": {
     "eldamo-lookup": "node bin/end-user/eldamo-lookup.js",
-    "sindarin-sounds": "node bin/end-user/sindarin-sounds.js",
-    "sindarin-reading": "node bin/end-user/sindarin-reading.js",
+    "text-sounds": "node bin/end-user/text-sounds.js",
+    "spoken-reading": "node bin/end-user/spoken-reading.js",
     "fetch-outside-sources": "node bin/end-user/fetch-outside-sources.js",
     "listening-page": "node bin/end-user/listening-page.js",
     "github-project-deps": "github-project-deps",

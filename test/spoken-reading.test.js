@@ -1,10 +1,10 @@
 /**
  * Tests of the Sindarin reading tool: the steps of
- * `lib/sindarin-reading.js`, which need no outside program, the file of
+ * `lib/spoken-reading.js`, which need no outside program, the file of
  * figures the repo keeps for the worked example's reading, and the
- * refusals `bin/end-user/sindarin-reading.js` makes before it runs espeak-ng, the
+ * refusals `bin/end-user/spoken-reading.js` makes before it runs espeak-ng, the
  * voice or ffmpeg, none of which the tests rely on.
- * @module test/sindarin-reading.test
+ * @module test/spoken-reading.test
  */
 
 import { after, before, describe, it } from "node:test";
@@ -15,17 +15,21 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  inVoiceForms,
   inWelshVowels,
   phonemeIds,
   pitchCommands,
   pitchOf,
   readFigures,
   riseFactors,
+  sentencesOf,
   soundOfWav,
+  speakerOf,
   spokenRuns,
   valueAtShare,
   wavOf,
-} from "../lib/sindarin-reading.js";
+} from "../lib/spoken-reading.js";
+import { ownSettingsEnv } from "./helpers/own-settings.js";
 
 /** The repo's top folder. */
 const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
@@ -62,8 +66,17 @@ function toneInSilence() {
   return sound;
 }
 
-describe("a Sindarin reading's steps", () => {
-  it("speak a sentence in runs of words, each ended by its mark, a colon as a comma, without the year or the quotation marks", () => {
+describe("a reading's steps", () => {
+  it("speak a sentence in runs of words, each ended by its mark, a colon as a comma, without the quotation marks or what stands in round brackets, a year or a reference", () => {
+    assert.deepEqual(
+      spokenRuns(
+        'I nyarna "Hanquenta" (Dangweth Pengoloð), mi i parma (vol. XII, pp. 396–402).',
+      ),
+      [
+        { words: ["I", "nyarna", "Hanquenta"], mark: "," },
+        { words: ["mi", "i", "parma"], mark: "." },
+      ],
+    );
     assert.deepEqual(
       spokenRuns(
         'I em, "Post Thent", vi "I Berian" Tolkien (1937): mi Imladris.',
@@ -86,6 +99,60 @@ describe("a Sindarin reading's steps", () => {
       "ˈɪθɪl nʊ lˈuːθ ɡarˈalluɨn dˈɛɪθad rˈiː",
     );
     assert.equal(inWelshVowels("sˈɛːr tˈɔːr tˈaːl"), "sˈeːr tˈoːr tˈɑːl");
+  });
+
+  it("give a Welsh voice its own forms of the sounds, and any other voice the sounds as espeak-ng prints them", () => {
+    assert.equal(inVoiceForms("ˈiθil", "cy"), "ˈɪθɪl");
+    assert.equal(inVoiceForms("ˈisɪl", "fi"), "ˈisɪl");
+  });
+
+  it("take a gloss's sentences in the reading's language, and refuse a gloss with none, or with a sentence that has none in that language", () => {
+    const quenya = { key: "quenya", name: "Quenya" };
+    assert.deepEqual(
+      sentencesOf(
+        { sentences: [{ quenya: "Elen síla." }, { quenya: "Namárië." }] },
+        quenya,
+      ),
+      ["Elen síla.", "Namárië."],
+    );
+    assert.throws(() => sentencesOf({}, quenya), /has no sentences/);
+    assert.throws(
+      () => sentencesOf({ sentences: [{ sindarin: "Mae." }] }, quenya),
+      /a sentence with no text in Quenya, under `quenya`/,
+    );
+  });
+
+  it("give a reading's speaker by the voice's number for it, or none for a voice of one speaker, and refuse a voice that does not fit the reading", () => {
+    const quenya = { key: "quenya", name: "Quenya" };
+    const welsh = {
+      espeak: { voice: "cy" },
+      num_speakers: 2,
+      speaker_id_map: { ann: 0, bob: 1 },
+    };
+    const finnish = {
+      espeak: { voice: "fi" },
+      num_speakers: 1,
+      speaker_id_map: {},
+    };
+    const sindarin = { key: "sindarin", name: "Sindarin" };
+    assert.equal(speakerOf(welsh, { speaker: "bob" }, sindarin, "cy"), 1);
+    assert.equal(speakerOf(finnish, { speaker: null }, quenya, "fi"), null);
+    assert.throws(
+      () => speakerOf(welsh, { speaker: "cai" }, sindarin, "cy"),
+      /^Error: The voice has no speaker "cai": it has ann, bob$/,
+    );
+    assert.throws(
+      () => speakerOf(welsh, { speaker: null }, sindarin, "cy"),
+      /^Error: The voice has no speaker null: it has ann, bob$/,
+    );
+    assert.throws(
+      () => speakerOf(finnish, { speaker: "harri" }, quenya, "fi"),
+      /^Error: The voice has one speaker and names none: the figures' speaker must be null, not "harri"$/,
+    );
+    assert.throws(
+      () => speakerOf(welsh, { speaker: "ann" }, quenya, "fi"),
+      /^Error: The voice was trained on espeak-ng's voice cy, and Quenya's sounds are written for its voice fi$/,
+    );
   });
 
   it("give a voice its start mark, each sound with the pad after it, and its end mark, and name a character the voice does not take", () => {
@@ -151,7 +218,7 @@ describe("a Sindarin reading's steps", () => {
   });
 });
 
-describe("a Sindarin reading's figures", () => {
+describe("a reading's figures", () => {
   let folder;
 
   before(() => {
@@ -164,6 +231,15 @@ describe("a Sindarin reading's figures", () => {
     const figures = readFigures(path.join(REPO_TOP, FIGURES_FILE));
     assert.equal(figures.speaker, "benyw-gogledd-pro");
     assert.equal(figures.rise, 0.2);
+    assert.equal(Object.keys(figures).length, 12);
+  });
+
+  it("name no speaker for the Quenya example's reading, whose voice has one", () => {
+    const figures = readFigures(
+      path.join(REPO_TOP, "assets/quenya/caption.reading.json"),
+    );
+    assert.equal(figures.speaker, null);
+    assert.equal(figures.rise, 0);
     assert.equal(Object.keys(figures).length, 12);
   });
 
@@ -188,40 +264,74 @@ describe("a Sindarin reading's figures", () => {
   });
 });
 
-describe("the Sindarin reading command line", () => {
+describe("the reading tool's command line", () => {
   let folder;
 
   before(() => {
-    folder = fs.mkdtempSync(path.join(os.tmpdir(), "sindarin-reading-"));
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), "spoken-reading-"));
   });
 
   after(() => fs.rmSync(folder, { recursive: true }));
 
   /**
-   * Runs the command line on the worked example's files, from the repo's
+   * Runs the command line on a worked example's files, from the repo's
    * top folder, with a voice of the test's own.
    *
    * @param {string} voice - The voice's file
+   * @param {string} [example] - The example's folder in `assets/`, Sindarin's unless another is named
+   * @param {string[]} [more] - More options
+   * @param {object} [own] - What the owner's `config.json` holds: no settings, unless a test gives some
    * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
    */
-  function readingWith(voice) {
+  function readingWith(voice, example = "sindarin", more = [], own = {}) {
     return spawnSync(
       process.execPath,
       [
-        "bin/end-user/sindarin-reading.js",
+        "bin/end-user/spoken-reading.js",
         ...["--voice", voice],
-        ...["--figures", FIGURES_FILE],
-        ...["--gloss", "assets/sindarin/caption.gloss.json"],
-        ...["--exceptions", "assets/sindarin/caption.names.json"],
+        ...["--figures", `assets/${example}/caption.reading.json`],
+        ...["--gloss", `assets/${example}/caption.gloss.json`],
+        ...["--exceptions", `assets/${example}/caption.names.json`],
         ...["--out", path.join(folder, "no-such-reading.mp3")],
         ...["--espeak-ng", "no-such-program"],
+        ...more,
       ],
-      { cwd: REPO_TOP, encoding: "utf8" },
+      {
+        cwd: REPO_TOP,
+        encoding: "utf8",
+        env: { ...process.env, ...ownSettingsEnv(own) },
+      },
     );
   }
 
-  it("ends with exit code 1, naming the command that fetches a voice, for a voice that is not there and for one with no settings file beside it, before it runs an outside program", () => {
+  it("reads the gloss in the language --language names, and refuses a gloss in another language and a language with no rules of sounds", () => {
     const none = path.join(folder, "no-such-voice.onnx");
+    const quenya = readingWith(none, "quenya", ["--language", "quenya"]);
+    assert.equal(quenya.status, 1);
+    assert.equal(
+      quenya.stderr,
+      `Error: There is no file ${none}: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another.\n`,
+    );
+    assert.equal(
+      readingWith(none, "sindarin", ["--language", "quenya"]).stderr,
+      "Error: The gloss has a sentence with no text in Quenya, under `quenya`\n",
+    );
+    const telerin = {
+      name: "Telerin",
+      tag: "art-x-telerin",
+      kind: "an Elvish language of J. R. R. Tolkien's",
+      stages: [{ code: "t", name: "Telerin" }],
+    };
+    assert.equal(
+      readingWith(none, "sindarin", ["--language", "telerin"], {
+        languages: { telerin },
+      }).stderr,
+      "Error: No rules of sounds are written for Telerin: they are written for sindarin and quenya\n",
+    );
+  });
+
+  it("ends with exit code 1, naming the command that fetches a voice, for a voice that is not there and for one with no settings file beside it, before it runs an outside program", () => {
+    const none = path.join(folder, "another-voice.onnx");
     const run = readingWith(none);
     assert.equal(run.status, 1);
     assert.equal(run.stdout, "");

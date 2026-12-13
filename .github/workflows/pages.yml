@@ -1,0 +1,80 @@
+# .github/workflows/pages.yml
+#
+# Publishes the repo's site on GitHub Pages: the listening page of the
+# README banner's caption, which plays the caption's spoken reading in
+# Quenya. The README's link beneath the caption opens it.
+#
+# The site is built by the repo's own builder of listening pages,
+# `npm run listening-page`, from the caption's files in assets/quenya/,
+# so the page is never kept as a copy that could fall behind them. The
+# build job runs on a pull request too, so that a change which breaks the
+# page is found before it is merged; the deploy job runs on `main` alone.
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# The build reads the repo; the deploy job alone is given more.
+permissions:
+  contents: read
+
+# One deploy at a time, and none cancelled halfway.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build-pages-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # The newest LTS, named by its role, so the workflow holds no
+      # version to move.
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "lts/*"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the site in _site
+        run: >-
+          npm run listening-page --
+          --language quenya
+          --page assets/quenya/caption.page.json
+          --gloss assets/quenya/caption.gloss.json
+          --reading assets/quenya/caption.reading.mp3
+          --out _site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: deploy-pages-site
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

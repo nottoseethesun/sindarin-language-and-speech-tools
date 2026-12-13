@@ -1,0 +1,843 @@
+{
+  "about": "Every word of the Quenya sentences in caption.gloss.json, outside their round brackets, in the order of its first use. 'entry' is the word's dictionary form in Eldamo 0.8.14, after the code of its stage: q Quenya, mq Middle Quenya, nq neo-Quenya; it is empty for a name Eldamo has not. 'mark' is Eldamo's mark for how far the word is attested, empty for a word in Tolkien's writing: # derived by a rule of grammar or found only in a compound, ^ reformulated from an early form, ! made by an author other than Tolkien. 'shows' is the ending or the form the word carries in the text, and what it says. 'source' is one source in Eldamo's notation: an abbreviation and a page, or, for The Etymologies, the root the word stands under; it is empty where Eldamo names none.",
+  "words": [
+    {
+      "form": "Mi",
+      "entry": "q.mi",
+      "meaning": "in",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0377.3101"
+    },
+    {
+      "form": "parmasan",
+      "entry": "nq.parmasan",
+      "meaning": "a library, a room of books",
+      "mark": "!",
+      "shows": "",
+      "source": ""
+    },
+    {
+      "form": "Tol",
+      "entry": "q.Tol Eressëa",
+      "meaning": "the Lonely Isle: its first word, isle",
+      "mark": "",
+      "shows": "",
+      "source": "MR/175.2414",
+      "note": "The name is two words in the lexicon's one entry."
+    },
+    {
+      "form": "Eressëassë",
+      "entry": "q.Tol Eressëa",
+      "meaning": "the Lonely Isle: its second word, lonely",
+      "mark": "",
+      "shows": "the locative, in -ssë: on",
+      "source": "MR/175.2414"
+    },
+    {
+      "form": "hára",
+      "entry": "q.har-",
+      "meaning": "to sit",
+      "mark": "",
+      "shows": "the present, with its long vowel: is sitting",
+      "source": "PE17/162.3911"
+    },
+    {
+      "form": "Quendingoldo",
+      "entry": "q.Quendingoldo",
+      "meaning": "Pengolodh's name in Quenya: Loremaster of the Elves",
+      "mark": "",
+      "shows": "",
+      "source": "PM/401.2403",
+      "note": "A name in -o is the same in the genitive, so it also stands for 'of Quendingoldo' in the tale's title."
+    },
+    {
+      "form": "Ondolindello",
+      "entry": "q.Ondolindë",
+      "meaning": "Gondolin",
+      "mark": "",
+      "shows": "the ablative, in -llo: from",
+      "source": "PE17/029.1502"
+    },
+    {
+      "form": "luini",
+      "entry": "q.luinë",
+      "meaning": "blue",
+      "mark": "",
+      "shows": "the plural",
+      "source": "LotR/0377.3302"
+    },
+    {
+      "form": "ar",
+      "entry": "q.ar",
+      "meaning": "and",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1296.3606"
+    },
+    {
+      "form": "luicarni",
+      "entry": "nq.luicarnë",
+      "meaning": "purple",
+      "mark": "!",
+      "shows": "the plural",
+      "source": ""
+    },
+    {
+      "form": "vaimar",
+      "entry": "nq.vaima",
+      "meaning": "a robe",
+      "mark": "",
+      "shows": "the plural",
+      "source": ""
+    },
+    {
+      "form": "netinë",
+      "entry": "q.netya-",
+      "meaning": "to trim, to adorn",
+      "mark": "",
+      "shows": "the passive participle, in the plural: adorned",
+      "source": "VT47/33.1114",
+      "note": "Formed as Tolkien's perina, halved, from perya-: -ina in place of -ya."
+    },
+    {
+      "form": "telpenen",
+      "entry": "q.telpë",
+      "meaning": "silver",
+      "mark": "",
+      "shows": "the instrumental, in -nen: with",
+      "source": "Let/426.0512"
+    },
+    {
+      "form": "Latyas",
+      "entry": "q.latya-",
+      "meaning": "to open",
+      "mark": "",
+      "shows": "the aorist, with -s: he opens",
+      "source": "PE17/159.1207"
+    },
+    {
+      "form": "márya",
+      "entry": "q.má",
+      "meaning": "a hand",
+      "mark": "",
+      "shows": "with -rya: his hand",
+      "source": "LotR/0377.3703"
+    },
+    {
+      "form": "yá",
+      "entry": "q.yá",
+      "meaning": "when",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1298.0403"
+    },
+    {
+      "form": "hanquetis",
+      "entry": "nq.hanquet-",
+      "meaning": "to answer",
+      "mark": "!",
+      "shows": "the aorist, with -s: he answers",
+      "source": ""
+    },
+    {
+      "form": "Ælfwinen",
+      "entry": "",
+      "meaning": "Ælfwine, the Old English name of Tolkien's mariner: Elf-friend",
+      "mark": "",
+      "shows": "the dative, in -n: to",
+      "source": "",
+      "note": "The name is Old English and is kept as Tolkien writes it; its Quenya is Elendil, which the caption leaves to the lord of Númenor."
+    },
+    {
+      "form": "ye",
+      "entry": "q.ye",
+      "meaning": "who",
+      "mark": "",
+      "shows": "",
+      "source": "VT47/21.0304"
+    },
+    {
+      "form": "anqua",
+      "entry": "nq.anqua",
+      "meaning": "opposite",
+      "mark": "!",
+      "shows": "",
+      "source": ""
+    },
+    {
+      "form": "lasta",
+      "entry": "q.lasta-",
+      "meaning": "to listen",
+      "mark": "",
+      "shows": "the aorist",
+      "source": "NM/239.2610"
+    },
+    {
+      "form": "collo",
+      "entry": "q.collo",
+      "meaning": "a cloak",
+      "mark": "",
+      "shows": "",
+      "source": "SA/thin(d).011"
+    },
+    {
+      "form": "lendamova",
+      "entry": "nq.lendamo",
+      "meaning": "a traveller",
+      "mark": "!",
+      "shows": "the possessive, in -va: a traveller's",
+      "source": ""
+    },
+    {
+      "form": "Parmar",
+      "entry": "q.parma",
+      "meaning": "a book",
+      "mark": "",
+      "shows": "the plural",
+      "source": "LotR/1122.4513"
+    },
+    {
+      "form": "teccelmar",
+      "entry": "nq.teccelma",
+      "meaning": "a scroll",
+      "mark": "!",
+      "shows": "the plural",
+      "source": ""
+    },
+    {
+      "form": "quantar",
+      "entry": "q.quanta-",
+      "meaning": "to fill",
+      "mark": "",
+      "shows": "the aorist, in the plural",
+      "source": "PE17/068.3411"
+    },
+    {
+      "form": "i",
+      "entry": "q.i¹",
+      "meaning": "the",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1296.3704",
+      "note": "The same word stands for 'that' after a verb of saying, the lexicon's i², as in quetir i, they say that."
+    },
+    {
+      "form": "palustar",
+      "entry": "nq.palusta",
+      "meaning": "a shelf",
+      "mark": "!",
+      "shows": "the plural",
+      "source": ""
+    },
+    {
+      "form": "noremma",
+      "entry": "nq.noremma",
+      "meaning": "a map",
+      "mark": "!",
+      "shows": "",
+      "source": ""
+    },
+    {
+      "form": "caita",
+      "entry": "q.caita-¹",
+      "meaning": "to lie",
+      "mark": "",
+      "shows": "the aorist",
+      "source": "LotR/0377.3903"
+    },
+    {
+      "form": "paluhtassë",
+      "entry": "nq.paluhta",
+      "meaning": "a table",
+      "mark": "^",
+      "shows": "the locative, in -ssë: on",
+      "source": ""
+    },
+    {
+      "form": "imbë",
+      "entry": "q.imbë¹",
+      "meaning": "between",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0377.4003"
+    },
+    {
+      "form": "atta",
+      "entry": "q.atta",
+      "meaning": "two",
+      "mark": "",
+      "shows": "",
+      "source": "Let/427.1311"
+    },
+    {
+      "form": "han",
+      "entry": "q.han",
+      "meaning": "beyond",
+      "mark": "",
+      "shows": "",
+      "source": "VT43/14.0607"
+    },
+    {
+      "form": "cúni",
+      "entry": "nq.cúnë",
+      "meaning": "an arch",
+      "mark": "",
+      "shows": "the plural",
+      "source": ""
+    },
+    {
+      "form": "aldar",
+      "entry": "q.alda",
+      "meaning": "a tree",
+      "mark": "",
+      "shows": "the plural",
+      "source": "CPT/1296.3705"
+    },
+    {
+      "form": "lótessë",
+      "entry": "q.lótë",
+      "meaning": "a flower, a single blossom",
+      "mark": "",
+      "shows": "the locative, in -ssë: in flower",
+      "source": "PE17/026.1815"
+    },
+    {
+      "form": "pelir",
+      "entry": "q.pel-",
+      "meaning": "to go round, to encircle",
+      "mark": "",
+      "shows": "the aorist, in the plural",
+      "source": "SA/pel.001-1"
+    },
+    {
+      "form": "ëar",
+      "entry": "q.ëar",
+      "meaning": "the sea",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1298.0204"
+    },
+    {
+      "form": "nortil",
+      "entry": "q.nortil",
+      "meaning": "a cape of land",
+      "mark": "",
+      "shows": "",
+      "source": "VT47/28.2708"
+    },
+    {
+      "form": "undómessë",
+      "entry": "q.undómë",
+      "meaning": "twilight, the time near evening",
+      "mark": "",
+      "shows": "the locative, in -ssë: at",
+      "source": "LotR/1111.2612"
+    },
+    {
+      "form": "ná",
+      "entry": "q.ná-",
+      "meaning": "to be",
+      "mark": "",
+      "shows": "is",
+      "source": "LotR/0377.4203"
+    },
+    {
+      "form": "Eldaron",
+      "entry": "q.Elda",
+      "meaning": "an Elf",
+      "mark": "",
+      "shows": "the genitive plural: of the Elves",
+      "source": "Let/198.2307"
+    },
+    {
+      "form": "túra",
+      "entry": "q.túra",
+      "meaning": "great",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/115.2410"
+    },
+    {
+      "form": "ingolmo",
+      "entry": "q.ingolmo",
+      "meaning": "a loremaster",
+      "mark": "",
+      "shows": "",
+      "source": "PM/360.1101"
+    },
+    {
+      "form": "lambion",
+      "entry": "q.lambë",
+      "meaning": "a language, a tongue",
+      "mark": "",
+      "shows": "the genitive plural: of languages",
+      "source": "LotR/1123.0513"
+    },
+    {
+      "form": "hyanë",
+      "entry": "q.hyana",
+      "meaning": "other",
+      "mark": "",
+      "shows": "the plural",
+      "source": "VT49/14.4302"
+    },
+    {
+      "form": "telwë",
+      "entry": "nq.telwa",
+      "meaning": "late",
+      "mark": "",
+      "shows": "the plural",
+      "source": ""
+    },
+    {
+      "form": "sarmi",
+      "entry": "q.sarmë",
+      "meaning": "a writing",
+      "mark": "",
+      "shows": "the plural",
+      "source": "VT39/08.3411"
+    },
+    {
+      "form": "Tolkieno",
+      "entry": "",
+      "meaning": "the author's name",
+      "mark": "",
+      "shows": "the genitive, in -o: of Tolkien",
+      "source": ""
+    },
+    {
+      "form": "quetir",
+      "entry": "q.quet-",
+      "meaning": "to say, to speak",
+      "mark": "",
+      "shows": "the aorist, in the plural",
+      "source": "PE17/040.2609"
+    },
+    {
+      "form": "tences",
+      "entry": "mq.tek-",
+      "meaning": "to write",
+      "mark": "",
+      "shows": "the past, with -s: he wrote",
+      "source": "Ety/TEK.012"
+    },
+    {
+      "form": "quentar",
+      "entry": "q.quenta",
+      "meaning": "a history, an account",
+      "mark": "",
+      "shows": "the plural",
+      "source": "PE17/166.3005-2"
+    },
+    {
+      "form": "Cato",
+      "entry": "mq.kato",
+      "meaning": "afterwards",
+      "mark": "",
+      "shows": "",
+      "source": "PE22/124.3303",
+      "note": "Written with c, as Tolkien's later spelling writes k."
+    },
+    {
+      "form": "maris",
+      "entry": "q.mar-",
+      "meaning": "to dwell, to abide",
+      "mark": "",
+      "shows": "the aorist, with -s: he dwells",
+      "source": "CPT/1296.3603"
+    },
+    {
+      "form": "yassë",
+      "entry": "q.yassë",
+      "meaning": "where, in which place",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/066.2102"
+    },
+    {
+      "form": "Ælfwine",
+      "entry": "",
+      "meaning": "Ælfwine, the Old English name of Tolkien's mariner: Elf-friend",
+      "mark": "",
+      "shows": "",
+      "source": ""
+    },
+    {
+      "form": "ciryamo",
+      "entry": "q.ciryamo",
+      "meaning": "a mariner",
+      "mark": "",
+      "shows": "",
+      "source": "UT/008.3410"
+    },
+    {
+      "form": "maquetë",
+      "entry": "q.maquet-",
+      "meaning": "to question, to ask",
+      "mark": "#",
+      "shows": "the aorist",
+      "source": "PM/403.0811"
+    },
+    {
+      "form": "se",
+      "entry": "q.se¹",
+      "meaning": "him",
+      "mark": "",
+      "shows": "",
+      "source": "NM/176.1503"
+    },
+    {
+      "form": "emma",
+      "entry": "q.emma",
+      "meaning": "a picture",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/179.2711"
+    },
+    {
+      "form": "tana",
+      "entry": "q.tana-",
+      "meaning": "to show",
+      "mark": "",
+      "shows": "the aorist",
+      "source": "MR/471.3501"
+    },
+    {
+      "form": "nyarna",
+      "entry": "q.nyarna",
+      "meaning": "a tale",
+      "mark": "#",
+      "shows": "",
+      "source": "Minor-Doc/1955-CT.0104"
+    },
+    {
+      "form": "Hanquenta",
+      "entry": "q.hanquenta",
+      "meaning": "an answer",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/166.3005"
+    },
+    {
+      "form": "senta",
+      "entry": "q.senta",
+      "meaning": "short",
+      "mark": "",
+      "shows": "",
+      "source": "PE17/141.3404"
+    },
+    {
+      "form": "sarmë",
+      "entry": "q.sarmë",
+      "meaning": "a writing",
+      "mark": "",
+      "shows": "",
+      "source": "VT39/08.3411"
+    },
+    {
+      "form": "parma",
+      "entry": "q.parma",
+      "meaning": "a book",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/1122.4513"
+    },
+    {
+      "form": "Lier",
+      "entry": "q.lië",
+      "meaning": "a people, a folk",
+      "mark": "",
+      "shows": "the plural",
+      "source": "PE16/096.0801-2"
+    },
+    {
+      "form": "Endórëo",
+      "entry": "q.Endórë",
+      "meaning": "Middle-earth",
+      "mark": "",
+      "shows": "the genitive, in -o: of",
+      "source": "CPT/1296.3604"
+    },
+    {
+      "form": "maro",
+      "entry": "mq.maro",
+      "meaning": "why",
+      "mark": "",
+      "shows": "",
+      "source": "PE23/112.1301"
+    },
+    {
+      "form": "lambi",
+      "entry": "q.lambë",
+      "meaning": "a language, a tongue",
+      "mark": "",
+      "shows": "the plural",
+      "source": "LotR/1123.0513"
+    },
+    {
+      "form": "ahyaner",
+      "entry": "q.ahya-",
+      "meaning": "to change",
+      "mark": "#",
+      "shows": "the past, in the plural",
+      "source": "PM/395.1303"
+    },
+    {
+      "form": "ter",
+      "entry": "q.ter",
+      "meaning": "through",
+      "mark": "",
+      "shows": "",
+      "source": "UT/317.0109"
+    },
+    {
+      "form": "yéni",
+      "entry": "q.yén",
+      "meaning": "an Elvish long year, of 144 years of the sun",
+      "mark": "",
+      "shows": "the plural",
+      "source": "CPT/1296.3201"
+    },
+    {
+      "form": "Eldar",
+      "entry": "q.Elda",
+      "meaning": "an Elf",
+      "mark": "",
+      "shows": "the plural",
+      "source": "Let/198.2307"
+    },
+    {
+      "form": "allumë",
+      "entry": "q.allumë",
+      "meaning": "never",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1297.1602"
+    },
+    {
+      "form": "firir",
+      "entry": "q.fir-",
+      "meaning": "to die",
+      "mark": "",
+      "shows": "the aorist, in the plural",
+      "source": "MC/223.1207"
+    },
+    {
+      "form": "hanquetë",
+      "entry": "nq.hanquet-",
+      "meaning": "to answer",
+      "mark": "!",
+      "shows": "the aorist",
+      "source": ""
+    },
+    {
+      "form": "ilyama",
+      "entry": "q.ilyama",
+      "meaning": "all things, everything",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1298.0601"
+    },
+    {
+      "form": "Ardassë",
+      "entry": "q.Arda",
+      "meaning": "the World",
+      "mark": "",
+      "shows": "the locative, in -ssë: in",
+      "source": "LBI/Arda.001"
+    },
+    {
+      "form": "ahya",
+      "entry": "q.ahya-",
+      "meaning": "to change",
+      "mark": "#",
+      "shows": "the aorist; and, after indur, the infinitive",
+      "source": "PM/395.1303"
+    },
+    {
+      "form": "yú",
+      "entry": "mq.yú",
+      "meaning": "too, also",
+      "mark": "",
+      "shows": "",
+      "source": "PE22/121.0418"
+    },
+    {
+      "form": "indur",
+      "entry": "q.indu-",
+      "meaning": "to will, to do on purpose",
+      "mark": "",
+      "shows": "the aorist, in the plural",
+      "source": "PE22/165.1207"
+    },
+    {
+      "form": "lambenta",
+      "entry": "q.lambë",
+      "meaning": "a language, a tongue",
+      "mark": "",
+      "shows": "with -nta: their language",
+      "source": "LotR/1123.0513"
+    },
+    {
+      "form": "pan",
+      "entry": "nq.pan",
+      "meaning": "since, because",
+      "mark": "",
+      "shows": "",
+      "source": ""
+    },
+    {
+      "form": "melir",
+      "entry": "q.mel-",
+      "meaning": "to love",
+      "mark": "#",
+      "shows": "the aorist, in the plural",
+      "source": "VT49/15.1512"
+    },
+    {
+      "form": "curwë",
+      "entry": "q.curwë",
+      "meaning": "craft, skill of the hand",
+      "mark": "",
+      "shows": "",
+      "source": "PM/344.0903"
+    },
+    {
+      "form": "sina",
+      "entry": "q.sina",
+      "meaning": "this",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1296.3304"
+    },
+    {
+      "form": "Sinomë",
+      "entry": "q.sinomë",
+      "meaning": "here, in this place",
+      "mark": "",
+      "shows": "",
+      "source": "LotR/0967.3505"
+    },
+    {
+      "form": "sanwi",
+      "entry": "q.sanwë",
+      "meaning": "a thought",
+      "mark": "",
+      "shows": "the plural",
+      "source": "PE17/183.1910"
+    },
+    {
+      "form": "pá",
+      "entry": "q.pá",
+      "meaning": "concerning, as regards",
+      "mark": "",
+      "shows": "",
+      "source": "VT44/26.3504"
+    },
+    {
+      "form": "tulir",
+      "entry": "q.tul-",
+      "meaning": "to come",
+      "mark": "",
+      "shows": "the aorist, in the plural",
+      "source": "LotR/0967.3504"
+    },
+    {
+      "form": "mir",
+      "entry": "mq.mir",
+      "meaning": "into",
+      "mark": "",
+      "shows": "",
+      "source": "Ety/MI.007"
+    },
+    {
+      "form": "Endor",
+      "entry": "mq.Endor",
+      "meaning": "Middle-earth",
+      "mark": "",
+      "shows": "",
+      "source": "Ety/ÉNED.021"
+    },
+    {
+      "form": "Eldaryar",
+      "entry": "q.Elda",
+      "meaning": "an Elf",
+      "mark": "",
+      "shows": "with -rya, in the plural: his Elves",
+      "source": "Let/198.2307"
+    },
+    {
+      "form": "imya",
+      "entry": "q.imya",
+      "meaning": "same, identical",
+      "mark": "",
+      "shows": "",
+      "source": "PE23/134.3207"
+    },
+    {
+      "form": "carmë",
+      "entry": "q.carmë",
+      "meaning": "a making, an art",
+      "mark": "",
+      "shows": "",
+      "source": "MR/470.2001-2"
+    },
+    {
+      "form": "quettaron",
+      "entry": "q.quetta",
+      "meaning": "a word",
+      "mark": "",
+      "shows": "the genitive plural: of words",
+      "source": "PE17/046.1512"
+    },
+    {
+      "form": "ya",
+      "entry": "q.ya",
+      "meaning": "which, that",
+      "mark": "",
+      "shows": "",
+      "source": "CPT/1296.3405"
+    },
+    {
+      "form": "melis",
+      "entry": "q.mel-",
+      "meaning": "to love",
+      "mark": "#",
+      "shows": "the aorist, with -s: he loves",
+      "source": "VT49/15.1512"
+    },
+    {
+      "form": "istima",
+      "entry": "q.istima",
+      "meaning": "learned, knowing very much",
+      "mark": "",
+      "shows": "",
+      "source": "PE22/156.2003"
+    },
+    {
+      "form": "ingolmorya",
+      "entry": "q.ingolmo",
+      "meaning": "a loremaster",
+      "mark": "",
+      "shows": "with -rya: his loremaster",
+      "source": "PM/360.1101"
+    },
+    {
+      "form": "quetë",
+      "entry": "q.quet-",
+      "meaning": "to say, to speak",
+      "mark": "",
+      "shows": "the aorist",
+      "source": "PE17/040.2609"
+    },
+    {
+      "form": "ingolë",
+      "entry": "q.ingolë",
+      "meaning": "lore, science, philosophy",
+      "mark": "",
+      "shows": "",
+      "source": "PM/360.0909"
+    }
+  ]
+}
