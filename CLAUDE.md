@@ -1,4 +1,4 @@
-# sindarin-language-and-speech-tools — notes for Claude
+# tolkien-language-and-speech-tools — notes for Claude
 
 ## Conventions
 

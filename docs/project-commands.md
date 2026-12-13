@@ -1,6 +1,6 @@
-# sindarin-language-and-speech-tools — Project Commands
+# tolkien-language-and-speech-tools — Project Commands
 
-Every command of sindarin-language-and-speech-tools, the owner's tools
+Every command of tolkien-language-and-speech-tools, the owner's tools
 for Sindarin, an Elvish language of J. R. R. Tolkien's, with what each
 does and what to type. All run through npm, the package manager of Node,
 the program that runs JavaScript outside a browser, from the repo's

@@ -1,6 +1,6 @@
 # .github/workflows/ci.yml
 #
-# Continuous integration for sindarin-language-and-speech-tools: LP Ranger's.
+# Continuous integration for tolkien-language-and-speech-tools: LP Ranger's.
 #
 # A `check` job for each Node version the repo supports runs
 # `npm run check`, the single gate:

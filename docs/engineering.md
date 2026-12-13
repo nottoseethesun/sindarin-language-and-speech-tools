@@ -1,4 +1,4 @@
-# sindarin-language-and-speech-tools — Engineering Reference
+# tolkien-language-and-speech-tools — Engineering Reference
 
 The files the tools read, the gates every change passes, the tests, and
 CI: the same gates, run on each pull request and each push to `main` by
