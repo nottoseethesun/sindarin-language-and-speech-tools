@@ -75,6 +75,13 @@ outside source with its version, its rights and its address. A tool that
 needs one, Eldamo's data file or a voice's file, is handed its path, and
 the file is kept in a folder outside the repo.
 
+## Tolkien's names
+
+A name or a word of Tolkien's is written with the accents and other marks
+that any of his works gives it, the owner's rule: Thrór, as Appendix A of
+*The Lord of the Rings* spells the name, though *The Hobbit* prints it
+without its accent.
+
 ## Keys
 
 The tools send no api key today. Should they come to, the key is kept as

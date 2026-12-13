@@ -24,7 +24,8 @@ the looking up and the sounding out, and the docs give the method.
 
 The repo's worked example is the caption of a README banner, put into
 Sindarin and read aloud: [what was chosen for it](docs/banner-caption.md),
-and [its reading](assets/sindarin/caption.reading.mp3).
+and its reading, which [a page of the banner's repo](https://nottoseethesun.github.io/pulsechain-validator-analytics/)
+plays.
 
 The tools run on Node, the program that runs JavaScript outside a
 browser, and are written for nothing else.

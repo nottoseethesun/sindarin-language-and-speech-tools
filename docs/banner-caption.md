@@ -6,8 +6,8 @@ another of the owner's repos. The banner shows Elrond, the Elf-lord of
 J. R. R. Tolkien's stories, with a stream of data passing through his
 hands. Its
 caption is given twice, in English and in Sindarin, the Elvish language of
-Tolkien's that Elrond's house speaks, and a link beneath it opens a spoken
-reading of the Sindarin. This doc says why the language is Sindarin, where
+Tolkien's that Elrond's house speaks, and a link beneath it opens a page
+that plays a spoken reading of the Sindarin. This doc says why the language is Sindarin, where
 the Sindarin says something other than the English, whose words it is
 made of, and what in it remains open to doubt.
 
@@ -167,6 +167,9 @@ verb, `har-`, for new texts.
 ## The Reading
 
 The caption's reading is `assets/sindarin/caption.reading.mp3`: a neural
-voice, that of a Welsh speaker, saying the six sentences.
+voice, that of a Welsh speaker, saying the six sentences. GitHub's page
+for an audio file kept in a repo has no player, so the banner's repo keeps
+a copy of the file and plays it on a page of its own, which the link
+beneath the caption opens: <https://nottoseethesun.github.io/pulsechain-validator-analytics/>.
 [The Reading](pronouncing.md#the-reading) says how it is made, and what of
 the written caption it leaves out.
