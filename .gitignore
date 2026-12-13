@@ -3,6 +3,12 @@
 api-keys.json
 api-keys.json.tmp
 
+# The owner's settings, which no commit holds, laid over the shipped
+# defaults, the config-example.json beside it, which git keeps: the
+# languages the owner adds to those the repo defines, and the language a
+# tool works in when none is named
+/config.json
+
 # The outside sources the tools read, which `npm run fetch-outside-sources`
 # fetches: Eldamo's data file, and a Piper voice with its settings. Others
 # hold rights in them, so no commit holds them

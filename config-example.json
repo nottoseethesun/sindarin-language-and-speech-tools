@@ -1,0 +1,15 @@
+{
+  "language": "sindarin",
+  "languages": {
+    "sindarin": {
+      "name": "Sindarin",
+      "tag": "sjn",
+      "kind": "an Elvish language of J. R. R. Tolkien's",
+      "stages": [
+        { "code": "s", "name": "Sindarin" },
+        { "code": "n", "name": "Noldorin" },
+        { "code": "ns", "name": "neo-Sindarin" }
+      ]
+    }
+  }
+}

@@ -77,11 +77,21 @@ heading, are in a JSON file the page builder is handed with `--page`,
 which `readPageWords` checks the same way, against `PAGE_SCHEMA` in
 `lib/listening-page.js`.
 
-The repo has no `config.json`. Should a tool come to read one, it ships
-with a `config-example.json` beside it, which git keeps and never ignores,
-as its shipped defaults, and git ignores the `config.json`, which is the
-owner's: crypto-price-fetchers' `configExampleProblems`, in
-`test/repo-checks.test.js`, holds the repo to that.
+The languages the tools work in are settings too, with the language a
+tool works in when `--language` is left out, the owner's rule: no
+language is written in a tool's code but in the rules that are that
+language's own. `config-example.json`, at the repo's top folder, holds
+them as the shipped defaults, which must hold every setting, and the
+owner's `config.json` beside it is laid over them. `lib/languages.js`
+reads the two, with the shared reader's functions for a tool's shipped
+defaults and its owner's settings, and holds each to `SETTINGS_SCHEMA`
+([The Languages](docs/architecture.md#the-languages)). Git keeps
+`config-example.json` and never ignores it, and ignores `config.json`,
+which is the owner's: crypto-price-fetchers' `configExampleProblems`, in
+`test/repo-checks.test.js`, holds the repo to that. No test reads the
+owner's `config.json`: a test that runs a command line hands it one of
+its own through crypto-price-fetchers' preload of stand-in settings
+(`test/helpers/own-settings.js`).
 
 ## Outside sources
 

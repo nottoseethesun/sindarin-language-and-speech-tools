@@ -29,6 +29,7 @@ import {
   helpOf,
   helpProblems,
 } from "crypto-price-fetchers/lib/command-line-help";
+import { ownSettingsEnv } from "./helpers/own-settings.js";
 
 /** The repo's top folder. */
 const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
@@ -61,12 +62,15 @@ function dependencyBins() {
 
 /**
  * Every command line: the file it runs and the subcommand, if any, whose
- * help is asked for.
+ * help is asked for. Each runs with an owner's `config.json` that holds
+ * no settings, in place of the owner's own, which two of them would read
+ * (`test/helpers/own-settings.js`).
  *
- * @returns {{file: string, command: string[]}[]} The command lines
+ * @returns {{file: string, command: string[], env: Object<string, string>}[]} The command lines
  */
 function commandLines() {
   const bins = dependencyBins();
+  const env = ownSettingsEnv();
   return [
     { file: "bin/end-user/eldamo-lookup.js", command: [] },
     { file: "bin/end-user/sindarin-sounds.js", command: [] },
@@ -75,7 +79,7 @@ function commandLines() {
     { file: "bin/end-user/listening-page.js", command: [] },
     { file: bins["github-project-deps"], command: [] },
     { file: bins["run-actionlint"], command: [] },
-  ];
+  ].map((commandLine) => ({ ...commandLine, env }));
 }
 
 /**

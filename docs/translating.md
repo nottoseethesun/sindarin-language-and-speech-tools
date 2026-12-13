@@ -110,9 +110,12 @@ which Eldamo's page on its notation does not define.
 Finding the Sindarin for an English word means searching the meanings of
 all three stages at once, and seeing each hit's stage and mark.
 `npm run eldamo-lookup`, this repo's command line for a writer who has
-fetched Eldamo's data file, does that. It lists the Sindarin, Noldorin
-and neo-Sindarin entries whose English gloss has a term, or whose Elvish
-form is a term, each on a line, Sindarin first, with its stage, its mark,
+fetched Eldamo's data file, does that. It works in Sindarin unless
+`--language` names another language that the repo's settings define
+([The Languages](architecture.md#the-languages)). It lists the Sindarin,
+Noldorin and neo-Sindarin entries whose English gloss has a term, or
+whose Elvish form is a term, each on a line, Sindarin first, with its
+stage, its mark,
 the word Eldamo recommends instead after `⚠`, and the mutated and plural
 forms the sources attest. It also prints Eldamo's articles on Sindarin
 grammar, which the same file holds, and counts the entries under each

@@ -100,6 +100,14 @@ exit codes, as `npm run sindarin-sounds -- --help`.
 [`docs/project-commands.md`](docs/project-commands.md) lists every
 command.
 
+The lookup and the page builder work in the language that `--language`
+names, by its key: one of the languages that `config-example.json`, at
+the repo's top folder, defines. It defines `sindarin` today, and names it
+as the language taken when the option is left out. A `config.json` of
+your own beside it, which git ignores, adds languages and may name
+another: [The Languages](docs/architecture.md#the-languages) says what a
+language's definition holds.
+
 ### Look a Word Up
 
 ```bash

@@ -38,6 +38,6 @@
    <word l="s" v="Imladris" speech="place-name" gloss="Rivendell, &quot;Deep Dale of the Cleft&quot;" page-id="17"/>
    <word l="s" v="ithildin" speech="n" gloss="moon-star" ngloss="an alloy that shows by moonlight" page-id="18"/>
    <word l="q" v="isil" speech="n" gloss="Moon" page-id="19">
-      <notes><![CDATA[<p>A Quenya word, which the lookup leaves out.</p>]]></notes>
+      <notes><![CDATA[<p>A Quenya word, which a lookup in Sindarin leaves out.</p>]]></notes>
    </word>
 </word-data>
