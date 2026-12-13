@@ -2,7 +2,8 @@
  * Tests of how tolkien-language-and-speech-tools installs
  * crypto-price-fetchers: from GitHub, following its main branch or its
  * latest release, with the versions tool, `npm run github-project-deps`,
- * that switches between the two; and of which packages the tools run on.
+ * that switches between the two; of which packages the tools run on; and
+ * of the repo's licence, named alike wherever it is named.
  * @module test/dependencies.test
  */
 
@@ -58,5 +59,29 @@ describe("the tools' packages", () => {
       "onnxruntime-node",
     ]);
     assert.ok(Object.hasOwn(devDependencies, "eslint"));
+  });
+});
+
+describe("the repo's licence", () => {
+  it("is the Apache License, version 2.0, in package.json, in the lockfile's entry for the package, in the README and in LICENSE, which names the repo's contributors", () => {
+    assert.equal(manifest().license, "Apache-2.0");
+    const lock = JSON.parse(
+      fs.readFileSync(path.join(REPO_TOP, "package-lock.json"), "utf8"),
+    );
+    assert.equal(lock.packages[""].license, "Apache-2.0");
+    const readme = fs.readFileSync(path.join(REPO_TOP, "README.md"), "utf8");
+    assert.match(
+      readme,
+      /\nLicensed under the Apache License, Version 2\.0\. See \[LICENSE\]\(LICENSE\)/,
+    );
+    const licence = fs.readFileSync(path.join(REPO_TOP, "LICENSE"), "utf8");
+    assert.match(
+      licence,
+      /^\s*Apache License\n\s*Version 2\.0, January 2004\n/,
+    );
+    assert.equal(
+      licence.includes(`Copyright 2026 ${manifest().name} Contributors`),
+      true,
+    );
   });
 });
