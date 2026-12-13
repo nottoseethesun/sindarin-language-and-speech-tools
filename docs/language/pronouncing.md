@@ -336,17 +336,22 @@ name and its tag from the settings, and the gloss's sentences under the
 language's key, `sindarin`. `--language` names another language that the
 settings define ([The Languages](../architecture.md#the-languages)). It publishes nothing,
 since a project's site is built from the project's own repo. The project
-takes the page in three steps:
+takes the page in four steps:
 
-1. It copies the folder's two files into a folder of its repo.
-2. A workflow of GitHub Actions in its repo publishes that folder on
+1. It keeps the caption's files in its own repo: the gloss, the record
+   of the caption's words, the file of names, the figures of the reading
+   and the page file. The page tells its reader that the record of the
+   words, which gives the source of each, is kept with the caption's
+   other files in the repository the page is published from.
+2. It copies the folder's two files into a folder of its repo.
+3. A workflow of GitHub Actions in its repo publishes that folder on
    GitHub Pages, whose source the repo's settings name as GitHub Actions.
    The workflow of the banner's repo,
    [`pages.yml`](https://github.com/nottoseethesun/pulsechain-validator-analytics/blob/main/.github/workflows/pages.yml),
    is a model: its first job builds a folder and uploads it, and its
    second publishes what was uploaded. A project that keeps a copied
    folder uploads that folder, with no build step before it.
-3. Its README links to the page's address, beneath the caption.
+4. Its README links to the page's address, beneath the caption.
 
 A page is built again, and copied again, when its caption, its reading or
 a word of its page file changes: a copy is not changed by hand.
