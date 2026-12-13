@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  A listening page: it plays the spoken reading of a caption in Sindarin,
-  an Elvish language of J. R. R. Tolkien's, and shows the caption's words.
+  A listening page: it plays the spoken reading of a caption in one of
+  J. R. R. Tolkien's languages, and shows the caption's words.
   `npm run listening-page` of tolkien-language-and-speech-tools
   (https://github.com/nottoseethesun/tolkien-language-and-speech-tools)
   builds it, by writing a caption's words into that repo's page,
@@ -14,10 +14,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>The banner's caption in Sindarin | {{project}}</title>
+    <title>The banner's caption in {{language}} | {{project}}</title>
     <meta
       name="description"
-      content="A spoken reading in Sindarin, an Elvish language of J. R. R. Tolkien's, of the caption of the banner of {{project}}, with the caption's words."
+      content="A spoken reading in {{language}}, {{languageKind}}, of the caption of the banner of {{project}}, with the caption's words."
     />
     <style>
       :root {
@@ -64,7 +64,7 @@
         margin-block: 1.5rem 0.75rem;
       }
 
-      .sindarin {
+      .caption-text {
         font-size: 1.15rem;
       }
 
@@ -95,16 +95,16 @@
         controls
         preload="metadata"
         src="{{audio}}"
-        aria-details="caption-in-sindarin"
+        aria-details="caption-text"
       ></audio>
       <p class="note">
         {{voiceNote}}
         <a href="{{audio}}" download>Download the reading</a>, an MP3 file.
       </p>
 
-      <h2>The caption in Sindarin</h2>
-      <p>{{sindarinLead}}</p>
-      <p class="sindarin" id="caption-in-sindarin" lang="sjn">{{sindarin}}</p>
+      <h2>The caption in {{language}}</h2>
+      <p>{{lead}}</p>
+      <p class="caption-text" id="caption-text" lang="{{languageTag}}">{{text}}</p>
 
       <h2>The caption in English</h2>
       <p>{{english}}</p>
@@ -113,7 +113,7 @@
     <footer>
       <h2>Sources</h2>
       <p>
-        The Sindarin is made of words from
+        The {{language}} is made of words from
         <a href="https://github.com/pfstrack/eldamo">Eldamo</a>, Paul
         Strack's lexicon of Tolkien's languages, which is under the
         <a href="https://creativecommons.org/licenses/by/4.0/"
@@ -133,7 +133,7 @@
           href="https://github.com/nottoseethesun/tolkien-language-and-speech-tools"
           >tolkien-language-and-speech-tools</a
         >
-        holds the tools that the Sindarin and its reading were made with,
+        holds the tools that the {{language}} and its reading were made with,
         the method, and the source of every word.
       </p>
     </footer>

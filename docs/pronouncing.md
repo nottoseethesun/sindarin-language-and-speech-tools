@@ -317,7 +317,7 @@ The example's is `assets/sindarin/caption.page.json`:
 | `heading` | The page's heading: the words of the README's link to the page. |
 | `introduction` | A sentence or more, above the player, saying what the caption describes and where it stands. |
 | `voice_note` | A sentence or more, beneath the player, on whose voice is heard and what of the written caption it leaves out. |
-| `sindarin_lead` | The words that introduce the Sindarin, up to their colon, as the README's caption has them. |
+| `lead` | The words that introduce the caption in its language, up to their colon, as the README's caption has them. |
 | `audio` | The name the reading takes beside the page: the name of an MP3 file, with no folder. |
 
 ```bash
@@ -325,7 +325,11 @@ npm run listening-page -- --page assets/sindarin/caption.page.json --gloss asset
 ```
 
 The command builds the example's page in `listening-page/`, a new folder
-beside the repo, and prints the two files it wrote. It publishes nothing,
+beside the repo, and prints the two files it wrote. The page is in
+Sindarin, the language the repo's settings name: it takes the language's
+name and its tag from the settings, and the gloss's sentences under the
+language's key, `sindarin`. `--language` names another language that the
+settings define ([The Languages](architecture.md#the-languages)). It publishes nothing,
 since a project's site is built from the project's own repo. The project
 takes the page in three steps:
 

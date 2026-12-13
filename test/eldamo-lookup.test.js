@@ -5,7 +5,9 @@
  * sample in the form of Eldamo's file, `test/fixtures/eldamo-sample.xml`,
  * written for these tests and named with `--data-file`. The repo keeps no
  * copy of Eldamo's own file, and no test reads the copy
- * `npm run fetch-outside-sources` fetches.
+ * `npm run fetch-outside-sources` fetches. The command line reads an
+ * owner's `config.json` of the test's own (`test/helpers/own-settings.js`),
+ * never the owner's.
  * @module test/eldamo-lookup.test
  */
 
@@ -24,6 +26,7 @@ import {
   readEntries,
   wordMatches,
 } from "../lib/eldamo-lookup.js";
+import { ownSettingsEnv } from "./helpers/own-settings.js";
 
 /** The repo's top folder. */
 const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
@@ -31,13 +34,24 @@ const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
 /** The sample data file, from the repo's top. */
 const SAMPLE = "test/fixtures/eldamo-sample.xml";
 
+/** Eldamo's codes of Sindarin's stages, in the order the settings give them. */
+const SINDARIN_STAGES = Object.freeze(["s", "n", "ns"]);
+
+/** A second language, as an owner's `config.json` may define one. */
+const QUENYA = Object.freeze({
+  name: "Quenya",
+  tag: "qya",
+  kind: "an Elvish language of J. R. R. Tolkien's",
+  stages: [{ code: "q", name: "Quenya" }],
+});
+
 /**
- * The sample's entries.
+ * The sample's entries for Sindarin's stages.
  *
  * @returns {object[]} The entries
  */
 function sample() {
-  return readEntries(path.join(REPO_TOP, SAMPLE));
+  return readEntries(path.join(REPO_TOP, SAMPLE), SINDARIN_STAGES);
 }
 
 /**
@@ -56,17 +70,32 @@ function entry(stage, word) {
  *
  * @param {string[]} args - The command and what follows it
  * @param {string} [dataFile] - The data file, the sample unless another is named
+ * @param {object|string} [own] - What the owner's `config.json` holds: no settings, unless a test gives some
  * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
  */
-function run(args, dataFile = SAMPLE) {
+function run(args, dataFile = SAMPLE, own = {}) {
   return spawnSync(
     process.execPath,
     ["bin/end-user/eldamo-lookup.js", "--data-file", dataFile, ...args],
-    { cwd: REPO_TOP, encoding: "utf8" },
+    {
+      cwd: REPO_TOP,
+      encoding: "utf8",
+      env: { ...process.env, ...ownSettingsEnv(own) },
+    },
   );
 }
 
 describe("the entries of Eldamo's data", () => {
+  it("are those of the stages asked for alone, in the file's order: for another language's stages, its words, a word within another among them", () => {
+    const words = (stages) =>
+      readEntries(path.join(REPO_TOP, SAMPLE), stages).map(
+        (one) => `${one.stage}.${one.word}.${one.rank}`,
+      );
+    assert.deepEqual(words(["q"]), ["q.isil.0"]);
+    assert.deepEqual(words(["q", "p"]), ["p.talam.1", "q.isil.0"]);
+    assert.deepEqual(words(["x"]), []);
+  });
+
   it("are those of Sindarin, Noldorin and neo-Sindarin, a word within another and one of another language left out", () => {
     const words = sample().map((one) => `${one.stage}.${one.word}`);
     assert.deepEqual(words, [
@@ -107,8 +136,8 @@ describe("the entries of Eldamo's data", () => {
   });
 
   it("are refused when the xml has a tag or a comment that never ends", () => {
-    assert.throws(() => entriesOf('<word l="s" v="x"'), /never ends/);
-    assert.throws(() => entriesOf("<a><!-- no end</a>"), /never ends/);
+    assert.throws(() => entriesOf('<word l="s" v="x"', ["s"]), /never ends/);
+    assert.throws(() => entriesOf("<a><!-- no end</a>", ["s"]), /never ends/);
   });
 });
 
@@ -128,6 +157,15 @@ describe("a lookup", () => {
     assert.equal(wordMatches(entry("n", "thia-"), "Thia", false), true);
     assert.equal(wordMatches(entry("s", "ithildin"), "ithil", false), false);
     assert.equal(wordMatches(entry("s", "ithildin"), "ithil", true), true);
+  });
+
+  it("lists the stages in the order they were asked for in, whatever the file's order", () => {
+    const entries = readEntries(path.join(REPO_TOP, SAMPLE), ["n", "s"]);
+    assert.deepEqual(
+      entriesWith(entries, wordMatches, "talan").map((one) => one.stage),
+      ["n", "s"],
+    );
+    assert.deepEqual(grammarArticles(entries), []);
   });
 
   it("lists Sindarin first, and leaves out names and grammar articles unless names are asked for", () => {
@@ -212,6 +250,51 @@ describe("the lookup's command line", () => {
       run(["marks"]).stdout,
       " n  (none) 2\nns  !      1\n s  (none) 8\n",
     );
+  });
+
+  it("looks words up in the language --language names, of those the settings define, an owner's among them, and refuses one they do not define", () => {
+    const own = { languages: { quenya: QUENYA } };
+    const quenya = run(["--language", "quenya", "gloss", "moon"], SAMPLE, own);
+    assert.equal(quenya.stderr, "");
+    assert.equal(quenya.stdout, '=== moon\n q    isil  [n] "Moon"\n');
+    assert.equal(
+      run(["gloss", "moon"], SAMPLE, own).stdout,
+      '=== moon\n s    Ithil  [n] "Moon"\n',
+    );
+    assert.equal(
+      run(["gloss", "moon"], SAMPLE, { ...own, language: "quenya" }).stdout,
+      quenya.stdout,
+    );
+    const none = run(["--language", "quenya", "gloss", "moon"]);
+    assert.equal(none.status, 1);
+    assert.equal(none.stdout, "");
+    assert.match(
+      none.stderr,
+      /option '--language <language>' argument 'quenya' is invalid\. Allowed choices are sindarin\./,
+    );
+  });
+
+  it("lists the languages the settings define in its help, and stops on a config.json that its check refuses, though it still answers --help", () => {
+    const help = run(["--help"], SAMPLE, { languages: { quenya: QUENYA } });
+    assert.equal(help.status, 0);
+    assert.match(
+      help.stdout,
+      /\n {2}sindarin {2}Sindarin: s Sindarin, n Noldorin, ns neo-Sindarin\n {2}quenya {2}Quenya: q Quenya\n/,
+    );
+    assert.match(
+      help.stdout,
+      /\(choices:\s+"sindarin",\s+"quenya",\s+default:\s+"sindarin"\)/,
+    );
+    const refused = run(["marks"], SAMPLE, { colour: "blue" });
+    assert.equal(refused.status, 1);
+    assert.equal(refused.stdout, "");
+    assert.equal(
+      refused.stderr,
+      "Error: config.json → colour is not a setting this tool reads\n",
+    );
+    const helped = run(["--help"], SAMPLE, { colour: "blue" });
+    assert.equal(helped.status, 0);
+    assert.match(helped.stdout, /^Usage: eldamo-lookup /);
   });
 
   it("ends with exit code 1 when nothing is found, for terms that do not fit the command, and for a data file that is not there, naming the command that fetches it", () => {

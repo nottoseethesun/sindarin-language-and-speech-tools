@@ -3,20 +3,23 @@
  * `npm run eldamo-lookup -- <command> [terms…]`.
  * @module bin/end-user/eldamo-lookup
  *
- * What: lists the Sindarin words of Eldamo, the lexicon of Tolkien's
- * languages, whose English gloss or Elvish form has a term, each with the
- * stage of the language it comes from and Eldamo's mark for how far it is
- * attested; prints the Sindarin grammar articles; and counts the entries
- * under each mark. `--help` gives its commands, options, examples and exit
- * codes; `docs/translating.md` says what it is used for.
+ * What: lists the words of one of Tolkien's languages, in Eldamo, the
+ * lexicon of his languages, whose English gloss or Elvish form has a
+ * term, each with the stage of the language it comes from and Eldamo's
+ * mark for how far it is attested; prints the language's grammar
+ * articles; and counts the entries under each mark. `--help` gives its
+ * commands, options, examples and exit codes; `docs/translating.md` says
+ * what it is used for.
  *
  * How: the reading of the data file and the matching are in
  * `lib/eldamo-lookup.js`. This file declares the command line with
- * commander and prints what the lookup finds. The data file it reads is
- * the copy `npm run fetch-outside-sources` keeps
- * (`lib/outside-sources.js`), unless `--data-file` names another. It sets
- * the run to end quietly when the program reading its output stops
- * reading.
+ * commander and prints what the lookup finds. The language is the one
+ * `--language` names, of those the repo's settings define
+ * (`lib/languages.js`), or the one the settings name when the option is
+ * left out. The data file it reads is the copy
+ * `npm run fetch-outside-sources` keeps (`lib/outside-sources.js`),
+ * unless `--data-file` names another. It sets the run to end quietly when
+ * the program reading its output stops reading.
  */
 
 import { Argument, Command, Option } from "commander";
@@ -32,21 +35,41 @@ import {
   wordMatches,
 } from "../../lib/eldamo-lookup.js";
 import {
+  commandLineSettings,
+  languageOf,
+  languagesHelp,
+} from "../../lib/languages.js";
+import {
   OUTSIDE_FILES,
   keptPath,
   outsideFileAt,
 } from "../../lib/outside-sources.js";
 
-/** What the help says after the options. */
-const HELP_AFTER = `
+/**
+ * What the help says after the options.
+ *
+ * @param {{languages: Object<string, object>}} settings - The repo's settings, which define the languages
+ * @returns {string} The text
+ */
+function helpAfter(settings) {
+  return `
 The data file is eldamo-data.xml, the one file in which Eldamo publishes
 its content. This repo does not keep it: npm run fetch-outside-sources
 fetches it into outside-sources/ at the repo's top folder, where the
-lookup reads it unless --data-file names another copy. Each entry is
-listed on a line with its stage (s Sindarin,
-n Noldorin, ns neo-Sindarin), Eldamo's mark for how far the word is
-attested, the older start of a word that once began with mb, nd or ng, as
-[nd-], and the word Eldamo recommends instead, after ⚠. The marks: none,
+lookup reads it unless --data-file names another copy.
+
+Eldamo files each word under a stage of its language, by a code. The
+languages --language takes, each with the stages that are read for it,
+the first of which is listed first and gives the grammar articles:
+${languagesHelp(settings)}
+config-example.json, at the repo's top folder, defines them and names the
+one taken when --language is left out; a config.json beside it, which git
+ignores, adds languages of the owner's and may name another.
+
+Each entry is listed on a line with its stage's code, Eldamo's mark for
+how far the word is attested, the older start of a word that once began
+with mb, nd or ng, as [nd-], and the word Eldamo recommends instead,
+after ⚠. The marks: none,
 the word is in Tolkien's writing; # derived from attested words by grammar
 or as part of a compound; * reconstructed by comparison with other words;
 ^ reformulated from an early version of the language; ? speculative;
@@ -60,7 +83,7 @@ Commands:
                    whole word, or as part of one with --part
   word <terms…>    list the words whose Elvish form is each term, or has
                    it in it with --part
-  grammar [title]  list the titles of the Sindarin grammar articles, or
+  grammar [title]  list the titles of the language's grammar articles, or
                    print the one named
   marks            count the entries of each stage under each mark
 
@@ -77,14 +100,18 @@ Examples:
   The titles of the grammar articles, then one article:
     $ node bin/end-user/eldamo-lookup.js grammar
     $ node bin/end-user/eldamo-lookup.js grammar "soft mutation"
+  The same words, with the language named:
+    $ node bin/end-user/eldamo-lookup.js --language sindarin word ithil --part
   How many entries each stage has under each mark, in a copy of the data
   file kept in another folder:
     $ node bin/end-user/eldamo-lookup.js --data-file ~/eldamo/eldamo-data.xml marks
 
 Exit codes:
   0  something was found and printed
-  1  nothing was found, a mistake in the arguments, or a data file that
-     is not there or could not be read`;
+  1  nothing was found, a mistake in the arguments, a settings file that
+     its check refused, or a data file that is not there or could not be
+     read`;
+}
 
 /**
  * Prints the entries that have each term.
@@ -174,12 +201,21 @@ function termsMistake(name, terms) {
 /**
  * Builds the command line.
  *
+ * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the owner's were refused, if they were (`commandLineSettings`)
  * @returns {import('commander').Command} The command, with its action
  */
-function buildCommand() {
-  return new Command("eldamo-lookup")
+function buildCommand({ settings, refusal }) {
+  const command = new Command("eldamo-lookup")
     .description(
-      "Looks Sindarin words up in Eldamo's data file, the lexicon of Tolkien's languages, by English gloss or Elvish form, and prints its Sindarin grammar articles.",
+      "Looks the words of one of Tolkien's languages up in Eldamo's data file, the lexicon of his languages, by English gloss or Elvish form, and prints the language's grammar articles.",
+    )
+    .addOption(
+      new Option(
+        "--language <language>",
+        "the language whose words are looked up",
+      )
+        .choices(Object.keys(settings.languages))
+        .default(settings.language),
     )
     .addOption(
       new Option(
@@ -214,13 +250,15 @@ function buildCommand() {
       "--notes",
       "with gloss or word: show each entry's sources and Eldamo's notes too",
     )
-    .addHelpText("after", HELP_AFTER)
-    .action((name, terms, options, command) => {
+    .addHelpText("after", helpAfter(settings))
+    .action((name, terms, options, run) => {
       const mistake = termsMistake(name, terms);
-      if (mistake !== null) command.error(`error: ${mistake}`);
+      if (mistake !== null) run.error(`error: ${mistake}`);
       try {
+        const { stages } = languageOf(settings, options.language);
         const entries = readEntries(
           outsideFileAt(options.dataFile, "--data-file"),
+          stages.map((stage) => stage.code),
         );
         const found = {
           gloss: () => list(entries, glossMatches, terms, options),
@@ -234,7 +272,28 @@ function buildCommand() {
         process.exitCode = 1;
       }
     });
+  if (refusal !== null)
+    command.hook("preAction", (run) => run.error(`Error: ${refusal}`));
+  return command;
+}
+
+/**
+ * Reads the repo's settings. When the shipped defaults are refused, it
+ * says why on stderr and sets exit code 1, and the lookup runs nothing,
+ * `--help` among the runs it refuses.
+ *
+ * @returns {?{settings: object, refusal: ?string}} The settings, as `commandLineSettings` gives them, or null when the shipped defaults are refused
+ */
+function settingsRead() {
+  try {
+    return commandLineSettings();
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exitCode = 1;
+    return null;
+  }
 }
 
 endQuietlyWhenOutputCloses();
-await buildCommand().parseAsync(process.argv);
+const read = settingsRead();
+if (read !== null) await buildCommand(read).parseAsync(process.argv);

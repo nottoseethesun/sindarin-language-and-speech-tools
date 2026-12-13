@@ -15,6 +15,7 @@ used to put a text into Sindarin and to speak it, see
 ## Table of Contents
 
 - [The Tools](#the-tools)
+- [The Languages](#the-languages)
 - [The Outside Sources](#the-outside-sources)
 - [The Lookup](#the-lookup)
 - [The Sounds](#the-sounds)
@@ -50,6 +51,47 @@ web address for a file, and so ask nothing outside the computer.
 
 A module reads no file and prints nothing as it loads: each command line
 is the one place where its program starts.
+
+## The Languages
+
+The tools are for the languages Tolkien invented, and work in one of
+them at a time. What a tool needs to know of a language is of two kinds.
+Its rules, such as how its spelling is sounded, are code. The rest is a
+setting, which the repo's settings give for each language under a key,
+such as `sindarin`:
+
+| Setting | What it is | Which tool reads it |
+| ------- | ---------- | ------------------- |
+| `name` | The language's name, such as Sindarin. | The page builder, for the page's title and headings. |
+| `tag` | The language's tag as a web page takes one, such as `sjn`, by which a browser and a screen reader know the language of a text. | The page builder, for the caption. |
+| `kind` | What kind of language it is, in words that follow its name. | The page builder, for the page's description. |
+| `stages` | The stages of the language that Eldamo files its words under, each with Eldamo's code and its name. The first is the language's own: it is listed first, and its grammar articles are the ones printed. | The lookup. |
+
+The settings also name, as `language`, the key of the language a tool
+works in when it is not told. The lookup and the page builder take
+another with `--language`, whose choices are the keys the settings
+define. The sounds tool and the reading tool take no language: their
+rules and their voice are Sindarin's, in code, and a second language
+would need rules and a voice of its own before either could work in it.
+
+The settings are read from two files at the repo's top folder, as every
+tool of the owner's projects reads its settings
+([Files on Disk](engineering.md#files-on-disk)). `config-example.json`,
+which git keeps, holds the shipped defaults and must hold every setting,
+so no default is written in a tool's code: it defines Sindarin, and names
+it as the language to work in. The owner's `config.json`, which git
+ignores and which may be missing, is laid over it: its `language`
+replaces the shipped one, and each language it defines is added to the
+shipped ones, or replaces the one of its key whole. So a language whose
+words the lookup is to find is added by writing its stages in
+`config.json`, with no change to the code.
+
+`readShippedSettings` and `readSettings`, in `lib/languages.js`, hold
+each file to `SETTINGS_SCHEMA`, with crypto-price-fetchers' shared reader
+of settings files, and refuse a `language` that names no language
+defined. A command line whose `config.json` is refused still answers
+`--help`, from the shipped defaults, and stops every other run with the
+file's problems, one to a line.
 
 ## The Outside Sources
 
@@ -89,8 +131,8 @@ and size in the manifest, which a test holds to the pins.
 
 ## The Lookup
 
-A translation into Sindarin starts from a dictionary that says where each
-word comes from. Eldamo, Paul Strack's lexicon of Tolkien's languages, is
+A translation into one of Tolkien's languages starts from a dictionary
+that says where each word comes from. Eldamo, Paul Strack's lexicon of Tolkien's languages, is
 that dictionary, and it publishes all its entries as one xml file,
 `eldamo-data.xml`, which the repo fetches rather than keeps
 ([The Outside Sources](#the-outside-sources)). xml is a text format in which
@@ -98,7 +140,9 @@ each thing is an element, with named attributes, that may hold other
 elements.
 
 `entriesOf` walks the file once, tag by tag. It keeps each `word` element
-whose stage is Sindarin, Noldorin or neo-Sindarin: its attributes, the
+whose stage is one of the language's ([The Languages](#the-languages)),
+which for Sindarin are Sindarin, Noldorin and neo-Sindarin: its
+attributes, the
 word Eldamo recommends instead (its `deprecated` children), its sources
 (its `ref` children), the forms those sources attest (their `inflect`
 children), and its notes, without their markup. A `word` within another,
@@ -111,9 +155,10 @@ takes an entry whose English gloss has the term as whole words, and
 number that tells entries of one spelling apart and a verb stem's hyphen;
 either takes a part of a word when asked. A term is never read as a
 regular expression, a pattern for matching text, so no term can make the
-lookup run without end. `entriesWith` lists the entries found, Sindarin
-first, and leaves out names, phrases and the grammar articles, which the
-file keeps as entries of their own, unless names are asked for.
+lookup run without end. `entriesWith` lists the entries found, those of
+the language's first stage first, and leaves out names, phrases and the
+grammar articles, which the file keeps as entries of their own, unless
+names are asked for.
 
 ## The Sounds
 
@@ -180,15 +225,19 @@ project to copy into its repo. It publishes nothing.
 The page is `assets/listening-page/index.html`. It holds what is the same
 for every caption: its layout, for a light screen and a dark one; one
 player with its controls, which plays nothing until its play button is
-pressed; the credits of the lexicon and of the voice; and no script. It
-keeps a name between `{{` and `}}` where each caption's own value goes,
-and the builder takes those values from three files:
+pressed; the credits of the lexicon and of the voice the repo pins, so
+that a reading made with another voice needs that credit changed in its
+page; and no script. It keeps a name between `{{` and `}}` where each
+caption's own value goes. The builder takes the language's name, its tag
+and its kind from the settings ([The Languages](#the-languages)), and the
+other values from three files:
 
 - the page file, a JSON file of the page's own words, which
   `readPageWords` checks against `PAGE_SCHEMA`
   ([Files on Disk](engineering.md#files-on-disk));
-- the caption's gloss, from which `readCaption` takes the Sindarin
-  sentences and the English each renders, each joined by one space;
+- the caption's gloss, from which `readCaption` takes the sentences in
+  the language, each under the language's key, and the English each
+  renders, each joined by one space;
 - the reading, an MP3 file, which is copied beside the page under the
   name the page file gives it.
 
@@ -206,8 +255,8 @@ crypto-price-fetchers is the owner's repo of code his projects share,
 which this repo installs from GitHub. The tools use four of its helpers:
 `endQuietlyWhenOutputCloses`, which ends a command line without a stack
 trace when the program reading its output stops reading; its reader of
-settings files, which checks the reading's figures and a listening page's
-words against their schemas;
+settings files, which checks the repo's settings, the reading's figures
+and a listening page's words against their schemas;
 and, for the fetch of the outside sources, its time-limited fetch, which
 stops a download that is not complete in time, and `messageOf`, which
 gives the message of whatever a failed step threw. The tests use its
