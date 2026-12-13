@@ -1,6 +1,6 @@
 /**
  * The lookup in Eldamo's data file:
- * `npm run eldamo-lookup -- <data-file> <command> [terms…]`.
+ * `npm run eldamo-lookup -- <command> [terms…]`.
  * @module bin/end-user/eldamo-lookup
  *
  * What: lists the Sindarin words of Eldamo, the lexicon of Tolkien's
@@ -12,11 +12,14 @@
  *
  * How: the reading of the data file and the matching are in
  * `lib/eldamo-lookup.js`. This file declares the command line with
- * commander and prints what the lookup finds. It sets the run to end
- * quietly when the program reading its output stops reading.
+ * commander and prints what the lookup finds. The data file it reads is
+ * the copy `npm run fetch-outside-sources` keeps
+ * (`lib/outside-sources.js`), unless `--data-file` names another. It sets
+ * the run to end quietly when the program reading its output stops
+ * reading.
  */
 
-import { Argument, Command } from "commander";
+import { Argument, Command, Option } from "commander";
 import { endQuietlyWhenOutputCloses } from "crypto-price-fetchers/lib/closed-output";
 import {
   LISTING_LIMIT,
@@ -28,12 +31,19 @@ import {
   readEntries,
   wordMatches,
 } from "../../lib/eldamo-lookup.js";
+import {
+  OUTSIDE_FILES,
+  keptPath,
+  outsideFileAt,
+} from "../../lib/outside-sources.js";
 
 /** What the help says after the options. */
 const HELP_AFTER = `
 The data file is eldamo-data.xml, the one file in which Eldamo publishes
-its content. This repo does not keep it: docs/translating.md says where it
-is found. Each entry is listed on a line with its stage (s Sindarin,
+its content. This repo does not keep it: npm run fetch-outside-sources
+fetches it into outside-sources/ at the repo's top folder, where the
+lookup reads it unless --data-file names another copy. Each entry is
+listed on a line with its stage (s Sindarin,
 n Noldorin, ns neo-Sindarin), Eldamo's mark for how far the word is
 attested, the older start of a word that once began with mb, nd or ng, as
 [nd-], and the word Eldamo recommends instead, after ⚠. The marks: none,
@@ -56,24 +66,25 @@ Commands:
 
 Examples:
   The words that mean moon, then those that mean waterfall:
-    $ node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml gloss moon waterfall
+    $ node bin/end-user/eldamo-lookup.js gloss moon waterfall
   The entries of talan, one for each stage that has it, with their sources
   and Eldamo's notes:
-    $ node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml word talan --notes
+    $ node bin/end-user/eldamo-lookup.js word talan --notes
   The entry of a name, which a listing leaves out without --names:
-    $ node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml word Imladris --names
+    $ node bin/end-user/eldamo-lookup.js word Imladris --names
   Every word with ithil in it, through npm:
-    $ npm run eldamo-lookup -- ~/eldamo/eldamo-data.xml word ithil --part
+    $ npm run eldamo-lookup -- word ithil --part
   The titles of the grammar articles, then one article:
-    $ node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml grammar
-    $ node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml grammar "soft mutation"
-  How many entries each stage has under each mark:
-    $ node bin/end-user/eldamo-lookup.js ~/eldamo/eldamo-data.xml marks
+    $ node bin/end-user/eldamo-lookup.js grammar
+    $ node bin/end-user/eldamo-lookup.js grammar "soft mutation"
+  How many entries each stage has under each mark, in a copy of the data
+  file kept in another folder:
+    $ node bin/end-user/eldamo-lookup.js --data-file ~/eldamo/eldamo-data.xml marks
 
 Exit codes:
   0  something was found and printed
   1  nothing was found, a mistake in the arguments, or a data file that
-     could not be read`;
+     is not there or could not be read`;
 
 /**
  * Prints the entries that have each term.
@@ -170,7 +181,15 @@ function buildCommand() {
     .description(
       "Looks Sindarin words up in Eldamo's data file, the lexicon of Tolkien's languages, by English gloss or Elvish form, and prints its Sindarin grammar articles.",
     )
-    .argument("<data-file>", "the path of eldamo-data.xml")
+    .addOption(
+      new Option(
+        "--data-file <file>",
+        "Eldamo's data file, eldamo-data.xml",
+      ).default(
+        keptPath(OUTSIDE_FILES.lexicon),
+        "the copy npm run fetch-outside-sources fetches",
+      ),
+    )
     .addArgument(
       new Argument("<command>", "what to do: see Commands below").choices([
         "gloss",
@@ -196,11 +215,13 @@ function buildCommand() {
       "with gloss or word: show each entry's sources and Eldamo's notes too",
     )
     .addHelpText("after", HELP_AFTER)
-    .action((dataFile, name, terms, options, command) => {
+    .action((name, terms, options, command) => {
       const mistake = termsMistake(name, terms);
       if (mistake !== null) command.error(`error: ${mistake}`);
       try {
-        const entries = readEntries(dataFile);
+        const entries = readEntries(
+          outsideFileAt(options.dataFile, "--data-file"),
+        );
         const found = {
           gloss: () => list(entries, glossMatches, terms, options),
           word: () => list(entries, wordMatches, terms, options),

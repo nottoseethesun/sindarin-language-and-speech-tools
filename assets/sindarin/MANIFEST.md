@@ -55,9 +55,16 @@ The reading itself is `caption.reading.mp3`, in this folder;
 ## Outside Sources
 
 The repo keeps none of what this section lists. The lexicon and the
-programs are named with their version, their rights and their address,
-and a reader who repeats the work gets them from there; the books are
-named by title and part.
+programs are named with their version, their rights and their address;
+the books are named by title and part. A reader who repeats the work gets
+the lexicon and the voice with `npm run fetch-outside-sources`, this
+repo's command that fetches both into `outside-sources/` at the repo's
+top folder, which git ignores. It takes each at the commit that
+`lib/outside-sources.js` pins, and refuses a download whose SHA-256, the
+checksum that changes when any byte of a file does, is not the one
+written there
+([The Outside Sources](../../docs/architecture.md#the-outside-sources)).
+The other programs are installed from the addresses below.
 
 ### The Lexicon
 
@@ -65,7 +72,7 @@ Every word of the caption was taken from Eldamo, or checked against it.
 
 | What | Version | Rights | Address |
 | ---- | ------- | ------ | ------- |
-| `eldamo-data.xml`, the one file that holds all of Eldamo's entries and its grammar articles | 0.8.14, as its first lines say | © 2008–2026 Paul Strack, under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/) | [the file](https://raw.githubusercontent.com/pfstrack/eldamo/master/src/data/eldamo-data.xml), about 31 megabytes, in [Eldamo's repository](https://github.com/pfstrack/eldamo) |
+| `eldamo-data.xml`, the one file that holds all of Eldamo's entries and its grammar articles | 0.8.14, as its first lines say | © 2008–2026 Paul Strack, under the [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/) | `src/data/eldamo-data.xml`, about 31 megabytes, in [Eldamo's repository](https://github.com/pfstrack/eldamo) |
 | Eldamo's page on its notation, which defines the marks | as of December 2026 | The site's code is under the [MIT licence](https://github.com/pfstrack/eldamo/blob/master/LICENSE), © 2015 Paul Strack | [the page's source](https://github.com/pfstrack/eldamo/blob/master/src/main/webapp/general/terminology-and-notations.html) |
 
 Eldamo shows the same content as pages at `eldamo.org`. From the data
@@ -99,9 +106,9 @@ repo quotes no passage of either.
 ### The Programs
 
 The reading was made with four programs. espeak-ng and ffmpeg are
-installed on the computer, and the voice is fetched to it; the repo
-keeps none of the three. onnxruntime-node comes with the repo's packages,
-as a dependency.
+installed on the computer, and the voice is fetched to it, by
+`npm run fetch-outside-sources`; the repo keeps none of the three.
+onnxruntime-node comes with the repo's packages, as a dependency.
 [The Steps](../../docs/pronouncing.md#the-steps) says what each
 does in turn.
 

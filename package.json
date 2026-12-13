@@ -8,6 +8,7 @@
     "eldamo-lookup": "node bin/end-user/eldamo-lookup.js",
     "sindarin-sounds": "node bin/end-user/sindarin-sounds.js",
     "sindarin-reading": "node bin/end-user/sindarin-reading.js",
+    "fetch-outside-sources": "node bin/end-user/fetch-outside-sources.js",
     "github-project-deps": "github-project-deps",
     "prepare": "husky",
     "lint": "eslint . --max-warnings 0 && markdownlint-cli2 && npm run format:check && run-actionlint .github/workflows/*.yml && npm run knip:files",

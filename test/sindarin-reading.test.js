@@ -189,22 +189,53 @@ describe("a Sindarin reading's figures", () => {
 });
 
 describe("the Sindarin reading command line", () => {
-  it("ends with exit code 1, saying why, for a voice that is not there, before it runs an outside program", () => {
-    const run = spawnSync(
+  let folder;
+
+  before(() => {
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), "sindarin-reading-"));
+  });
+
+  after(() => fs.rmSync(folder, { recursive: true }));
+
+  /**
+   * Runs the command line on the worked example's files, from the repo's
+   * top folder, with a voice of the test's own.
+   *
+   * @param {string} voice - The voice's file
+   * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
+   */
+  function readingWith(voice) {
+    return spawnSync(
       process.execPath,
       [
         "bin/end-user/sindarin-reading.js",
-        ...["--voice", path.join(os.tmpdir(), "no-such-voice.onnx")],
+        ...["--voice", voice],
         ...["--figures", FIGURES_FILE],
         ...["--gloss", "assets/sindarin/caption.gloss.json"],
         ...["--exceptions", "assets/sindarin/caption.names.json"],
-        ...["--out", path.join(os.tmpdir(), "no-such-reading.mp3")],
+        ...["--out", path.join(folder, "no-such-reading.mp3")],
         ...["--espeak-ng", "no-such-program"],
       ],
       { cwd: REPO_TOP, encoding: "utf8" },
     );
+  }
+
+  it("ends with exit code 1, naming the command that fetches a voice, for a voice that is not there and for one with no settings file beside it, before it runs an outside program", () => {
+    const none = path.join(folder, "no-such-voice.onnx");
+    const run = readingWith(none);
     assert.equal(run.status, 1);
     assert.equal(run.stdout, "");
-    assert.match(run.stderr, /^Error: .*no-such-voice\.onnx\.json/);
+    assert.equal(
+      run.stderr,
+      `Error: There is no file ${none}: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another.\n`,
+    );
+    const alone = path.join(folder, "voice.onnx");
+    fs.writeFileSync(alone, "");
+    const unsettled = readingWith(alone);
+    assert.equal(unsettled.status, 1);
+    assert.equal(
+      unsettled.stderr,
+      `Error: There is no file ${alone}.json: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another.\n`,
+    );
   });
 });
