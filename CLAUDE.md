@@ -35,19 +35,23 @@ directly. A fourth command line, `fetch-outside-sources`, fetches the
 outside sources two of them read ([Outside sources](#outside-sources)).
 It is declared with commander in its module,
 `lib/fetch-outside-sources.js`, which its start file runs, so that its
-tests run the whole command with a stand-in for Node's fetch. One package
-holds all four, the top `package.json`.
+tests run the whole command with a stand-in for Node's fetch. A fifth,
+`listening-page`, builds a web page that plays a reading, in a folder for
+the caption's project to copy into its repo and publish: it publishes
+nothing itself. One package holds all five, the top `package.json`.
 
 ## Where things are
 
 The programs a reader runs from a terminal are in `bin/`. Those only an
 end user normally runs are in `bin/end-user/`, the owner's rule: the three
-tools and the fetch of the outside sources. Any other program goes
+tools, the fetch of the outside sources and the builder of a listening
+page. Any other program goes
 anywhere under `bin/` but there. Each tool's module is in `lib/`, under
 the tool's name, and `lib/outside-sources.js` holds the pins of the
 outside sources. The worked example, the
 caption of a README banner in Sindarin with its record and its reading,
-is in `assets/sindarin/`.
+is in `assets/sindarin/`, and the listening page that the builder writes
+each caption's words into is in `assets/listening-page/`.
 
 ## Settings
 
@@ -67,6 +71,11 @@ a value of the wrong kind, or a figure left out stops the run, with every
 problem listed, one line each; a value is refused, never corrected. A
 schema names only the keys its tool reads; a key is added to one with the
 owner's go-ahead.
+
+The words of a listening page that are the page's own, such as its
+heading, are in a JSON file the page builder is handed with `--page`,
+which `readPageWords` checks the same way, against `PAGE_SCHEMA` in
+`lib/listening-page.js`.
 
 The repo has no `config.json`. Should a tool come to read one, it ships
 with a `config-example.json` beside it, which git keeps and never ignores,

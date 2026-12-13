@@ -22,6 +22,9 @@ the looking up and the sounding out, and the docs give the method.
   neural voice, a model trained on recordings of a person. The voice is a
   Welsh speaker's, since Welsh is the language whose sounds Tolkien
   modelled Sindarin's on.
+- The page builder, `listening-page`, writes a web page that plays a
+  reading and shows its words, for any project to publish beside a
+  caption that it gives in Sindarin.
 
 The repo's worked example is the caption of a README banner, put into
 Sindarin and read aloud: [what was chosen for it](docs/banner-caption.md),
@@ -39,6 +42,7 @@ browser, and are written for nothing else.
   - [Look a Word Up](#look-a-word-up)
   - [Write a Text as Its Sounds](#write-a-text-as-its-sounds)
   - [Speak a Text](#speak-a-text)
+  - [Build a Page That Plays the Reading](#build-a-page-that-plays-the-reading)
 - [Documentation](#documentation)
 - [Development](#development)
 - [License](#license)
@@ -128,6 +132,23 @@ voice and writes `reading.mp3`. The voice does not speak a sentence the
 same way twice, so each run is a new take.
 [The Steps](docs/pronouncing.md#the-steps) says what each file is, and
 what the tool does with it.
+
+### Build a Page That Plays the Reading
+
+```bash
+npm run listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page
+```
+
+GitHub shows no player for an audio file kept in a repo, so a README
+cannot play a reading. The command writes a listening page for it, a web
+page with a player, the caption's words in Sindarin and in English, and
+the sources they were made from: `index.html` and a copy of the reading,
+in `listening-page/`, a new folder beside the repo. It publishes nothing.
+The folder is copied into the repo of the project the caption belongs to,
+whose own build of GitHub Pages, the service of GitHub that serves a
+repo's web pages, publishes it.
+[A Page That Plays the Reading](docs/pronouncing.md#a-page-that-plays-the-reading)
+gives the steps, and the words a page file holds.
 
 ## Documentation
 

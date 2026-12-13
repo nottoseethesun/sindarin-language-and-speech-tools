@@ -1,8 +1,8 @@
 # tolkien-language-and-speech-tools — System Architecture
 
-How the three tools work, and the command that fetches the outside
-sources two of them read: what each reads, what it does with it, and what
-it writes. The tools are for Sindarin, an Elvish language of J. R. R.
+How the three tools work, with the command that fetches the outside
+sources two of them read and the one that builds a web page for a
+reading: what each reads, what it does with it, and what it writes. The tools are for Sindarin, an Elvish language of J. R. R.
 Tolkien's. For the files, the gates and the tests, see
 [`docs/engineering.md`](engineering.md); for every command, see
 [`docs/project-commands.md`](project-commands.md); for how the tools are
@@ -19,6 +19,7 @@ used to put a text into Sindarin and to speak it, see
 - [The Lookup](#the-lookup)
 - [The Sounds](#the-sounds)
 - [The Reading](#the-reading)
+- [The Listening Page](#the-listening-page)
 - [crypto-price-fetchers](#crypto-price-fetchers)
 - [Technology Choices](#technology-choices)
 
@@ -26,8 +27,9 @@ used to put a text into Sindarin and to speak it, see
 
 ## The Tools
 
-The repo is one package, with four command lines in `bin/end-user/`: the
-three tools, and the fetch of the outside sources that two of them read.
+The repo is one package, with five command lines in `bin/end-user/`: the
+three tools, the fetch of the outside sources that two of them read, and
+the builder of a listening page, a web page that plays a reading.
 Each tool's command line is declared with commander, the package that
 reads a command line's options, and does nothing but read its arguments
 and files and print or write the result. The work is in a module of the
@@ -39,6 +41,7 @@ tool's name in `lib/`, made of functions the tests call directly.
 | The sounds tool | `bin/end-user/sindarin-sounds.js` | `lib/sindarin-sounds.js` |
 | The reading tool | `bin/end-user/sindarin-reading.js` | `lib/sindarin-reading.js`, with `lib/sindarin-sounds.js` |
 | The fetch of the outside sources | `bin/end-user/fetch-outside-sources.js` | `lib/fetch-outside-sources.js`, with `lib/outside-sources.js` |
+| The builder of a listening page | `bin/end-user/listening-page.js` | `lib/listening-page.js` |
 
 The fetch's command line is declared with commander too, but in its
 module, which its start file in `bin/end-user/` runs: the tests run the
@@ -163,13 +166,48 @@ The figures of a reading, its speaker, pace, pauses and rise, come from a
 JSON file, which `readFigures` checks before anything is spoken
 ([Files on Disk](engineering.md#files-on-disk)).
 
+## The Listening Page
+
+A caption's reading is an audio file, and GitHub's page for an audio file
+kept in a repo has no player. A listening page is the web page that plays
+it: the README of the caption's project links to the page, on that
+project's site on GitHub Pages, the service of GitHub that serves a
+repo's web pages
+([A Page That Plays the Reading](pronouncing.md#a-page-that-plays-the-reading)).
+`buildListeningPage` builds the page for any caption, as a folder for the
+project to copy into its repo. It publishes nothing.
+
+The page is `assets/listening-page/index.html`. It holds what is the same
+for every caption: its layout, for a light screen and a dark one; one
+player with its controls, which plays nothing until its play button is
+pressed; the credits of the lexicon and of the voice; and no script. It
+keeps a name between `{{` and `}}` where each caption's own value goes,
+and the builder takes those values from three files:
+
+- the page file, a JSON file of the page's own words, which
+  `readPageWords` checks against `PAGE_SCHEMA`
+  ([Files on Disk](engineering.md#files-on-disk));
+- the caption's gloss, from which `readCaption` takes the Sindarin
+  sentences and the English each renders, each joined by one space;
+- the reading, an MP3 file, which is copied beside the page under the
+  name the page file gives it.
+
+`pageFrom` writes each value in place of its name, with the characters
+HTML reads as markup written as text, so no word of a caption can change
+the page's markup. It stops the build when the page asks for a value it
+is not given, or is given one it has no place for. The builder reads and
+checks all three files before it writes anything, and refuses a folder
+that holds a file that is not the build's, so a build never mixes with
+other files. It builds again over an earlier build.
+
 ## crypto-price-fetchers
 
 crypto-price-fetchers is the owner's repo of code his projects share,
 which this repo installs from GitHub. The tools use four of its helpers:
 `endQuietlyWhenOutputCloses`, which ends a command line without a stack
 trace when the program reading its output stops reading; its reader of
-settings files, which checks the reading's figures against their schema;
+settings files, which checks the reading's figures and a listening page's
+words against their schemas;
 and, for the fetch of the outside sources, its time-limited fetch, which
 stops a download that is not complete in time, and `messageOf`, which
 gives the message of whatever a failed step threw. The tests use its
