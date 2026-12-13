@@ -33,7 +33,7 @@ this doc gives what is Quenya's own.
 A Quenya text starts, as a Sindarin one does, from Eldamo, the lexicon
 that says where each word comes from ([The Lexicon](translating.md#the-lexicon)).
 The repo's settings define Quenya by three of the stages Eldamo files its
-words under ([The Languages](architecture.md#the-languages)), and the
+words under ([The Languages](../architecture.md#the-languages)), and the
 lookup reads them when it is told `--language quenya`:
 
 | Code | Stage | What it holds |
@@ -146,7 +146,7 @@ Latin basis, with Finnish and Greek as its two other main ingredients
 voice, the Piper voice `fi_FI-harri-medium`, a model of one Finnish
 speaker, whose language has what Quenya's sounds ask for: its five vowels
 short and long, held consonants, and all six of its diphthongs.
-[The manifest](../assets/quenya/MANIFEST.md#the-voice) gives the voice's
+[The manifest](../../assets/quenya/MANIFEST.md#the-voice) gives the voice's
 rights and its address, and `npm run fetch-outside-sources` fetches it.
 
 Three things follow from the voice:
@@ -165,7 +165,7 @@ Three things follow from the voice:
 The repo's README opens with a picture of Pengolodh, the Elves' scholar
 of languages, answering Ælfwine the mariner, and its caption is given in
 English and in Quenya. The Quenya's files are in `assets/quenya/`, and
-[its manifest](../assets/quenya/MANIFEST.md) says what each holds.
+[its manifest](../../assets/quenya/MANIFEST.md) says what each holds.
 
 No reader who knows Quenya has checked the text. Every word is in the
 record with its source, and each ending follows a form Eldamo attests,
@@ -262,5 +262,5 @@ ignores, for a look at it in a browser
 
 The repo's site on GitHub Pages is that page. The workflow `pages.yml`
 builds it by the third command on each push to `main` and publishes it
-([CI and Branch Protection](engineering.md#ci-and-branch-protection)),
+([CI and Branch Protection](../engineering.md#ci-and-branch-protection)),
 and the README's link beneath the caption opens it.

@@ -2,7 +2,7 @@
  * Tests of Quenya's rules of spelling and sound, `lib/quenya-sounds.js`,
  * which give a Quenya text its sounds, in the International Phonetic
  * Alphabet and in the codes of espeak-ng's Finnish voice, held to the
- * rules of `docs/quenya.md`; and of `lib/language-sounds.js`, which names
+ * rules of `docs/language/quenya.md`; and of `lib/language-sounds.js`, which names
  * the languages that have such rules.
  * @module test/quenya-sounds.test
  */

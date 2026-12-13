@@ -8,7 +8,7 @@
  * International Phonetic Alphabet, in the phoneme codes that a voice of
  * espeak-ng reads, or as JSON with each word's syllables and stress.
  * `--help` gives its options, examples and exit codes;
- * `docs/pronouncing.md` says what it is used for.
+ * `docs/language/pronouncing.md` says what it is used for.
  *
  * How: each language's rules are a module of its own, which
  * `lib/language-sounds.js` gives for the language `--language` names, of

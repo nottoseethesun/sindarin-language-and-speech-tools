@@ -14,10 +14,10 @@ word with its meaning, its sources and a mark for how far it is attested;
 on Tolkien's books; and on four programs. Each is listed under
 [Outside Sources](#outside-sources) with where it is found. The method and
 the rules are in the docs:
-[`translating.md`](../../docs/translating.md) for putting a text
-into Sindarin, [`pronouncing.md`](../../docs/pronouncing.md) for
+[`translating.md`](../../docs/language/translating.md) for putting a text
+into Sindarin, [`pronouncing.md`](../../docs/language/pronouncing.md) for
 its sounds and its recording, and
-[`banner-caption.md`](../../docs/banner-caption.md) for what was
+[`banner-caption.md`](../../docs/language/banner-caption.md) for what was
 chosen for the caption.
 
 ---
@@ -38,7 +38,7 @@ chosen for the caption.
 Each file is written by hand but `caption.ipa.txt`, which this repo's
 Sindarin sounds tool, `npm run text-sounds`, writes from the sentences
 of `caption.gloss.json`
-([The Tool](../../docs/pronouncing.md#the-tool)). That file and
+([The Tool](../../docs/language/pronouncing.md#the-tool)). That file and
 the reading are made again when a sentence changes.
 
 | File | What it holds |
@@ -46,12 +46,12 @@ the reading are made again when a sentence changes.
 | `caption.gloss.json` | The caption's Sindarin sentences, in order, each with a literal reading in English and the part of the English caption it renders. The reading is made from them. |
 | `caption.words.json` | The record of every word of those sentences: the form in the text, its dictionary form, its meaning, the stage of the language and the mark Eldamo files it under, the mutation or plural it shows and what causes it, a source, and a note where a choice was made. `test/caption-example.test.js` holds it to the sentences' words. |
 | `caption.names.json` | The two words of the caption that are not spelt by Sindarin's rules, Tolkien and PulseChain, each with its sounds, which the Sindarin sounds tool takes with `--exceptions`. |
-| `caption.ipa.txt` | The sentences, one to a line, in the International Phonetic Alphabet, the alphabet in which each symbol stands for one speech sound, with a dot between syllables and a mark before each stressed one, by the rules of [The Sounds](../../docs/pronouncing.md#the-sounds) and [Stress](../../docs/pronouncing.md#stress). `test/sindarin-sounds.test.js` holds it to what the tool gives for the sentences. |
-| `caption.reading.json` | The figures of the reading: its speaker, how much the voice varies, its pace, its pauses, its loudness, by how much and where its pitch is raised, and the form of the MP3 file. This repo's Sindarin reading tool, `npm run spoken-reading`, takes them with `--figures` ([The Steps](../../docs/pronouncing.md#the-steps)), and `test/spoken-reading.test.js` holds the file to the tool's check. |
-| `caption.page.json` | The words of the caption's listening page, the web page that plays the reading, that are not the caption's: the project and its address, the heading, the introduction, the note on the voice, the words that introduce the Sindarin, and the name the reading takes beside the page. This repo's page builder, `npm run listening-page`, takes them with `--page` ([A Page That Plays the Reading](../../docs/pronouncing.md#a-page-that-plays-the-reading)), and `test/listening-page.test.js` holds the file to the builder's check. |
+| `caption.ipa.txt` | The sentences, one to a line, in the International Phonetic Alphabet, the alphabet in which each symbol stands for one speech sound, with a dot between syllables and a mark before each stressed one, by the rules of [The Sounds](../../docs/language/pronouncing.md#the-sounds) and [Stress](../../docs/language/pronouncing.md#stress). `test/sindarin-sounds.test.js` holds it to what the tool gives for the sentences. |
+| `caption.reading.json` | The figures of the reading: its speaker, how much the voice varies, its pace, its pauses, its loudness, by how much and where its pitch is raised, and the form of the MP3 file. This repo's Sindarin reading tool, `npm run spoken-reading`, takes them with `--figures` ([The Steps](../../docs/language/pronouncing.md#the-steps)), and `test/spoken-reading.test.js` holds the file to the tool's check. |
+| `caption.page.json` | The words of the caption's listening page, the web page that plays the reading, that are not the caption's: the project and its address, the heading, the introduction, the note on the voice, the words that introduce the Sindarin, and the name the reading takes beside the page. This repo's page builder, `npm run listening-page`, takes them with `--page` ([A Page That Plays the Reading](../../docs/language/pronouncing.md#a-page-that-plays-the-reading)), and `test/listening-page.test.js` holds the file to the builder's check. |
 
 The reading itself is `caption.reading.mp3`, in this folder;
-[The Steps](../../docs/pronouncing.md#the-steps) makes it.
+[The Steps](../../docs/language/pronouncing.md#the-steps) makes it.
 
 ## Outside Sources
 
@@ -110,7 +110,7 @@ The reading was made with four programs. espeak-ng and ffmpeg are
 installed on the computer, and the voice is fetched to it, by
 `npm run fetch-outside-sources`; the repo keeps none of the three.
 onnxruntime-node comes with the repo's packages, as a dependency.
-[The Steps](../../docs/pronouncing.md#the-steps) says what each
+[The Steps](../../docs/language/pronouncing.md#the-steps) says what each
 does in turn.
 
 | Program | Version used | Rights | Address | What it did |

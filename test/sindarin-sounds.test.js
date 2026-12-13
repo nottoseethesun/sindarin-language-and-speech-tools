@@ -1,7 +1,7 @@
 /**
  * Tests of Sindarin's rules of spelling and sound,
  * `lib/sindarin-sounds.js`, which give a Sindarin text its sounds, held to
- * the rules of `docs/pronouncing.md` and to the IPA file the repo keeps
+ * the rules of `docs/language/pronouncing.md` and to the IPA file the repo keeps
  * for the worked example, the caption of a README banner; and of the
  * sounds tool's command line, `bin/end-user/text-sounds.js`, run as its
  * user runs it, in Sindarin and in the language `--language` names, with
