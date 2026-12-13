@@ -1,13 +1,14 @@
-# Sindarin Language and Speech Tools
+# Tolkien Language and Speech Tools
 
-[![Lint (JS+MD)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/sindarin-language-and-speech-tools/ci.yml?branch=main&label=lint)](https://github.com/nottoseethesun/sindarin-language-and-speech-tools/actions/workflows/ci.yml)
-[![Tests (Node 24/26)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/sindarin-language-and-speech-tools/ci.yml?branch=main&label=tests)](https://github.com/nottoseethesun/sindarin-language-and-speech-tools/actions/workflows/ci.yml)
-[![Security Audit](https://img.shields.io/github/actions/workflow/status/nottoseethesun/sindarin-language-and-speech-tools/security-audit.yml?branch=main&label=security)](https://github.com/nottoseethesun/sindarin-language-and-speech-tools/actions/workflows/security-audit.yml)
+[![Lint (JS+MD)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/tolkien-language-and-speech-tools/ci.yml?branch=main&label=lint)](https://github.com/nottoseethesun/tolkien-language-and-speech-tools/actions/workflows/ci.yml)
+[![Tests (Node 24/26)](https://img.shields.io/github/actions/workflow/status/nottoseethesun/tolkien-language-and-speech-tools/ci.yml?branch=main&label=tests)](https://github.com/nottoseethesun/tolkien-language-and-speech-tools/actions/workflows/ci.yml)
+[![Security Audit](https://img.shields.io/github/actions/workflow/status/nottoseethesun/tolkien-language-and-speech-tools/security-audit.yml?branch=main&label=security)](https://github.com/nottoseethesun/tolkien-language-and-speech-tools/actions/workflows/security-audit.yml)
 
 ## Overview
 
-Tools for writing and speaking Sindarin, the Elvish language that J. R. R.
-Tolkien gave the Elves of Middle-earth for their daily speech in *The Lord
+Tools for writing and speaking the languages that J. R. R. Tolkien
+invented. They cover one of them today: Sindarin, the Elvish language
+that he gave the Elves of Middle-earth for their daily speech in *The Lord
 of the Rings*. Tolkien left the language unfinished, so a text written in
 it today is pieced together from his words and his rules. These tools do
 the looking up and the sounding out, and the docs give the method.
@@ -49,8 +50,8 @@ with it, which installs the packages they run on. git, the version-control
 program, fetches the code from GitHub, the website that hosts it:
 
 ```bash
-git clone https://github.com/nottoseethesun/sindarin-language-and-speech-tools.git
-cd sindarin-language-and-speech-tools
+git clone https://github.com/nottoseethesun/tolkien-language-and-speech-tools.git
+cd tolkien-language-and-speech-tools
 npm ci
 ```
 

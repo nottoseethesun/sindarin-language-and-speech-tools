@@ -1,7 +1,7 @@
 {
-  "name": "sindarin-language-and-speech-tools",
+  "name": "tolkien-language-and-speech-tools",
   "version": "1.0.0",
-  "description": "Tools for Sindarin, the Elvish language of J. R. R. Tolkien's: a lookup in the Eldamo lexicon, a text's sounds, and a spoken reading by a neural Welsh voice",
+  "description": "Tools for J. R. R. Tolkien's languages, today Sindarin, one of his Elvish languages: a lookup in the Eldamo lexicon, a text's sounds, and a spoken reading by a neural Welsh voice",
   "type": "module",
   "private": true,
   "scripts": {

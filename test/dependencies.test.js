@@ -1,5 +1,5 @@
 /**
- * Tests of how sindarin-language-and-speech-tools installs
+ * Tests of how tolkien-language-and-speech-tools installs
  * crypto-price-fetchers: from GitHub, following its main branch or its
  * latest release, with the versions tool, `npm run github-project-deps`,
  * that switches between the two; and of which packages the tools run on.

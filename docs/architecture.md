@@ -1,4 +1,4 @@
-# sindarin-language-and-speech-tools — System Architecture
+# tolkien-language-and-speech-tools — System Architecture
 
 How the three tools work, and the command that fetches the outside
 sources two of them read: what each reads, what it does with it, and what
