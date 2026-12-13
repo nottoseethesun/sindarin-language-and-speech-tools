@@ -8,8 +8,9 @@
  * the owner's repo of code his projects share, so every repo holds its help
  * to the same rule. Each command line runs in a child process, from the
  * repo's top folder, with no way to the owner's keys; a help is printed
- * before any file is read. `commandLines` lists the three tools and the
- * fetch of the outside sources, in `bin/end-user/`, and the bins of
+ * before any file is read. `commandLines` lists the three tools, the
+ * fetch of the outside sources and the builder of a listening page, in
+ * `bin/end-user/`, and the bins of
  * crypto-price-fetchers the npm targets run: its versions tool, which
  * `npm run github-project-deps` runs, and `run-actionlint`, which the lint
  * and `npm run audit:actionlint` run. A second test holds the list to the
@@ -71,6 +72,7 @@ function commandLines() {
     { file: "bin/end-user/sindarin-sounds.js", command: [] },
     { file: "bin/end-user/sindarin-reading.js", command: [] },
     { file: "bin/end-user/fetch-outside-sources.js", command: [] },
+    { file: "bin/end-user/listening-page.js", command: [] },
     { file: bins["github-project-deps"], command: [] },
     { file: bins["run-actionlint"], command: [] },
   ];

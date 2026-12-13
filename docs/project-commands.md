@@ -4,9 +4,9 @@ Every command of tolkien-language-and-speech-tools, the owner's tools
 for Sindarin, an Elvish language of J. R. R. Tolkien's, with what each
 does and what to type. All run through npm, the package manager of Node,
 the program that runs JavaScript outside a browser, from the repo's
-`package.json`, in the repo's top folder; the three tools, and the fetch
-of the outside sources two of them read, also run with `node`, at a
-terminal
+`package.json`, in the repo's top folder; the three tools, the fetch of
+the outside sources two of them read, and the builder of a listening page
+also run with `node`, at a terminal
 ([Commands Run Without npm](#commands-run-without-npm)). Three commands
 run tools of crypto-price-fetchers, the owner's repo of code his projects
 share, which this repo installs from GitHub, the website that hosts his
@@ -58,9 +58,12 @@ The three tools are what the repo is for:
 [`docs/pronouncing.md`](pronouncing.md) the other two.
 `fetch-outside-sources` is run first, once in a new copy of the repo: it
 fetches the two outside sources that the lookup and the reading tool
-read ([The Outside Sources](architecture.md#the-outside-sources)). Each
-command ends with exit code 0 when it has done what was asked, and with 1
-otherwise.
+read ([The Outside Sources](architecture.md#the-outside-sources)).
+`listening-page` comes last: it builds a web page that plays a reading,
+for the project the caption belongs to
+([A Page That Plays the Reading](pronouncing.md#a-page-that-plays-the-reading)).
+Each command ends with exit code 0 when it has done what was asked, and
+with 1 otherwise.
 
 | Command | Flags | Description | Example |
 | ------- | ----- | ----------- | ------- |
@@ -68,6 +71,7 @@ otherwise.
 | `eldamo-lookup` | `<command>`, `[terms...]`, `--data-file <file>`, `--part`, `--names`, `--notes`, `--help` | Looks words up in `eldamo-data.xml`, Eldamo's data file: the copy `fetch-outside-sources` fetches, or the one `--data-file` names. The command is `gloss`, for the words whose English gloss has each term; `word`, for the words whose Elvish form is each term; `grammar`, for the titles of the Sindarin grammar articles, or the one named; or `marks`, for the count of entries under each mark. A term is matched as a whole word, or as part of one with `--part`; `--names` lists names and phrases too; `--notes` shows each entry's sources and notes. Exit code 1 also says that nothing was found. | `npm run eldamo-lookup -- gloss moon` |
 | `sindarin-sounds` | `<text-file>`, `--format <form>`, `--exceptions <file>`, `--help` | Prints the text of the file, written in Sindarin, as its sounds: in the International Phonetic Alphabet, with a dot between syllables and a mark before each stressed one; with `--format espeak`, as the phoneme codes that the Welsh voice of espeak-ng, a speech synthesizer, reads; with `--format json`, as one object for each word. `--exceptions` names a JSON file of the words not spelt by Sindarin's rules, each with its sounds. | `npm run sindarin-sounds -- text.txt --format json` |
 | `sindarin-reading` | `--figures <file>`, `--gloss <file>`, `--exceptions <file>`, `--out <file>`, `--voice <file>`, `--espeak-ng <program>`, `--ffmpeg <program>`, `--help` | Speaks the Sindarin sentences of a gloss file with a Piper voice, raises the upper part of the voice's pitch range, and writes the reading as an MP3 file. The first four flags are required: the JSON file of the reading's figures, its speaker, pace, pauses and rise; the gloss, whose sentences are spoken; the JSON file of the words not spelt by Sindarin's rules; and the file to write. `--voice` names the voice's `.onnx` file; without it, the voice is the one `fetch-outside-sources` fetches. `--espeak-ng` and `--ffmpeg` name those two programs, which must be installed, when they are not on the PATH. | `npm run sindarin-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3` |
+| `listening-page` | `--page <file>`, `--gloss <file>`, `--reading <file>`, `--out <folder>`, `--help` | Builds a listening page, a web page that plays the spoken reading of a caption in Sindarin and shows the caption's words, in the folder `--out` names: `index.html`, and a copy of the reading. All four flags are required: the JSON file of the page's own words, the gloss that holds the caption, the reading, and the folder, which must be new, empty, or hold an earlier build alone. It publishes nothing: the folder is copied into the repo of the caption's project, whose own build of GitHub Pages publishes it. | `npm run listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page` |
 
 ---
 
@@ -138,6 +142,7 @@ folder; its flags are those of its npm command above.
 | `node bin/end-user/eldamo-lookup.js` | the flags of `eldamo-lookup` above | The lookup, as `npm run eldamo-lookup` runs it. | `node bin/end-user/eldamo-lookup.js grammar "soft mutation" > soft-mutation.txt` |
 | `node bin/end-user/sindarin-sounds.js` | the flags of `sindarin-sounds` above | The sounds tool, as `npm run sindarin-sounds` runs it. | `node bin/end-user/sindarin-sounds.js text.txt > sounds.txt` |
 | `node bin/end-user/sindarin-reading.js` | the flags of `sindarin-reading` above | The reading tool, as `npm run sindarin-reading` runs it. | `node bin/end-user/sindarin-reading.js --help` |
+| `node bin/end-user/listening-page.js` | the flags of `listening-page` above | The builder of a listening page, as `npm run listening-page` runs it. | `node bin/end-user/listening-page.js --help` |
 
 ---
 

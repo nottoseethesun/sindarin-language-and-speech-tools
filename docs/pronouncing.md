@@ -28,6 +28,7 @@ used.
   - [The Tool](#the-tool)
   - [What Is Not Spoken](#what-is-not-spoken)
   - [The Steps](#the-steps)
+  - [A Page That Plays the Reading](#a-page-that-plays-the-reading)
 - [Tips](#tips)
 
 ---
@@ -291,6 +292,55 @@ where it was, 208 Hz before and 212 Hz after, and raised its highest
 pitches by a fifth: the pitch that 95 of each 100 voiced moments fall
 below went from 298 to 356 Hz, and the one that 99 fall below from 345 to
 416 Hz.
+
+### A Page That Plays the Reading
+
+A README cannot play the reading: GitHub's page for an audio file kept in
+a repo has no player. So the README of the project a caption belongs to
+links to a listening page, a web page with a player, on the project's own
+site on GitHub Pages, the service of GitHub that serves a repo's web
+pages. `npm run listening-page`, this repo's command line for a writer
+who has a caption's gloss and its reading, builds that page: it writes
+`index.html` and a copy of the reading into a folder.
+[The command list](project-commands.md#the-tools) gives its options, and
+[The Listening Page](architecture.md#the-listening-page) says what the
+page holds.
+
+The page's own words, those that are neither the caption's nor the same
+on every page, are in a JSON file that the command takes with `--page`.
+The example's is `assets/sindarin/caption.page.json`:
+
+| Word | What it is |
+| ---- | ---------- |
+| `project` | The name of the project the caption belongs to. |
+| `project_address` | The address the page links that name to, such as the project's README on GitHub. |
+| `heading` | The page's heading: the words of the README's link to the page. |
+| `introduction` | A sentence or more, above the player, saying what the caption describes and where it stands. |
+| `voice_note` | A sentence or more, beneath the player, on whose voice is heard and what of the written caption it leaves out. |
+| `sindarin_lead` | The words that introduce the Sindarin, up to their colon, as the README's caption has them. |
+| `audio` | The name the reading takes beside the page: the name of an MP3 file, with no folder. |
+
+```bash
+npm run listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page
+```
+
+The command builds the example's page in `listening-page/`, a new folder
+beside the repo, and prints the two files it wrote. It publishes nothing,
+since a project's site is built from the project's own repo. The project
+takes the page in three steps:
+
+1. It copies the folder's two files into a folder of its repo.
+2. A workflow of GitHub Actions in its repo publishes that folder on
+   GitHub Pages, whose source the repo's settings name as GitHub Actions.
+   The workflow of the banner's repo,
+   [`pages.yml`](https://github.com/nottoseethesun/pulsechain-validator-analytics/blob/main/.github/workflows/pages.yml),
+   is a model: its first job builds a folder and uploads it, and its
+   second publishes what was uploaded. A project that keeps a copied
+   folder uploads that folder, with no build step before it.
+3. Its README links to the page's address, beneath the caption.
+
+A page is built again, and copied again, when its caption, its reading or
+a word of its page file changes: a copy is not changed by hand.
 
 ## Tips
 

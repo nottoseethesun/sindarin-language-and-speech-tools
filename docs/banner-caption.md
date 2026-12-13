@@ -171,5 +171,9 @@ voice, that of a Welsh speaker, saying the six sentences. GitHub's page
 for an audio file kept in a repo has no player, so the banner's repo keeps
 a copy of the file and plays it on a page of its own, which the link
 beneath the caption opens: <https://nottoseethesun.github.io/pulsechain-validator-analytics/>.
-[The Reading](pronouncing.md#the-reading) says how it is made, and what of
-the written caption it leaves out.
+That repo builds its page itself, from its README. For a project with no
+builder of its own, `npm run listening-page` builds such a page here,
+from the caption's files
+([A Page That Plays the Reading](pronouncing.md#a-page-that-plays-the-reading)).
+[The Reading](pronouncing.md#the-reading) says how the reading is made,
+and what of the written caption it leaves out.
