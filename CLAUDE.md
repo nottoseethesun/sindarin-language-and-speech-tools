@@ -285,15 +285,17 @@ file's name, so `main`'s required checks stay as they are.
 ## Publishing to npm
 
 The repo is published on npm as `tolkien-language-and-speech-tools`,
-whose commands are its five command lines. `docs/publishing-to-npm.md`
-is the home of every rule of the package, and of the guidelines the
-owner's other repos are to take up: the package ships what `files` names
-alone; no dependency comes from git or a url; each install script is
-allowed or refused in `allowScripts`; no tool writes in its own folder;
-and every version after the first reaches npm only from `publish.yml`,
-staged, once the owner approves it with his second factor. The first,
-which npm needs before it can trust the workflow, is staged from his
-computer.
+whose commands are its five command lines, and whose exports are the
+modules a program imports. `docs/publishing-to-npm.md` is the home of
+every rule of the package, and of the guidelines the owner's other repos
+are to take up: the package ships what `files` names alone; a program
+imports only the modules `exports` names, which the README's examples
+use, and a test runs them; no dependency comes from git or a url; each
+install script is allowed or refused in `allowScripts`; no tool writes in
+its own folder; and every version after the first reaches npm only from
+`publish.yml`, staged, once the owner approves it with his second factor.
+The first, which npm needs before it can trust the workflow, is staged
+from his computer.
 
 ## Tests
 

@@ -56,9 +56,11 @@ browser, and are written for nothing else.
   - [Write a Text as Its Sounds](#write-a-text-as-its-sounds)
   - [Speak a Text](#speak-a-text)
   - [Build a Page That Plays the Reading](#build-a-page-that-plays-the-reading)
+  - [Run Programmatically](#run-programmatically)
 - [Documentation](#documentation)
 - [Development](#development)
 - [License](#license)
+- [More: the owner's other projects](#more)
 
 ## Install
 
@@ -196,6 +198,107 @@ repo's web pages, publishes it.
 [A Page That Plays the Reading](docs/language/pronouncing.md#a-page-that-plays-the-reading)
 gives the steps, and the words a page file holds.
 
+### Run Programmatically
+
+A program of your own can import the modules that do the tools' work.
+Install the package in the program's project, and fetch the outside
+sources, which the lookup and the reading read:
+
+```bash
+npm install tolkien-language-and-speech-tools
+npx fetch-outside-sources
+```
+
+Each example below is a program of its own: save it as `example.mjs`, and
+run `node example.mjs`. Each takes its language, here Sindarin, from the
+settings, as the commands do. A reading needs espeak-ng and ffmpeg
+([What the Repo Does Not Keep](#what-the-repo-does-not-keep)).
+
+#### Look Words Up
+
+```js
+import {
+  entriesWith,
+  glossMatches,
+  lineOf,
+  readEntries,
+} from "tolkien-language-and-speech-tools/eldamo-lookup";
+import {
+  languageOf,
+  readSettings,
+  readShippedSettings,
+} from "tolkien-language-and-speech-tools/languages";
+import {
+  OUTSIDE_FILES,
+  keptPath,
+} from "tolkien-language-and-speech-tools/outside-sources";
+
+const sindarin = languageOf(readSettings(readShippedSettings()), "sindarin");
+const stages = sindarin.stages.map((stage) => stage.code);
+const entries = readEntries(keptPath(OUTSIDE_FILES.lexicon), stages);
+for (const entry of entriesWith(entries, glossMatches, "moon")) {
+  console.log(lineOf(entry));
+}
+```
+
+#### Write a Text's Sounds
+
+```js
+import { soundRulesOf } from "tolkien-language-and-speech-tools/language-sounds";
+import {
+  languageOf,
+  readSettings,
+  readShippedSettings,
+} from "tolkien-language-and-speech-tools/languages";
+import { textAsIpa } from "tolkien-language-and-speech-tools/spelling-sounds";
+
+const sindarin = languageOf(readSettings(readShippedSettings()), "sindarin");
+console.log(textAsIpa(soundRulesOf(sindarin), "Ithil")); // ˈi.θil
+```
+
+#### Speak a Gloss
+
+```js
+import {
+  languageOf,
+  readSettings,
+  readShippedSettings,
+} from "tolkien-language-and-speech-tools/languages";
+import { makeReading } from "tolkien-language-and-speech-tools/spoken-reading";
+
+const sindarin = languageOf(readSettings(readShippedSettings()), "sindarin");
+const seconds = await makeReading(sindarin, {
+  figures: "reading.json",
+  gloss: "gloss.json",
+  exceptions: "names.json",
+  out: "reading.mp3",
+  espeakNg: "espeak-ng",
+  ffmpeg: "ffmpeg",
+});
+console.log(`reading.mp3: ${seconds.toFixed(1)} seconds`);
+```
+
+#### Build a Listening Page
+
+```js
+import {
+  languageOf,
+  readSettings,
+  readShippedSettings,
+} from "tolkien-language-and-speech-tools/languages";
+import { buildListeningPage } from "tolkien-language-and-speech-tools/listening-page";
+
+const sindarin = languageOf(readSettings(readShippedSettings()), "sindarin");
+const written = buildListeningPage({
+  pageFile: "caption.page.json",
+  glossFile: "caption.gloss.json",
+  readingFile: "caption.reading.mp3",
+  folder: "listening-page",
+  language: sindarin,
+});
+for (const name of written) console.log(name);
+```
+
 ## Documentation
 
 - [`docs/language/translating.md`](docs/language/translating.md): the
@@ -244,3 +347,10 @@ npm run check
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for
 the full text.
+
+## More
+
+The owner's other projects:
+
+- GitHub: <https://github.com/nottoseethesun?tab=repositories>
+- GitLab: <https://gitlab.com/dashboard/projects>

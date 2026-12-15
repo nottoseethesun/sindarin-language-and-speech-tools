@@ -1,9 +1,9 @@
 /**
- * Tests of the Sindarin reading tool: the steps of
- * `lib/spoken-reading.js`, which need no outside program, the file of
- * figures the repo keeps for the worked example's reading, and the
- * refusals `bin/end-user/spoken-reading.js` makes before it runs espeak-ng, the
- * voice or ffmpeg, none of which the tests rely on.
+ * Tests of the reading tool: the steps of `lib/spoken-reading.js` that
+ * need no outside program, the file of figures the repo keeps for the
+ * worked example's reading, and the refusals `makeReading` makes, called
+ * directly and through `bin/end-user/spoken-reading.js`, before it runs
+ * espeak-ng, the voice or ffmpeg, none of which the tests rely on.
  * @module test/spoken-reading.test
  */
 
@@ -14,9 +14,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { languageOf, readShippedSettings } from "../lib/languages.js";
 import {
   inVoiceForms,
   inWelshVowels,
+  makeReading,
   phonemeIds,
   pitchCommands,
   pitchOf,
@@ -261,6 +263,83 @@ describe("a reading's figures", () => {
       () => readFigures(path.join(folder, "none.json")),
       /none\.json/,
     );
+  });
+});
+
+describe("a reading made by makeReading", () => {
+  let folder;
+  let sindarin;
+  let files;
+
+  before(() => {
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), "make-reading-"));
+    sindarin = languageOf(readShippedSettings(), "sindarin");
+    files = {
+      figures: path.join(REPO_TOP, FIGURES_FILE),
+      gloss: path.join(REPO_TOP, "assets/sindarin/caption.gloss.json"),
+      exceptions: path.join(REPO_TOP, "assets/sindarin/caption.names.json"),
+      out: path.join(folder, "reading.mp3"),
+      espeakNg: path.join(folder, "no-such-espeak-ng"),
+      ffmpeg: path.join(folder, "no-such-ffmpeg"),
+    };
+  });
+
+  after(() => fs.rmSync(folder, { recursive: true }));
+
+  /**
+   * Writes a voice of the test's own: an empty model, with settings that
+   * name the worked example's speaker among two.
+   *
+   * @param {string} name - The model's file name
+   * @param {string} espeakVoice - The voice of espeak-ng's the settings say it was trained on
+   * @returns {string} The model's path
+   */
+  function voiceWith(name, espeakVoice) {
+    const voice = path.join(folder, name);
+    fs.writeFileSync(voice, "");
+    fs.writeFileSync(
+      `${voice}.json`,
+      JSON.stringify({
+        audio: { sample_rate: 22050 },
+        espeak: { voice: espeakVoice },
+        num_speakers: 2,
+        speaker_id_map: { "benyw-gogledd-pro": 0, other: 1 },
+        phoneme_id_map: {},
+      }),
+    );
+    return voice;
+  }
+
+  it("refuses a call that leaves out a file or a program it needs, naming each it was not given", async () => {
+    await assert.rejects(
+      makeReading(sindarin, {
+        ...files,
+        espeakNg: undefined,
+        ffmpeg: undefined,
+      }),
+      {
+        message:
+          "A reading needs each of figures, gloss, out, espeakNg, ffmpeg, the path of a file or a program, and was not given espeakNg, ffmpeg",
+      },
+    );
+  });
+
+  it("refuses a voice trained on another voice of espeak-ng's, and then runs the espeak-ng it is given, naming it when it cannot be run, with nothing written", async () => {
+    await assert.rejects(
+      makeReading(sindarin, {
+        ...files,
+        voice: voiceWith("finnish.onnx", "fi"),
+      }),
+      {
+        message:
+          "The voice was trained on espeak-ng's voice fi, and Sindarin's sounds are written for its voice cy",
+      },
+    );
+    await assert.rejects(
+      makeReading(sindarin, { ...files, voice: voiceWith("welsh.onnx", "cy") }),
+      (error) => error.message.startsWith(`Cannot run ${files.espeakNg}: `),
+    );
+    assert.equal(fs.existsSync(files.out), false);
   });
 });
 

@@ -20,6 +20,16 @@
     "spoken-reading": "bin/end-user/spoken-reading.js",
     "text-sounds": "bin/end-user/text-sounds.js"
   },
+  "exports": {
+    "./eldamo-lookup": "./lib/eldamo-lookup.js",
+    "./language-sounds": "./lib/language-sounds.js",
+    "./languages": "./lib/languages.js",
+    "./listening-page": "./lib/listening-page.js",
+    "./outside-sources": "./lib/outside-sources.js",
+    "./package.json": "./package.json",
+    "./spelling-sounds": "./lib/spelling-sounds.js",
+    "./spoken-reading": "./lib/spoken-reading.js"
+  },
   "files": [
     "assets/listening-page/",
     "bin/end-user/",

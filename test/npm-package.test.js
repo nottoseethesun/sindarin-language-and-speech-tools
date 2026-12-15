@@ -1,7 +1,7 @@
 /**
  * Tests of the package the repo publishes on npm: its fields, the commands
- * it gives, and the files it ships, which are those the tools read and no
- * others.
+ * and the modules it gives, and the files it ships, which are those the
+ * tools read and no others.
  * @module test/npm-package.test
  *
  * What ships is what `npm pack --dry-run` lists, read from the JSON it
@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 /** The commands the package gives, one for each tool. */
 const COMMANDS = Object.freeze([
@@ -23,6 +24,17 @@ const COMMANDS = Object.freeze([
   "listening-page",
   "spoken-reading",
   "text-sounds",
+]);
+
+/** The modules of `lib/` the package gives a program to import, by name. */
+const MODULES = Object.freeze([
+  "eldamo-lookup",
+  "language-sounds",
+  "languages",
+  "listening-page",
+  "outside-sources",
+  "spelling-sounds",
+  "spoken-reading",
 ]);
 
 /**
@@ -150,6 +162,26 @@ describe("the package on npm", () => {
         `${kept} is not shipped`,
       );
   });
+  it("gives a program seven modules of lib/ to import, each by its own name, and package.json, all from the files it ships: the package's name imports the repo's own module", async () => {
+    const { exports } = manifest();
+    assert.deepEqual(
+      Object.keys(exports).sort(),
+      [...MODULES.map((name) => `./${name}`), "./package.json"].sort(),
+    );
+    assert.equal(exports["./package.json"], "./package.json");
+    const files = packedFiles();
+    for (const name of MODULES) {
+      const file = `lib/${name}.js`;
+      assert.equal(exports[`./${name}`], `./${file}`);
+      assert.ok(files.includes(file), file);
+      assert.equal(
+        await import(`tolkien-language-and-speech-tools/${name}`),
+        await import(pathToFileURL(path.join(repoTop(), file)).href),
+        name,
+      );
+    }
+  });
+
   it("imports, in the code it ships, no package but those its dependencies name, since npm installs no development package for those who install it", () => {
     const { dependencies } = manifest();
     for (const file of packedFiles().filter((name) => name.endsWith(".js"))) {

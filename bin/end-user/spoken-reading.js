@@ -12,47 +12,23 @@
  * file. `--help` gives its options, examples and exit codes;
  * `docs/language/pronouncing.md` gives the steps and what each is for.
  *
- * How: the rules of the language `--language` names
- * (`lib/language-sounds.js`) give each word's sounds as phoneme codes,
- * and `lib/spoken-reading.js` holds every step that needs no outside
- * program. This file declares the command line with commander and runs
- * the three outside programs: espeak-ng, which prints the codes as the
- * sounds of the voice of its own that the rules are written for; the
- * Piper voice, a model that onnxruntime-node runs, loaded only when a
- * reading is made; and ffmpeg, which raises the pitch and writes the MP3.
- * The voice is the one `fetch-outside-sources` keeps for the
- * language (`lib/outside-sources.js`), unless `--voice` names another. It
- * sets the run to end quietly when the program reading its output stops
- * reading.
+ * How: `makeReading`, in `lib/spoken-reading.js`, makes the reading: the
+ * rules of the language `--language` names (`lib/language-sounds.js`)
+ * give each word's sounds as phoneme codes, and it runs the three outside
+ * programs: espeak-ng, which prints the codes as the sounds of the voice
+ * of its own that the rules are written for; the Piper voice, a model
+ * that onnxruntime-node runs, loaded only when a reading is made; and
+ * ffmpeg, which raises the pitch and writes the MP3. This file declares
+ * the command line with commander and hands `makeReading` its options.
+ * The voice is the one `fetch-outside-sources` keeps for the language
+ * (`lib/outside-sources.js`), unless `--voice` names another. It sets the
+ * run to end quietly when the program reading its output stops reading.
  */
 
-import { spawnSync } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { Command, Option } from "commander";
 import { endQuietlyWhenOutputCloses } from "../../lib/closed-output.js";
-import { soundRulesOf } from "../../lib/language-sounds.js";
 import { commandLineSettings, languageOf } from "../../lib/languages.js";
-import { keptPath, outsideFileAt, voiceOf } from "../../lib/outside-sources.js";
-import {
-  inVoiceForms,
-  phonemeIds,
-  pitchCommands,
-  pitchOf,
-  readFigures,
-  riseFactors,
-  sentencesOf,
-  soundOfWav,
-  speakerOf,
-  spokenRuns,
-  wavOf,
-} from "../../lib/spoken-reading.js";
-import { readExceptions, soundsOfWord } from "../../lib/spelling-sounds.js";
-
-/** What ffmpeg's filters do to the sound when the pitch is raised. */
-const RAISE_FILTERS =
-  "asetnsamples=n=256:p=0,asendcmd=f=pitch-commands.txt,rubberband=pitch=1:pitchq=consistency:formant=preserved";
+import { makeReading } from "../../lib/spoken-reading.js";
 
 /** What the help says after the options. */
 const HELP_AFTER = `
@@ -98,157 +74,6 @@ Exit codes:
      sound the voice does not take`;
 
 /**
- * Runs an outside program to its end.
- *
- * @param {string} program - The program
- * @param {string[]} args - Its arguments
- * @param {string} [cwd] - The folder it runs in
- * @returns {string} What it printed
- * @throws {Error} When it cannot be run, or ends with another exit code than 0
- */
-function run(program, args, cwd) {
-  const result = spawnSync(program, args, { cwd, encoding: "utf8" });
-  if (result.error !== undefined)
-    throw new Error(`Cannot run ${program}: ${result.error.message}`);
-  if (result.status !== 0)
-    throw new Error(`${program} failed: ${result.stderr.trim()}`);
-  return result.stdout;
-}
-
-/**
- * A sentence as the sounds the voice takes, its punctuation kept.
- *
- * @param {string} sentence - The sentence as written
- * @param {import('../../lib/spelling-sounds.js').SoundRules} rules - The rules of the sentence's language
- * @param {Object<string, {ipa: string, espeak: string}>} exceptions - Words not spelt by the language's rules, each with its sounds
- * @param {string} espeakNg - The espeak-ng program
- * @returns {string} The sounds, in IPA as the voice has them
- */
-function phonemesOf(sentence, rules, exceptions, espeakNg) {
-  return spokenRuns(sentence)
-    .map(({ words, mark }) => {
-      const codes = words
-        .map((word) => `[[${soundsOfWord(rules, word, exceptions).espeak}]]`)
-        .join(" ");
-      const printed = run(espeakNg, [
-        ...["-v", rules.espeakVoice],
-        ...["-q", "--ipa", codes],
-      ]);
-      const sounds = printed
-        .trim()
-        .split(/\s*\n\s*/)
-        .join(" ");
-      return inVoiceForms(sounds, rules.espeakVoice) + mark;
-    })
-    .join(" ");
-}
-
-/**
- * Speaks sentences with a Piper voice.
- *
- * @param {string} voiceFile - The voice's .onnx file
- * @param {{rate: number, speaker: ?number, idMap: Object<string, number[]>}} voice - The voice's samples a second, the speaker's number, or null for a voice of one speaker, and its number for each sound
- * @param {Object<string, string|number>} figures - The reading's figures
- * @param {string[]} sentences - Each sentence as the sounds the voice takes
- * @returns {Promise<Buffer>} The reading, as the bytes of a WAV file
- * @throws {Error} When the voice cannot be run, or does not take one of the sounds
- */
-async function spoken(voiceFile, voice, figures, sentences) {
-  const pause = (seconds) => new Float32Array(Math.round(seconds * voice.rate));
-  const { default: ort } = await import("onnxruntime-node");
-  const session = await ort.InferenceSession.create(voiceFile);
-  const whole = (numbers) => BigInt64Array.from(numbers.map(BigInt));
-  const scales = [figures.noise, figures.pace, figures.length_noise];
-  const chunks = [pause(figures.silence_before_seconds)];
-  for (const sentence of sentences) {
-    const { ids, missing } = phonemeIds(sentence, voice.idMap);
-    if (missing.length > 0)
-      throw new Error(`The voice does not take: ${missing.join(" ")}`);
-    const feeds = {
-      input: new ort.Tensor("int64", whole(ids), [1, ids.length]),
-      input_lengths: new ort.Tensor("int64", whole([ids.length]), [1]),
-      scales: new ort.Tensor("float32", Float32Array.from(scales), [3]),
-    };
-    if (voice.speaker !== null)
-      feeds.sid = new ort.Tensor("int64", whole([voice.speaker]), [1]);
-    const { output } = await session.run(feeds);
-    chunks.push(Float32Array.from(output.data));
-    chunks.push(pause(figures.silence_after_sentence_seconds));
-  }
-  return wavOf(chunks, voice.rate, figures.peak);
-}
-
-/**
- * Raises the reading's high pitches and writes it as an MP3 file.
- *
- * @param {string} ffmpeg - The ffmpeg program
- * @param {Buffer} wav - The reading, as the bytes of a WAV file
- * @param {Object<string, string|number>} figures - The reading's figures
- * @param {string} outFile - The MP3 file to write
- * @returns {number} The reading's length, in seconds
- * @throws {Error} When ffmpeg cannot be run, or fails
- */
-function writeReading(ffmpeg, wav, figures, outFile) {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "spoken-reading-"));
-  try {
-    const { samples, rate } = soundOfWav(wav);
-    const factors = riseFactors(pitchOf(samples, rate), figures);
-    fs.writeFileSync(path.join(folder, "reading.wav"), wav);
-    fs.writeFileSync(
-      path.join(folder, "pitch-commands.txt"),
-      pitchCommands(factors),
-    );
-    const raise = figures.rise > 0 ? ["-af", RAISE_FILTERS] : [];
-    run(
-      ffmpeg,
-      [
-        ...["-hide_banner", "-loglevel", "error", "-y", "-i", "reading.wav"],
-        ...raise,
-        ...["-ar", String(figures.mp3_samples_per_second), "-ac", "1"],
-        ...["-codec:a", "libmp3lame", "-b:a", `${figures.mp3_kilobits}k`],
-        path.resolve(outFile),
-      ],
-      folder,
-    );
-    return samples.length / rate;
-  } finally {
-    fs.rmSync(folder, { recursive: true });
-  }
-}
-
-/**
- * Makes a reading, from the files the options name.
- *
- * @param {{key: string, name: string}} language - The text's language, as the repo's settings define it (`languageOf`)
- * @param {Object<string, string>} options - The command line's options
- * @returns {Promise<number>} The reading's length, in seconds
- * @throws {Error} When a file cannot be read or its check refuses it, the language has no rules of sounds or no voice, the voice does not fit, or a program fails
- */
-async function reading(language, options) {
-  const rules = soundRulesOf(language);
-  const figures = readFigures(options.figures);
-  const exceptions = readExceptions(options.exceptions);
-  const gloss = JSON.parse(fs.readFileSync(options.gloss, "utf8"));
-  const texts = sentencesOf(gloss, language);
-  const voiceFile = outsideFileAt(
-    options.voice ?? keptPath(voiceOf(language)),
-    "--voice",
-  );
-  const settingsFile = outsideFileAt(`${voiceFile}.json`, "--voice");
-  const settings = JSON.parse(fs.readFileSync(settingsFile, "utf8"));
-  const voice = {
-    rate: settings.audio.sample_rate,
-    speaker: speakerOf(settings, figures, language, rules.espeakVoice),
-    idMap: settings.phoneme_id_map,
-  };
-  const sentences = texts.map((text) =>
-    phonemesOf(text, rules, exceptions, options.espeakNg),
-  );
-  const wav = await spoken(voiceFile, voice, figures, sentences);
-  return writeReading(options.ffmpeg, wav, figures, options.out);
-}
-
-/**
  * Builds the command line.
  *
  * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the user's were refused, if they were (`commandLineSettings`)
@@ -287,7 +112,7 @@ function buildCommand({ settings, refusal }) {
     .action(async (options) => {
       try {
         const language = languageOf(settings, options.language);
-        const seconds = await reading(language, options);
+        const seconds = await makeReading(language, options);
         console.log(`${options.out}: ${seconds.toFixed(1)} seconds`);
       } catch (error) {
         console.error(`Error: ${error.message}`);

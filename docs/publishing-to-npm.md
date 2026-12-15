@@ -38,9 +38,11 @@ never changes, so each install of it gives the same files.
 
 npm publishes what `npm pack` makes of the repo: an archive of the files
 the package ships, with its `package.json`, which says what the package
-is and what it needs. Two tests hold this repo's package to the rules
+is and what it needs. Three tests hold this repo's package to the rules
 below: `test/npm-package.test.js` to its name, its repository, the
-absence of `private`, its bins and what `npm pack --dry-run` lists; and
+absence of `private`, its bins, its exports and what `npm pack --dry-run`
+lists; `test/readme-examples.test.js` to the README's examples of its
+modules' use, which import only what its exports give; and
 `test/dependencies.test.js` to its dependencies, its `allowScripts` and
 its licence.
 
@@ -58,6 +60,7 @@ installs it:
 | `license` | The repo's licence, as SPDX names it, such as `Apache-2.0`. | npm's site shows it. |
 | `engines` | The versions of Node the code runs on, such as `>=24`. | npm warns at an install on a Node it does not name. |
 | `bin` | The package's bins: each command, by name, with its start file. | A start file's first line is `#!/usr/bin/env node`, so the computer runs it with Node, and git keeps the file executable. |
+| `exports` | The modules a program imports, each by a name under the package's, such as `tolkien-language-and-speech-tools/languages` for `lib/languages.js`, and `package.json`. | Node lets a program import only those, so the package's other files can change from one version to the next without breaking a program; without `exports`, a program imports any file the package ships, by its path, such as `tolkien-language-and-speech-tools/lib/languages.js`. [Run Programmatically](../README.md#run-programmatically) shows each in use. |
 | `files` | What the package ships ([What It Ships](#what-it-ships)). | Without it, npm ships every file in the repo's folder that `.gitignore`, or an `.npmignore`, does not ignore: the tests, the docs, and any file git does not keep yet. |
 | `allowScripts` | Each dependency whose install script the repo's own installs run, or refuse. | [Its Dependencies](#its-dependencies) says how npm 12 decides. |
 
