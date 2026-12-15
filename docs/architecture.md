@@ -32,7 +32,9 @@ the tools are used to put a text into Sindarin and to speak it, see
 
 The repo is one package, with five command lines in `bin/end-user/`: the
 three tools, the fetch of the outside sources that two of them read, and
-the builder of a listening page, a web page that plays a reading.
+the builder of a listening page, a web page that plays a reading. The
+package on npm gives the five as its commands, its bins
+([Publishing to npm](publishing-to-npm.md)).
 Each tool's command line is declared with commander, the package that
 reads a command line's options, and does nothing but read its arguments
 and files and print or write the result. The work is in a module of the
@@ -70,8 +72,8 @@ such as `sindarin`:
 | `stages` | The stages of the language that Eldamo files its words under, each with Eldamo's code and its name. The first is the language's own: it is listed first, and its grammar articles are the ones printed. | The lookup. |
 
 The settings also name, as `language`, the key of the language a tool
-works in when it is not told. Each of the four tools takes another with
-`--language`, whose choices are the keys the settings define.
+works in when it is not told. Each of the three tools, and the page
+builder, takes another with `--language`, whose choices are the keys the settings define.
 
 For the lookup and the page builder a language's settings are all it
 takes, so either works in any language the settings define. The sounds
@@ -82,21 +84,27 @@ and, for a reading, a voice trained on the sounds those rules write
 Quenya, the two the shipped settings define. Either tool refuses a
 language that has no rules, and names those that have.
 
-The settings are read from two files at the repo's top folder, as every
-tool of the owner's projects reads its settings
+The settings are read from two files, as every tool of the owner's
+projects reads its settings
 ([Files on Disk](engineering.md#files-on-disk)). `config-example.json`,
-which git keeps, holds the shipped defaults and must hold every setting,
-so no default is written in a tool's code: it defines Sindarin and
-Quenya, and names Sindarin as the language to work in. The owner's `config.json`, which git
-ignores and which may be missing, is laid over it: its `language`
+which git keeps at the repo's top folder and the package ships, holds the
+shipped defaults and must hold every setting, so no default is written in
+a tool's code: it defines Sindarin and Quenya, and names Sindarin as the
+language to work in. The user's `config.json` is in
+`tolkien-language-and-speech-tools/` in the folder `$XDG_CONFIG_HOME`
+names, or in `~/.config` when that is unset, empty or not an absolute
+path, a folder of the user's home that
+an update of the tools leaves as it is (`settingsFolder`,
+`lib/home-folders.js`). It may be missing, and is laid over the shipped
+defaults: its `language`
 replaces the shipped one, and each language it defines is added to the
 shipped ones, or replaces the one of its key whole. So a language whose
 words the lookup is to find is added by writing its stages in
 `config.json`, with no change to the code.
 
 `readShippedSettings` and `readSettings`, in `lib/languages.js`, hold
-each file to `SETTINGS_SCHEMA`, with crypto-price-fetchers' shared reader
-of settings files, and refuse a `language` that names no language
+each file to `SETTINGS_SCHEMA`, with the repo's reader of settings files
+(`lib/settings-file.js`), and refuse a `language` that names no language
 defined. A command line whose `config.json` is refused still answers
 `--help`, from the shipped defaults, and stops every other run with the
 file's problems, one to a line.
@@ -118,13 +126,17 @@ models, with the file's size and its SHA-256, the checksum that changes
 when any byte of a file does. An address at a commit gives the same file
 however the repository changes afterwards.
 
-`npm run fetch-outside-sources` puts the five files in
-`outside-sources/` at the repo's top folder, which git ignores. For each
-file in turn, `runFetchOutsideSources`:
+The command `fetch-outside-sources` puts the five files in
+`outside-sources/`, in `tolkien-language-and-speech-tools/` in the folder
+`$XDG_DATA_HOME` names, or in `~/.local/share` when that is unset, empty
+or not an absolute path: a
+folder of the user's home, which an update of the tools leaves as it is
+(`dataFolder`, `lib/home-folders.js`). For each file in turn,
+`runFetchOutsideSources`:
 
 1. keeps the file when one is already there with the pinned SHA-256;
-2. otherwise downloads it, through crypto-price-fetchers' time-limited
-   fetch, which stops a download that is not complete within the limit
+2. otherwise downloads it, through the repo's time-limited fetch
+   (`lib/time-limited-fetch.js`), which stops a download that is not complete within the limit
    the command's help gives;
 3. refuses a download whose status is not 200, or whose size or SHA-256
    is not the pinned one, and keeps nothing of it;
@@ -283,15 +295,18 @@ other files. It builds again over an earlier build.
 ## crypto-price-fetchers
 
 crypto-price-fetchers is the owner's repo of code his projects share,
-which this repo installs from GitHub. The tools use four of its helpers:
-`endQuietlyWhenOutputCloses`, which ends a command line without a stack
-trace when the program reading its output stops reading; its reader of
-settings files, which checks the repo's settings, the reading's figures
-and a listening page's words against their schemas;
-and, for the fetch of the outside sources, its time-limited fetch, which
-stops a download that is not complete in time, and `messageOf`, which
-gives the message of whatever a failed step threw. The tests use its
-checks of each command line's help and of the repo's tracked files.
+which this repo installs from npm as a development package. The tools
+import nothing from it, since npm installs no development package for
+those who install the tools: the four of its helpers they use are copies
+in `lib/`, cut to what the tools use. `lib/closed-output.js` ends a
+command line without a stack trace when the program reading its output
+stops reading; `lib/settings-file.js` and `lib/settings-schema.js` check
+the repo's settings, the reading's figures and a listening page's words
+against their schemas; and, for the fetch of the outside sources,
+`lib/time-limited-fetch.js` stops a download that is not complete in
+time, and `lib/message-of.js` gives the message of whatever a failed step
+threw. The tests use its checks of each command line's help and of the
+repo's tracked files, and the lint its runners of actionlint and zizmor.
 
 ## Technology Choices
 
@@ -301,8 +316,12 @@ checks of each command line's help and of the repo's tracked files.
   attributes, comments, and sections of plain text marked `CDATA`. The
   lookup reads those itself, in about half a second for the whole file.
 - **onnxruntime-node** to run the voice. It is the largest package the
-  repo installs, about 290 megabytes; `.npmrc` tells its install to leave
-  out the files for graphics cards, which a reading does not use.
+  repo installs, about 290 megabytes, and ships the library that runs the
+  voice on the processor; `allowScripts`, in `package.json`, refuses its
+  install script ([Its Dependencies](publishing-to-npm.md#its-dependencies)).
+- **npm 12**, which installs no dependency from git or a url and runs no
+  install script the repo has not allowed
+  ([Building with npm 12](publishing-to-npm.md#building-with-npm-12)).
 - **A fetch command in place of copies.** The lexicon and the voice are
   others' work, so the repo commits neither: it pins a version of each
   and fetches it, and the pinned SHA-256 makes every fetch give the same

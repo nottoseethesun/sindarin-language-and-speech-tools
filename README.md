@@ -62,15 +62,28 @@ browser, and are written for nothing else.
 
 ## Install
 
-The tools need Node 24 or newer, and npm, the package manager that comes
-with it, which installs the packages they run on. git, the version-control
-program, fetches the code from GitHub, the website that hosts it:
+The tools need Node 24 or newer, and npm, which comes with it
+([the glossary](docs/glossary.md#programs-and-services)), to install them
+from npm's registry as commands of the computer:
 
 ```bash
-git clone https://github.com/nottoseethesun/tolkien-language-and-speech-tools.git
-cd tolkien-language-and-speech-tools
-npm ci
+npm install --global tolkien-language-and-speech-tools
 ```
+
+Node 24 and 26 come with npm 11, which `npm --version` shows. With it,
+put `ONNXRUNTIME_NODE_INSTALL=skip` before the command: on Linux on x64,
+it keeps onnxruntime-node, the package that runs the voice, from fetching
+files the reading does not use
+([Its Dependencies](docs/publishing-to-npm.md#its-dependencies)). npm 12
+needs no variable: it runs no package's install script unless the install
+allows it, so it skips onnxruntime-node's, and ends with a warning,
+`… install scripts blocked because they are not covered by allowScripts:`,
+and the commands that would allow it, which would fetch those files. Run
+again, the install command takes a newer version, and
+`npm uninstall --global tolkien-language-and-speech-tools` removes the
+tools; neither touches the files of your own that the tools read, which
+are kept in your home
+([The User's Files, Outside the Package](docs/publishing-to-npm.md#the-users-files-outside-the-package)).
 
 ### What the Repo Does Not Keep
 
@@ -84,11 +97,11 @@ such files, and the reading tool runs two programs that you install.
 | `spoken-reading` | A Piper voice for the text's language, a model of Welsh speakers for Sindarin and of a Finnish speaker for Quenya: a file whose name ends in `.onnx`, with its settings in a file of the same name and `.json` after it. espeak-ng, a speech synthesizer, and ffmpeg, a converter of audio, installed on the computer. |
 
 One command fetches the lexicon and the two voices, each with its
-settings, into `outside-sources/` at the repo's top folder, where the two
-tools look for them. Git ignores that folder, so no commit holds them:
+settings, into a folder of your home, which `fetch-outside-sources --help`
+names and where the two tools look for them:
 
 ```bash
-npm run fetch-outside-sources
+fetch-outside-sources
 ```
 
 The command takes each file from one commit of the repository that
@@ -105,26 +118,26 @@ and `--voice` for the reading tool.
 
 ## Run
 
-Each tool is an npm command, run from the repo's top folder, with its
-flags after a `--`. Each answers `--help` with its options, examples and
-exit codes, as `npm run text-sounds -- --help`.
+Each tool is a command, which answers `--help` with its options,
+examples and exit codes, as `text-sounds --help`.
 [`docs/project-commands.md`](docs/project-commands.md) lists every
 command.
 
-The four tools work in the language that `--language` names, by its key:
-one of the languages that `config-example.json`, at the repo's top
-folder, defines. It defines `sindarin` and `quenya`, and names
+The three tools and the page builder work in the language that
+`--language` names, by its key:
+one of the languages that `config-example.json`, which ships with the
+tools, defines. It defines `sindarin` and `quenya`, and names
 `sindarin` as the language taken when the option is left out. A
-`config.json` of your own beside it, which git ignores, adds languages
-and may name another: [The Languages](docs/architecture.md#the-languages)
-says what a language's definition holds, and what a tool needs beside it
-to work in a language.
+`config.json` of your own, in a folder of your home, adds languages and
+may name another: [The Languages](docs/architecture.md#the-languages) says
+where it is, what a language's definition holds, and what a tool needs
+beside it to work in a language.
 
 ### Look a Word Up
 
 ```bash
-npm run eldamo-lookup -- gloss moon
-npm run eldamo-lookup -- word talan --notes
+eldamo-lookup gloss moon
+eldamo-lookup word talan --notes
 ```
 
 The first command lists the words whose English meaning has the word
@@ -137,7 +150,7 @@ and how a text is put into Sindarin with it.
 ### Write a Text as Its Sounds
 
 ```bash
-npm run text-sounds -- text.txt
+text-sounds text.txt
 ```
 
 The command prints the Sindarin text of `text.txt` in the International
@@ -150,12 +163,16 @@ speech sound: `Ithil` comes out as `ˈi.θil`.
 ### Speak a Text
 
 ```bash
-npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3
+spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
 ```
 
-The command speaks the sentences of the Sindarin worked example with the
-fetched Welsh voice and writes `reading.mp3`. The voice does not speak a
-sentence the same way twice, so each run is a new take.
+The command speaks the Sindarin sentences of `gloss.json` with the
+fetched Welsh voice, by the figures of `reading.json`, with the sounds
+`names.json` gives the words not spelt by Sindarin's rules, and writes
+`reading.mp3`. The Sindarin worked example's files, in
+[`assets/sindarin/`](assets/sindarin/), are of each of those forms. The
+voice does not speak a sentence the same way twice, so each run is a new
+take.
 [The Steps](docs/language/pronouncing.md#the-steps) says what each file is, and
 what the tool does with it. The Quenya example is spoken with
 `--language quenya` and its own files
@@ -164,14 +181,15 @@ what the tool does with it. The Quenya example is spoken with
 ### Build a Page That Plays the Reading
 
 ```bash
-npm run listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page
+listening-page --page caption.page.json --gloss caption.gloss.json --reading caption.reading.mp3 --out ../listening-page
 ```
 
 GitHub shows no player for an audio file kept in a repo, so a README
 cannot play a reading. The command writes a listening page for it, a web
 page with a player, the caption's words in Sindarin and in English, and
 the sources they were made from: `index.html` and a copy of the reading,
-in `listening-page/`, a new folder beside the repo. It publishes nothing.
+in `listening-page/`, a new folder beside the one it is run in. It
+publishes nothing.
 The folder is copied into the repo of the project the caption belongs to,
 whose own build of GitHub Pages, the service of GitHub that serves a
 repo's web pages, publishes it.
@@ -199,13 +217,24 @@ gives the steps, and the words a page file holds.
   to `main`.
 - [`docs/project-commands.md`](docs/project-commands.md): every command,
   with its flags and an example.
+- [`docs/publishing-to-npm.md`](docs/publishing-to-npm.md): how the
+  repo is published on npm, the guidelines the owner's other repos are to
+  take up.
+- [`docs/glossary.md`](docs/glossary.md): the tools and terms those
+  name.
 
 ## Development
 
 The repo follows the coding standards of LP Ranger, another of the
 owner's repos: its `CLAUDE.md` and everything under its `docs/claude/`.
-One command runs every check a change must pass, and
-[`docs/engineering.md`](docs/engineering.md) says what it runs:
+Work on the repo is done in a clone of it, with npm 12, as
+[Quick Start](docs/engineering.md#quick-start) sets one up. There, each
+tool runs as an npm command, its flags after a `--`, as
+`npm run text-sounds -- --help`, and one command runs every check a
+change must pass, which [`docs/engineering.md`](docs/engineering.md)
+lists; on Linux with LXD set up, its tests install the package in a fresh
+Ubuntu too
+([Tests](docs/engineering.md#tests)):
 
 ```bash
 npm run check

@@ -317,7 +317,7 @@ describe("the lookup's command line", () => {
     assert.equal(missing.status, 1);
     assert.equal(
       missing.stderr,
-      "Error: There is no file test/fixtures/none.xml: npm run fetch-outside-sources fetches the copy this repo pins, and --data-file names another.\n",
+      "Error: There is no file test/fixtures/none.xml: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --data-file names another.\n",
     );
   });
 });

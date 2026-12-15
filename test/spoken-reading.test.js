@@ -310,7 +310,7 @@ describe("the reading tool's command line", () => {
     assert.equal(quenya.status, 1);
     assert.equal(
       quenya.stderr,
-      `Error: There is no file ${none}: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another.\n`,
+      `Error: There is no file ${none}: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --voice names another.\n`,
     );
     assert.equal(
       readingWith(none, "sindarin", ["--language", "quenya"]).stderr,
@@ -337,7 +337,7 @@ describe("the reading tool's command line", () => {
     assert.equal(run.stdout, "");
     assert.equal(
       run.stderr,
-      `Error: There is no file ${none}: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another.\n`,
+      `Error: There is no file ${none}: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --voice names another.\n`,
     );
     const alone = path.join(folder, "voice.onnx");
     fs.writeFileSync(alone, "");
@@ -345,7 +345,7 @@ describe("the reading tool's command line", () => {
     assert.equal(unsettled.status, 1);
     assert.equal(
       unsettled.stderr,
-      `Error: There is no file ${alone}.json: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another.\n`,
+      `Error: There is no file ${alone}.json: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --voice names another.\n`,
     );
   });
 });

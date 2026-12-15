@@ -3,19 +3,18 @@
 api-keys.json
 api-keys.json.tmp
 
-# The owner's settings, which no commit holds, laid over the shipped
-# defaults, the config-example.json beside it, which git keeps: the
-# languages the owner adds to those the repo defines, and the language a
-# tool works in when none is named
+# A config.json at the top folder: the tools read the owner's config.json
+# from the folder of his settings in his home, and git ignores one here so
+# no commit holds an owner's settings
 /config.json
 
 # The repo's site on GitHub Pages, as `npm run listening-page` builds it
 # for a look at it before a push: the workflow pages.yml builds it anew
 _site/
 
-# The outside sources the tools read, which `npm run fetch-outside-sources`
-# fetches: Eldamo's data file, and a Piper voice with its settings. Others
-# hold rights in them, so no commit holds them
+# An outside-sources/ folder at the top folder: the tools keep the outside
+# sources in the folder of the owner's data in his home, and git ignores a
+# copy here, since others hold rights in them and no commit holds them
 /outside-sources/
 
 # Logs

@@ -59,8 +59,8 @@ The repo keeps none of what this section lists. The lexicon and the
 programs are named with their version, their rights and their address;
 the books are named by title and part. A reader who repeats the work gets
 the lexicon and the voice with `npm run fetch-outside-sources`, this
-repo's command that fetches both into `outside-sources/` at the repo's
-top folder, which git ignores. It takes each at the commit that
+repo's command that fetches both into a folder of the owner's home. It
+takes each at the commit that
 `lib/outside-sources.js` pins, and refuses a download whose SHA-256, the
 checksum that changes when any byte of a file does, is not the one
 written there

@@ -1,6 +1,8 @@
+#!/usr/bin/env node
 /**
  * The sounds of a text in one of Tolkien's languages:
- * `npm run text-sounds -- <text-file>`.
+ * `text-sounds <text-file>`, the package's bin, which
+ * `npm run text-sounds -- <text-file>` runs in a clone of the repo.
  * @module bin/end-user/text-sounds
  *
  * What: prints a text written in Sindarin, or in another of Tolkien's
@@ -22,7 +24,7 @@
 
 import fs from "node:fs";
 import { Command, InvalidArgumentError, Option } from "commander";
-import { endQuietlyWhenOutputCloses } from "crypto-price-fetchers/lib/closed-output";
+import { endQuietlyWhenOutputCloses } from "../../lib/closed-output.js";
 import { soundRulesOf } from "../../lib/language-sounds.js";
 import { commandLineSettings, languageOf } from "../../lib/languages.js";
 import {
@@ -49,20 +51,23 @@ name spelt by another language's rules, is given the sounds listed for it;
 every other word is converted by the rules of the text's language.
 
 The language is the one --language names, of those that
-config-example.json, at the repo's top folder, defines, or that a
-config.json beside it adds. Rules of sounds are written for two: Sindarin,
+config-example.json, which ships with the tools, defines, or that
+your config.json adds, in tolkien-language-and-speech-tools/
+in the folder $XDG_CONFIG_HOME names, or in ~/.config when that is
+unset, empty or no absolute path. Rules of sounds are written for two: Sindarin,
 whose codes are those of espeak-ng's Welsh voice, and Quenya, whose codes
 are those of its Finnish voice.
 
 Examples:
   A Sindarin text in the International Phonetic Alphabet, its punctuation
   kept:
-    $ node bin/end-user/text-sounds.js text.txt
+    $ text-sounds text.txt
   The same text for espeak-ng, each word as phoneme codes between [[ and
-  ]], with the two names of the worked example said as English:
-    $ node bin/end-user/text-sounds.js text.txt --format espeak --exceptions assets/sindarin/caption.names.json
-  A Quenya text, as one JSON object for each word, with its syllables and
-  its stress, through npm:
+  ]], with each word a file of exceptions lists given the sounds listed
+  for it:
+    $ text-sounds text.txt --format espeak --exceptions names.json
+  From a clone of the repo, a Quenya text, as one JSON object for each
+  word, with its syllables and its stress, through npm:
     $ npm run text-sounds -- quenya.txt --language quenya --format json
 
 Exit codes:
@@ -87,7 +92,7 @@ function formOf(value) {
 /**
  * Builds the command line.
  *
- * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the owner's were refused, if they were (`commandLineSettings`)
+ * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the user's were refused, if they were (`commandLineSettings`)
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {

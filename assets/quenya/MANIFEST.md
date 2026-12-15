@@ -47,7 +47,7 @@ The reading itself is `caption.reading.mp3`, in this folder.
 
 The repo keeps none of what this section lists.
 `npm run fetch-outside-sources` fetches the voice, with the first
-example's, into `outside-sources/` at the repo's top folder
+example's, into a folder of the owner's home
 ([The Outside Sources](../../docs/architecture.md#the-outside-sources)).
 
 ### The Voice
