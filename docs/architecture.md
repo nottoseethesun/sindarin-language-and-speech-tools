@@ -33,8 +33,9 @@ the tools are used to put a text into Sindarin and to speak it, see
 The repo is one package, with five command lines in `bin/end-user/`: the
 three tools, the fetch of the outside sources that two of them read, and
 the builder of a listening page, a web page that plays a reading. The
-package on npm gives the five as its commands, its bins
-([Publishing to npm](publishing-to-npm.md)).
+package on npm gives the five as its commands, its bins, and seven of its
+modules to a program that imports them, its exports
+([Its Fields](publishing-to-npm.md#its-fields)).
 Each tool's command line is declared with commander, the package that
 reads a command line's options, and does nothing but read its arguments
 and files and print or write the result. The work is in a module of the
@@ -223,8 +224,10 @@ Sindarin ([The Voice](language/pronouncing.md#the-voice)), and Finnish for the o
 that reads Quenya ([The Voice](language/quenya.md#the-voice)). The reading tool
 makes that string, has the voice speak it, and then changes the pitch of
 what was spoken, when the reading's figures say so.
-`lib/spoken-reading.js` holds every step that needs no outside program,
-and the command line runs the three programs.
+`lib/spoken-reading.js` holds every step: each that needs no outside
+program is a function of its input alone, and `makeReading` takes them in
+turn and runs the three programs, for the command line or for a program
+that imports the module.
 
 1. `sentencesOf` takes the gloss's sentences in the reading's language,
    and `spokenRuns` cuts each into runs of words, each ended by its mark
@@ -240,8 +243,9 @@ and the command line runs the three programs.
    speaker. `phonemeIds` turns the sounds into the numbers the voice
    takes.
 3. onnxruntime-node, a package that runs such a model, speaks each
-   sentence. The command line loads it only when a reading is made, so
-   `--help` and a refused argument do not wait for it. `wavOf` joins the
+   sentence. `makeReading` loads it only when it speaks, so `--help`, a
+   refused argument and a program that imports the module do not wait for
+   it. `wavOf` joins the
    sentences, with their pauses, as a WAV file, a file of sound that is
    not compressed.
 4. `pitchOf` measures the pitch of the recording every 10 milliseconds,

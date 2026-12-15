@@ -4,7 +4,8 @@
  * installs as the commands of the computer, which read the user's files
  * from the user's home and write nothing in their own folder; and it installs
  * as a dependency of another project, with no git dependency, its
- * commands and the voice's library running there. npm is npm 12.
+ * commands, the README's example of a text's sounds and the voice's
+ * library running there. npm is npm 12.
  * @module test/lxd-package.test
  *
  * LXD runs on Linux alone, for a user it lets run containers. Where it
@@ -38,6 +39,7 @@ import {
   remove,
   writingFile,
 } from "crypto-price-fetchers/lib/lxd-system-test";
+import { readmeExamples } from "./helpers/readme-examples.js";
 
 /** How long setting the container up may take: each of launching it, installing Node and copying the repo's files in. */
 const SET_UP_LIMIT_MS = 15 * 60_000;
@@ -223,7 +225,7 @@ describe(
     );
 
     it(
-      "installs as a dependency of another project, from the archive and npm's registry alone, and its commands and the voice's library run there",
+      "installs as a dependency of another project, from the archive and npm's registry alone, and its commands, the README's example of a text's sounds, which imports its modules by the package's name, and the voice's library run there",
       { timeout: INSTALL_LIMIT_MS },
       async () => {
         const project = `${HOME}/project`;
@@ -248,6 +250,13 @@ describe(
           `${HOME}/ithil.txt`,
         ]);
         assert.equal(sounds, "ˈi.θil\n");
+        const example = await user([
+          "node",
+          "--input-type=module",
+          "--eval",
+          readmeExamples().get("Write a Text's Sounds"),
+        ]);
+        assert.equal(example, "ˈi.θil\n");
         const voice = await user([
           "node",
           "--input-type=module",
