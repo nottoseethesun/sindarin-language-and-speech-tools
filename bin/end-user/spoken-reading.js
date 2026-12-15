@@ -1,6 +1,8 @@
+#!/usr/bin/env node
 /**
  * The spoken reading of a text in one of Tolkien's languages:
- * `npm run spoken-reading -- …`.
+ * `spoken-reading …`, the package's bin, which
+ * `npm run spoken-reading -- …` runs in a clone of the repo.
  * @module bin/end-user/spoken-reading
  *
  * What: speaks the sentences of a gloss file, such as the worked
@@ -18,7 +20,7 @@
  * sounds of the voice of its own that the rules are written for; the
  * Piper voice, a model that onnxruntime-node runs, loaded only when a
  * reading is made; and ffmpeg, which raises the pitch and writes the MP3.
- * The voice is the one `npm run fetch-outside-sources` keeps for the
+ * The voice is the one `fetch-outside-sources` keeps for the
  * language (`lib/outside-sources.js`), unless `--voice` names another. It
  * sets the run to end quietly when the program reading its output stops
  * reading.
@@ -29,7 +31,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Command, Option } from "commander";
-import { endQuietlyWhenOutputCloses } from "crypto-price-fetchers/lib/closed-output";
+import { endQuietlyWhenOutputCloses } from "../../lib/closed-output.js";
 import { soundRulesOf } from "../../lib/language-sounds.js";
 import { commandLineSettings, languageOf } from "../../lib/languages.js";
 import { keptPath, outsideFileAt, voiceOf } from "../../lib/outside-sources.js";
@@ -55,16 +57,20 @@ const RAISE_FILTERS =
 /** What the help says after the options. */
 const HELP_AFTER = `
 The language is the one --language names, of those that
-config-example.json, at the repo's top folder, defines, or that a
-config.json beside it adds. A reading needs the language's rules of
+config-example.json, which ships with the tools, defines, or that
+your config.json adds, in tolkien-language-and-speech-tools/
+in the folder $XDG_CONFIG_HOME names, or in ~/.config when that is
+unset, empty or no absolute path. A reading needs the language's rules of
 sounds and a voice trained on the sounds those rules write: Sindarin is
 read by a voice of Welsh speakers, and Quenya by a Finnish voice.
 
 The voice is a Piper voice, a file whose name ends in .onnx, with its
 settings in a file of the same name and .json after it. The repo keeps no
-voice: npm run fetch-outside-sources fetches one for each of the two
-languages, with its settings, into outside-sources/ at the repo's top
-folder, where the tool takes the language's unless --voice names another.
+voice: fetch-outside-sources fetches one for each of the two languages,
+with its settings, into tolkien-language-and-speech-tools/outside-sources/
+in the folder $XDG_DATA_HOME names, or in ~/.local/share when that is
+unset, empty or no absolute path, where the tool takes the language's
+unless --voice names another.
 The figures file gives the speaker, or null for a voice of one speaker,
 the pace, the pauses and by how much the high pitches are raised. The
 gloss gives the sentences, each under the language's key. espeak-ng and
@@ -72,12 +78,16 @@ ffmpeg must be installed; --espeak-ng and --ffmpeg name them when they are
 not on the PATH.
 
 Examples:
-  The reading of the worked example, in Sindarin, as the repo keeps it:
-    $ node bin/end-user/spoken-reading.js --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
-  The same, through npm, with a voice kept in another folder and
-  espeak-ng in a folder of its own:
-    $ npm run spoken-reading -- --voice ~/voices/cy_GB-bu_tts-medium.onnx --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out reading.mp3 --espeak-ng ~/espeak-ng/bin/espeak-ng
-  The reading of the repo's own caption, in Quenya:
+  The reading of the sentences of a gloss in Sindarin, with its figures
+  and the sounds of the words names.json lists, into reading.mp3:
+    $ spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
+  The same, with a voice kept in another folder and espeak-ng in a folder
+  of its own:
+    $ spoken-reading --voice ~/voices/cy_GB-bu_tts-medium.onnx --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3 --espeak-ng ~/espeak-ng/bin/espeak-ng
+  From a clone of the repo, the reading of the worked example, in
+  Sindarin, as the repo keeps it:
+    $ npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
+  From a clone of the repo, the reading of its own caption, in Quenya:
     $ npm run spoken-reading -- --language quenya --figures assets/quenya/caption.reading.json --gloss assets/quenya/caption.gloss.json --exceptions assets/quenya/caption.names.json --out assets/quenya/caption.reading.mp3
 
 Exit codes:
@@ -241,7 +251,7 @@ async function reading(language, options) {
 /**
  * Builds the command line.
  *
- * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the owner's were refused, if they were (`commandLineSettings`)
+ * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the user's were refused, if they were (`commandLineSettings`)
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {
@@ -256,7 +266,7 @@ function buildCommand({ settings, refusal }) {
     )
     .option(
       "--voice <file>",
-      "the Piper voice's .onnx file (default: the voice npm run fetch-outside-sources fetches for the language)",
+      "the Piper voice's .onnx file (default: the voice fetch-outside-sources fetches for the language)",
     )
     .requiredOption(
       "--figures <file>",

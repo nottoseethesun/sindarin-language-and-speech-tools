@@ -225,8 +225,8 @@ voice, raises the upper part of the voice's pitch range, and writes the
 MP3 file. [The command list](../project-commands.md#the-tools) gives
 its options. The voice's file is not in the repo:
 `npm run fetch-outside-sources`, this repo's command for the outside
-sources its tools read, fetches it, with its settings file, into
-`outside-sources/` at the repo's top folder, where the tool takes it
+sources its tools read, fetches it, with its settings file, into a folder
+of the owner's home, where the tool takes it
 ([The Outside Sources](../architecture.md#the-outside-sources)), and
 [the manifest](../../assets/sindarin/MANIFEST.md#the-programs) gives its
 rights. The figures of the example's reading, its speaker,

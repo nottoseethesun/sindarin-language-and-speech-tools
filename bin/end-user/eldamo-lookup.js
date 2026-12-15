@@ -1,6 +1,8 @@
+#!/usr/bin/env node
 /**
- * The lookup in Eldamo's data file:
- * `npm run eldamo-lookup -- <command> [terms…]`.
+ * The lookup in Eldamo's data file: `eldamo-lookup <command> [terms…]`,
+ * the package's bin, which `npm run eldamo-lookup -- <command> [terms…]`
+ * runs in a clone of the repo.
  * @module bin/end-user/eldamo-lookup
  *
  * What: lists the words of one of Tolkien's languages, in Eldamo, the
@@ -17,13 +19,13 @@
  * `--language` names, of those the repo's settings define
  * (`lib/languages.js`), or the one the settings name when the option is
  * left out. The data file it reads is the copy
- * `npm run fetch-outside-sources` keeps (`lib/outside-sources.js`),
+ * `fetch-outside-sources` keeps (`lib/outside-sources.js`),
  * unless `--data-file` names another. It sets the run to end quietly when
  * the program reading its output stops reading.
  */
 
 import { Argument, Command, Option } from "commander";
-import { endQuietlyWhenOutputCloses } from "crypto-price-fetchers/lib/closed-output";
+import { endQuietlyWhenOutputCloses } from "../../lib/closed-output.js";
 import {
   LISTING_LIMIT,
   entriesWith,
@@ -34,6 +36,7 @@ import {
   readEntries,
   wordMatches,
 } from "../../lib/eldamo-lookup.js";
+import { settingsFolder } from "../../lib/home-folders.js";
 import {
   commandLineSettings,
   languageOf,
@@ -54,17 +57,18 @@ import {
 function helpAfter(settings) {
   return `
 The data file is eldamo-data.xml, the one file in which Eldamo publishes
-its content. This repo does not keep it: npm run fetch-outside-sources
-fetches it into outside-sources/ at the repo's top folder, where the
-lookup reads it unless --data-file names another copy.
+its content. This repo does not keep it: fetch-outside-sources fetches it
+to ${keptPath(OUTSIDE_FILES.lexicon)},
+where the lookup reads it unless --data-file names another copy.
 
 Eldamo files each word under a stage of its language, by a code. The
 languages --language takes, each with the stages that are read for it,
 the first of which is listed first and gives the grammar articles:
 ${languagesHelp(settings)}
-config-example.json, at the repo's top folder, defines them and names the
-one taken when --language is left out; a config.json beside it, which git
-ignores, adds languages of the owner's and may name another.
+config-example.json, which ships with the tools, defines them and names
+the one taken when --language is left out; your config.json, in
+${settingsFolder()},
+adds languages of your own and may name another.
 
 Each entry is listed on a line with its stage's code, Eldamo's mark for
 how far the word is attested, the older start of a word that once began
@@ -89,22 +93,22 @@ Commands:
 
 Examples:
   The words that mean moon, then those that mean waterfall:
-    $ node bin/end-user/eldamo-lookup.js gloss moon waterfall
+    $ eldamo-lookup gloss moon waterfall
   The entries of talan, one for each stage that has it, with their sources
   and Eldamo's notes:
-    $ node bin/end-user/eldamo-lookup.js word talan --notes
+    $ eldamo-lookup word talan --notes
   The entry of a name, which a listing leaves out without --names:
-    $ node bin/end-user/eldamo-lookup.js word Imladris --names
-  Every word with ithil in it, through npm:
+    $ eldamo-lookup word Imladris --names
+  Every word with ithil in it, from a clone of the repo, through npm:
     $ npm run eldamo-lookup -- word ithil --part
   The titles of the grammar articles, then one article:
-    $ node bin/end-user/eldamo-lookup.js grammar
-    $ node bin/end-user/eldamo-lookup.js grammar "soft mutation"
-  The same words, with the language named:
-    $ node bin/end-user/eldamo-lookup.js --language sindarin word ithil --part
+    $ eldamo-lookup grammar
+    $ eldamo-lookup grammar "soft mutation"
+  Every word with ithil in it, with the language named:
+    $ eldamo-lookup --language sindarin word ithil --part
   How many entries each stage has under each mark, in a copy of the data
   file kept in another folder:
-    $ node bin/end-user/eldamo-lookup.js --data-file ~/eldamo/eldamo-data.xml marks
+    $ eldamo-lookup --data-file ~/eldamo/eldamo-data.xml marks
 
 Exit codes:
   0  something was found and printed
@@ -201,7 +205,7 @@ function termsMistake(name, terms) {
 /**
  * Builds the command line.
  *
- * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the owner's were refused, if they were (`commandLineSettings`)
+ * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the user's were refused, if they were (`commandLineSettings`)
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {
@@ -223,7 +227,7 @@ function buildCommand({ settings, refusal }) {
         "Eldamo's data file, eldamo-data.xml",
       ).default(
         keptPath(OUTSIDE_FILES.lexicon),
-        "the copy npm run fetch-outside-sources fetches",
+        "the copy fetch-outside-sources fetches",
       ),
     )
     .addArgument(

@@ -1,42 +1,69 @@
 {
   "name": "tolkien-language-and-speech-tools",
   "version": "1.0.0",
-  "description": "Tools for J. R. R. Tolkien's languages, today Sindarin, one of his Elvish languages: a lookup in the Eldamo lexicon, a text's sounds, and a spoken reading by a neural Welsh voice",
+  "description": "Tools for writing and speaking the languages J. R. R. Tolkien invented, today Sindarin and Quenya: a lookup in the Eldamo lexicon, a text written as its sounds, a spoken reading by a neural voice, and a web page that plays the reading",
+  "keywords": [
+    "tolkien",
+    "sindarin",
+    "quenya",
+    "elvish",
+    "eldamo",
+    "ipa",
+    "text-to-speech",
+    "piper"
+  ],
   "type": "module",
-  "private": true,
+  "bin": {
+    "eldamo-lookup": "bin/end-user/eldamo-lookup.js",
+    "fetch-outside-sources": "bin/end-user/fetch-outside-sources.js",
+    "listening-page": "bin/end-user/listening-page.js",
+    "spoken-reading": "bin/end-user/spoken-reading.js",
+    "text-sounds": "bin/end-user/text-sounds.js"
+  },
+  "files": [
+    "assets/listening-page/",
+    "bin/end-user/",
+    "config-example.json",
+    "lib/"
+  ],
   "scripts": {
     "eldamo-lookup": "node bin/end-user/eldamo-lookup.js",
     "text-sounds": "node bin/end-user/text-sounds.js",
     "spoken-reading": "node bin/end-user/spoken-reading.js",
     "fetch-outside-sources": "node bin/end-user/fetch-outside-sources.js",
     "listening-page": "node bin/end-user/listening-page.js",
-    "github-project-deps": "github-project-deps",
     "prepare": "husky",
-    "lint": "eslint . --max-warnings 0 && markdownlint-cli2 && npm run format:check && run-actionlint .github/workflows/*.yml && npm run knip:files",
+    "lint": "eslint . --max-warnings 0 && markdownlint-cli2 && npm run format:check && run-actionlint .github/workflows/*.yml && run-zizmor --min-severity high . && npm run knip:files",
     "lint:fix": "eslint . --fix && markdownlint-cli2 --fix && npm run format",
     "format": "prettier --write \"**/*.{js,json,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{js,json,yml,yaml}\"",
     "knip:files": "knip --include files",
     "test": "node --test --test-timeout=60000 \"test/*.test.js\"",
     "test:coverage": "node --test --test-timeout=60000 --experimental-test-coverage --test-coverage-lines=80 \"test/*.test.js\"",
-    "audit:deps": "npm audit --audit-level=high --omit=dev && npm run audit:actionlint",
+    "audit:deps": "npm audit --audit-level=high --omit=dev && npm run audit:actionlint && npm run audit:zizmor",
     "audit:actionlint": "run-actionlint --check",
+    "audit:zizmor": "run-zizmor --check",
     "audit:security": "eslint -c eslint-security.config.js . --max-warnings 0",
     "audit:secrets": "secretlint \"**/*\"",
     "check": "npm run lint && npm run test:coverage && npm run audit:deps && npm run audit:security && npm run audit:secrets"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nottoseethesun/tolkien-language-and-speech-tools.git"
   },
   "license": "Apache-2.0",
   "engines": {
     "node": ">=24"
   },
   "dependencies": {
+    "ajv": "^8.20.0",
     "commander": "^12.1.0",
-    "crypto-price-fetchers": "github:nottoseethesun/crypto-price-fetchers#main",
     "onnxruntime-node": "^1.31.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@secretlint/secretlint-rule-preset-recommend": "^11.7.1",
+    "crypto-price-fetchers": "^2.2.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-n": "^17.24.0",
@@ -48,6 +75,9 @@
     "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.10.1",
     "secretlint": "^11.7.1"
+  },
+  "allowScripts": {
+    "onnxruntime-node": false
   },
   "overrides": {
     "ethers": {

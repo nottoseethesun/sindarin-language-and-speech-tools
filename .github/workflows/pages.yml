@@ -28,6 +28,12 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # The major version of npm each job installs over the one its Node
+  # bundles: the one value here that changes when the repo moves to a
+  # newer npm.
+  NPM_VERSION: "12"
+
 jobs:
   build:
     name: build-pages-site
@@ -35,15 +41,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       # The newest LTS, named by its role, so the workflow holds no
       # version to move.
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "lts/*"
           cache: "npm"
+
+      - name: Install npm ${{ env.NPM_VERSION }}
+        run: npm install --global "npm@${NPM_VERSION}"
 
       - name: Install dependencies
         run: npm ci
@@ -58,7 +67,7 @@ jobs:
           --out _site
 
       - name: Upload the site
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
 
@@ -77,4 +86,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

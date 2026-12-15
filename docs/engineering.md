@@ -3,7 +3,8 @@
 The files the tools read, the gates every change passes, the tests, and
 CI: the same gates, run on each pull request and each push to `main` by
 GitHub Actions, the service of GitHub, the website that hosts the repo.
-The tools are for Sindarin, an Elvish language of J. R. R. Tolkien's. For
+The tools are for Sindarin and Quenya, two Elvish languages of J. R. R.
+Tolkien's. For
 how they work, see [`docs/architecture.md`](architecture.md); for every
 command, those the repo's `package.json` gives npm, the package manager
 of Node, the program that runs JavaScript outside a browser, to run and
@@ -38,19 +39,23 @@ support) version, today 26, and the version two majors before it, today
 24. Every tool, every test and every npm command runs on both, and CI runs
 the gate on each (below).
 
-A working copy needs Node 24 or later, and the repo's packages. From the
-repo's top folder:
+A working copy needs npm 12, on a version of Node it runs on
+([Building with npm 12](publishing-to-npm.md#building-with-npm-12)), and
+the repo's packages. A working copy is a clone of the repo, which git
+makes; from the folder to clone it into:
 
 ```bash
+git clone https://github.com/nottoseethesun/tolkien-language-and-speech-tools.git
+cd tolkien-language-and-speech-tools
+npm install --global npm@12   # npm 12, for the Node that runs it, once for each Node
 npm ci
 npm run check
 ```
 
 `npm ci` installs crypto-price-fetchers, the owner's repo of code his
-projects share, too, from GitHub, at the commit `package-lock.json` keeps
-for its main branch. Its versions tool, which this repo runs as
-`npm run github-project-deps`, moves it: `-- main` to main's newest
-commit, and `-- release` to its latest release.
+projects share, too, as a development package, from npm, at the version `package-lock.json` keeps;
+`npm install crypto-price-fetchers@latest` moves it to the newest version
+on npm.
 
 ---
 
@@ -58,10 +63,13 @@ commit, and `-- release` to its latest release.
 
 The tools read these files. Git, the version-control program that keeps
 the repo's history, keeps those that are the repo's own work. The others
-are outside sources, which `npm run fetch-outside-sources` fetches into
-`outside-sources/` at the repo's top folder
-([The Outside Sources](architecture.md#the-outside-sources)). Git ignores
-that folder, and Prettier and secretlint pass over it.
+are outside sources, which `fetch-outside-sources` fetches into
+`outside-sources/` in a folder of the user's home
+([The Outside Sources](architecture.md#the-outside-sources)), and the
+user's `config.json`, in another
+([The Languages](architecture.md#the-languages)). Git ignores an
+`outside-sources/` folder and a `config.json` at the repo's top folder,
+so neither is committed, and Prettier and secretlint pass over them.
 [The manifest](../assets/sindarin/MANIFEST.md#outside-sources) gives the
 version and the rights of each source.
 
@@ -71,13 +79,12 @@ version and the rights of each source.
 | `outside-sources/cy_GB-bu_tts-medium.onnx` and `outside-sources/fi_FI-harri-medium.onnx`, each with the file of the same name and `.json` after it | no | The two Piper voices the reading tool speaks with, the first for Sindarin and the second for Quenya, unless `--voice` names another, and each one's settings: its samples a second, the voice of espeak-ng it was trained on, its speakers, and the number of each sound it takes. |
 | `lib/outside-sources.js` | yes | The pins of those five files: the address of each at one commit of the repository that publishes it, its size and its SHA-256, which the fetch holds each download to. |
 | `config-example.json` | yes | The repo's settings, as shipped: the languages the tools work in, each under its key with its name, its tag, its kind and its stages, and `language`, the key of the one a tool works in when `--language` is left out ([The Languages](architecture.md#the-languages)). It must hold every setting. `lib/languages.js` checks it against `SETTINGS_SCHEMA`: a setting left out, a key that is no setting, a value of the wrong kind or a `language` that names no language defined stops the run, with every problem listed. |
-| `config.json` | no | The owner's settings, laid over the shipped ones: a `language` in place of the shipped one, and languages added to the shipped ones. It may be missing, and is held to the same schema. |
+| `config.json` | no | The user's settings, in a folder of the user's home ([The Languages](architecture.md#the-languages)), laid over the shipped ones: a `language` in place of the shipped one, and languages added to the shipped ones. It may be missing, and is held to the same schema. |
 | `assets/sindarin/caption.reading.json`, `assets/quenya/caption.reading.json` | yes | The figures of each worked example's reading, which the reading tool takes with `--figures`: the speaker, or `null` for a voice of one speaker, pace, pauses, loudness, rise, and the form of the MP3 file. `readFigures` checks the file against `FIGURES_SCHEMA` in `lib/spoken-reading.js`: a figure left out, a key that is no figure or a value of the wrong kind stops the run, with every problem listed. |
 | `assets/sindarin/caption.gloss.json`, `assets/quenya/caption.gloss.json` | yes | Each worked example's sentences, under its language's key, which the reading tool takes with `--gloss` and speaks, and from which, with the English each renders, the page builder takes the caption. |
 | `assets/sindarin/caption.names.json`, `assets/quenya/caption.names.json` | yes | The words of each worked example that are not spelt by its language's rules, each with its sounds, which the sounds tool and the reading tool take with `--exceptions`. |
 | `assets/sindarin/caption.page.json`, `assets/quenya/caption.page.json` | yes | The words of each worked example's listening page that are not the caption's, which the page builder takes with `--page`: the project and its address, the heading, the introduction, the note on the voice, the voice's name, address and credit, the words that introduce the caption in its language, and the name the reading takes beside the page. `readPageWords` checks the file against `PAGE_SCHEMA` in `lib/listening-page.js`: a word left out, a key that is none of them or a value of the wrong kind stops the build, with every problem listed. |
 | `assets/listening-page/index.html` | yes | The listening page, with a name between `{{` and `}}` where each caption's own value goes, which the page builder fills in ([The Listening Page](architecture.md#the-listening-page)). |
-| `.npmrc` | yes | One setting for npm: it tells the install of onnxruntime-node, the package that runs the voice, to leave out the files for graphics cards. npm 11 prints a warning that it does not know the setting. |
 
 ---
 
@@ -93,7 +100,7 @@ in that order, stopping at the first that fails. CI runs the same command.
 
 `npm run lint` checks the form of every file a tool can check, and husky,
 the package that runs scripts at git's hooks, runs it before each commit.
-It runs five tools in turn:
+It runs six tools in turn:
 
 - ESLint, which checks JavaScript against rules, here LP Ranger's: no
   function above cyclomatic complexity 17, no file above 500 lines of
@@ -108,6 +115,15 @@ It runs five tools in turn:
 - actionlint, which checks the GitHub Actions workflow files, run from
   its official release by crypto-price-fetchers' bin `run-actionlint`,
   which refuses an archive whose SHA-256 differs from the one it pins.
+- zizmor, which checks the workflows for security problems
+  ([the glossary](glossary.md#programs-and-services)), run from its
+  official release by crypto-price-fetchers' bin `run-zizmor`, which
+  refuses an archive whose SHA-256 differs from the one it pins, on the
+  repo's top folder with `--min-severity high`, so a finding of high
+  severity fails the lint, and with `--offline`, so it asks GitHub
+  nothing and leaves out the audits that would ask, impostor-commit, which
+  checks that a pinned commit is one of its action's repository's, among
+  them.
 - knip, which finds files nothing uses
   ([Dead Code Detection](#dead-code-detection)).
 
@@ -119,7 +135,21 @@ The tests are in `test/`, on Node's test runner. They ask nothing outside
 the computer, and rely on no outside source or program: not Eldamo's data
 file, a voice, espeak-ng or ffmpeg. The fetch of the outside sources is
 run with a stand-in for Node's fetch, so no test downloads a file, and no
-test reads `outside-sources/`.
+test reads the folder of the outside sources.
+
+One test is the exception: `lxd-package.test.js`, the system test of the
+package. In a new container of LXD
+([the glossary](glossary.md#programs-and-services)), a fresh Ubuntu, it
+installs Node and npm 12, runs the gate in a copy of the repo, installs the
+archive `npm pack` makes as the computer's commands and as another
+project's dependency, and runs the commands there; then it deletes the
+container. So it takes what a fresh install takes from outside the
+computer: Ubuntu's image, Node from nodejs.org unless nvm has downloaded
+it, and the packages from npm's registry. It runs only where LXD can run a
+container, on Linux, for a user LXD lets run one. Elsewhere, as on macOS,
+on Windows, and on CI's computers, where no LXD is set up, it prints a line
+that says why it does not run, and is skipped; in the container's own copy
+of the repo it is skipped the same way.
 
 | Test | What it covers |
 | ---- | -------------- |
@@ -128,19 +158,31 @@ test reads `outside-sources/`.
 | `sindarin-sounds.test.js` | Sindarin's rules of sounds, and the sounds tool's command line: a word's sounds by the rules of `docs/language/pronouncing.md`, its consonants, its stress by the weight of its syllables, its diphthongs, the short words with no stress and the apostrophe of a lost g, in IPA and in the codes of espeak-ng's Welsh voice; a word the exceptions list, and one with a letter the rules do not cover, refused; a text's punctuation kept; the worked example's sentences giving `assets/sindarin/caption.ipa.txt` as the repo keeps it; and the command line, its three forms, a text in the language `--language` names, and its refusals, a language with no rules among them, each with exit code 1. |
 | `quenya-sounds.test.js` | Quenya's rules of sounds, held to `docs/language/quenya.md`: its consonants, among them the pairs that spell one sound and those the rules read as two; its long vowels, its six diphthongs and the vowels a diaeresis marks; its stress, with a consonant before `y` or `w` counted as two; the short words with no stress; a word with a letter the rules do not cover refused; the codes of espeak-ng's Finnish voice, with a held consonant and the sounds Finnish has not; a text's punctuation kept; and the languages that have rules of sounds, with a language that has none named. |
 | `spoken-reading.test.js` | The reading tool: the steps of `lib/spoken-reading.js` that need no outside program, the runs of words a sentence is spoken in, without what stands in brackets, the sounds in the forms a voice was trained on, a gloss's sentences in the reading's language, a reading's speaker among a voice's, or none for a voice of one, and a voice that does not fit the reading refused, the numbers a voice takes for its sounds, a WAV file written and read back, the pitch of a tone found and none in silence, the rise of the pitch at the voice's high points alone, and the commands for ffmpeg's rubberband filter; the figures of each worked example's reading read, and a file that leaves a figure out, has one of the wrong kind or has a key that is no figure, refused; and the command line ending with exit code 1, naming the command that fetches a voice, for a voice that is not there and for one with no settings file beside it, and for a gloss in another language than the one named and a language with no rules of sounds, before it runs an outside program. |
-| `fetch-outside-sources.test.js` | The fetch of the outside sources, its command line run with a stand-in fetch, stand-in files and a temp folder: each file fetched into a folder the command makes, checked against its SHA-256 and kept, and kept as it is by a later run, which asks for nothing; a kept file that has changed fetched again; a download whose SHA-256 or size is not the one written for it refused, with nothing of it kept, the other files fetched and exit code 1; a failed download named by its address, and one not complete in time by its service; its help, and its refusal of an argument. The pins of `lib/outside-sources.js`: the lexicon and, for Sindarin and for Quenya, a voice with its settings, each file at one commit of the repository that publishes it, with its size and its SHA-256, kept in `outside-sources/`, which git ignores, and named in the manifests with the lexicon's version and each large file's size; and the voice of each language that has a reading. And a tool's refusal of an outside file that is not there, with the command that fetches it. |
+| `fetch-outside-sources.test.js` | The fetch of the outside sources, its command line run with a stand-in fetch, stand-in files and a temp folder: each file fetched into a folder the command makes, checked against its SHA-256 and kept, and kept as it is by a later run, which asks for nothing; a kept file that has changed fetched again; a download whose SHA-256 or size is not the one written for it refused, with nothing of it kept, the other files fetched and exit code 1; a failed download named by its address, and one not complete in time by its service; its help, and its refusal of an argument. The pins of `lib/outside-sources.js`: the lexicon and, for Sindarin and for Quenya, a voice with its settings, each file at one commit of the repository that publishes it, with its size and its SHA-256, kept in `outside-sources/` in the folder of the owner's data, apart from the repo, and named in the manifests with the lexicon's version and each large file's size; and the voice of each language that has a reading. And a tool's refusal of an outside file that is not there, with the command that fetches it. |
 | `listening-page.test.js` | The builder of a listening page: a page's values written in place of their names, as HTML text, and a page that asks for a value it is not given, or has no place for one, refused; the worked example's page file and gloss read, and a page file that leaves a word out, has one of the wrong kind or has a key that is none of them, and a gloss with no sentences or a sentence without its English, refused; a gloss with no sentence in the language asked for refused; the worked example's page built in a temp folder, with its reading under the name the page file gives it, one player with its controls and no script, the page file's words and the caption shown, the voice the repo pins credited and the repo named; the voice its page file names credited, which for the Sindarin example is the one the repo pins; a page in another language, with that language's name, tag and sentences and no word of Sindarin's; a build over an earlier build; a folder that holds another file, and a reading that is not there, refused with nothing written; and the command line, the files it prints, the language `--language` names and its refusals, each with exit code 1. |
 | `caption-example.test.js` | Each worked example, in `assets/sindarin/` and in `assets/quenya/`: the record of its words holds each word of the gloss's sentences, outside their brackets, and no other; each sentence has its literal reading and the English it renders; its file of names gives the sounds of words its sentences have; and the reading is an audio file. |
 | `readme-banner-caption.test.js` | The README's banner: its picture a JPEG file the repo keeps in `assets/images/`; the caption beneath it, in English and then in Quenya, the picture's alt text, word for word, with a link given as its words, so that a reader who cannot see the picture is told what one who can is told; the caption's two references kept in both languages, the text's place in *The History of Middle-earth* and the site, as a link; the caption that of the Quenya worked example, its English and, after the page file's words that introduce it, its Quenya; the link beneath it, in the words of the page's heading, opening the repo's site on GitHub Pages; and that site, built from the example's files, showing the same caption and playing the example's reading. |
-| `command-line-help.test.js` | Every command line's help, `--help` and `-h`, and its help into a pipe closed before it is written, which must end with exit code 0 and nothing on stderr: the three tools', those of the fetch of the outside sources and of the builder of a listening page, and those of the bins of crypto-price-fetchers the npm targets run, its versions tool and `run-actionlint`, each with its options, examples and exit codes, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/command-line-help`); and that its list holds every command line the repo runs. |
+| `command-line-help.test.js` | Every command line's help, `--help` and `-h`, and its help into a pipe closed before it is written, which must end with exit code 0 and nothing on stderr: the three tools', those of the fetch of the outside sources and of the builder of a listening page, and those of the bins of crypto-price-fetchers the npm targets run, `run-actionlint` and `run-zizmor`, each with its options, examples and exit codes, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/command-line-help`); that its list holds every command line the repo runs; and that each example in the help of the repo's five command lines gives every option its command requires. |
 | `repo-checks.test.js` | The repo's tracked files, by crypto-price-fetchers' checks (`crypto-price-fetchers/lib/repo-checks`): every EVM address in EIP-55's form, of which the repo has none, every npm target named in `docs/project-commands.md`, every test file and helper named in this doc or `CLAUDE.md`, every link in a doc pointing at a file, folder or heading the repo keeps, and every path in a code span that starts at the doc's own folder, at a file or folder it keeps, and no committed `config.json`. |
-| `dependencies.test.js` | crypto-price-fetchers installed from GitHub, following its main branch or its latest release, `npm run github-project-deps` running its versions tool, the three packages the tools run on listed as dependencies, and the repo's licence, the Apache License, version 2.0, named alike in `package.json`, the lockfile, the README and `LICENSE`. |
+| `home-folders.test.js` | The two folders of the user's home that hold the user's settings and data, the outside sources among it: `~/.config` and `~/.local/share`, each with a folder of the repo's name, or the folders `$XDG_CONFIG_HOME` and `$XDG_DATA_HOME` name, when each is an absolute path. |
+| `closed-output.test.js` | `lib/closed-output.js`: a command line that calls it, whose output's reader closes the pipe, ending with exit code 0 and nothing on stderr, or with the exit code it had set. |
+| `http-url.test.js` | `lib/http-url.js`: an http or https url taken, with a port, a path or a query, and a url of another scheme, text that is no url and what is no text refused. |
+| `message-of.test.js` | `lib/message-of.js`: an error's message, one from another context, any object's message held as text, and a thrown value that holds none, as text. |
+| `settings-schema.test.js` | `lib/settings-schema.js`: one check compiled for each schema, by Ajv's strict rules; each kind of value; and the problems of a file, every one at once, in its kind's words: a value at fault, by its path, a key not named, a key missing, a choice no shape fits, a key its `propertyNames` refuses, a key another needs, and a value whose schema is `writeOnly`, unquoted. |
+| `settings-file.test.js` | `lib/settings-file.js`, on files the test writes in a temp folder: a file's JSON object; no settings for a missing file unless it is required; a file that is not JSON or holds no object refused by name; every problem the schema finds listed; shipped defaults held to every setting and every field of a group; the user's file missing or refused; and the user's settings laid over the shipped. |
+| `time-limited-fetch.test.js` | `lib/time-limited-fetch.js`, against a server on the computer itself: an answer read in full; a server that gives no answer, or stops partway, named with the limit; the caller's own signal aborting the request; an answer with no body; and a limit that is no whole number of milliseconds refused. |
+| `npm-package.test.js` | The package on npm: no `private` field, its name and its repository; the five command lines as its commands, each its start file, executable, whose first line names Node; and what `npm pack --dry-run` lists, which holds the commands, every module, the shipped defaults and the listening page, and none of the tests, the docs, the workflows or the worked examples; and the code it ships importing no package but its dependencies. |
+| `lxd-package.test.js` | The system test of the package, where LXD can run a container: in a fresh Ubuntu, with npm 12, the gate passing in a copy of the repo after `npm ci`; the package's archive installed as the computer's commands, which give a text's sounds, read an owner's `config.json` and the sample of Eldamo's file, name the folder of the outside sources in the user's home, and build a listening page, writing nothing in their own folder; and the archive installed as another project's dependency, every package from npm's registry, its commands and the voice's library running there. |
+| `dependencies.test.js` | crypto-price-fetchers installed from npm as a development package alone, by a range of its versions from 2.2.0; every dependency, and every package the lockfile holds, from npm's registry, none from git or a url; `allowScripts` refusing onnxruntime-node's install script; the three packages the tools run on listed as dependencies, and the repo's licence, the Apache License, version 2.0, named alike in `package.json`, the lockfile, the README and `LICENSE`. |
 
-`test/helpers/` holds two helpers: `known-bug.js`, which declares a
-known-bug test, and `own-settings.js`, which hands a command line a test
+`test/helpers/` holds three helpers: `known-bug.js`, which declares a
+known-bug test; `own-settings.js`, which hands a command line a test
 starts an owner's `config.json` of the test's own, through
 crypto-price-fetchers' preload of stand-in settings, so that no test
-reads the owner's. `test/fixtures/eldamo-sample.xml` is the sample the
+reads the owner's; and `lxd.js`, what the system test of the package runs
+a container with: whether LXD can run one, its launch and its deletion,
+Node and npm copied in, the repo's files copied in, and a command run in
+it, without blocking, so a time limit can stop it. `test/fixtures/eldamo-sample.xml` is the sample the
 lookup's tests read: a few entries in the form of Eldamo's file, written
 for this repo.
 
@@ -152,7 +194,9 @@ those being installed.
 
 `npm test` and `npm run test:coverage` pass `--test-timeout=60000` to
 Node's test runner, so a test or hook still running after a minute fails,
-by name, and the rest of its file runs.
+by name, and the rest of its file runs. The system test of the package
+gives its hook and its tests limits of their own, of 15 to 30 minutes for
+each step, since a fresh install takes minutes; no other test does.
 
 ---
 
@@ -162,9 +206,9 @@ by name, and the rest of its file runs.
 
 - `npm run audit:deps`: npm audit, npm's check of the installed packages
   against known vulnerabilities, for those the tools run on, failing on
-  one of high severity; then `run-actionlint --check`, which checks every
-  archive of actionlint's release against the SHA-256 crypto-price-fetchers
-  pins.
+  one of high severity; then `run-actionlint --check` and
+  `run-zizmor --check`, which check every archive of actionlint's release
+  and of zizmor's against the SHA-256 crypto-price-fetchers pins.
 - `npm run audit:security`: the security lint in
   `eslint-security.config.js`, eslint-plugin-security's rules for code
   patterns open to attack, with crypto-price-fetchers' `no-secret-logging`,
@@ -189,7 +233,9 @@ gated.
 ## CI and Branch Protection
 
 CI is three workflows of GitHub Actions, each run on every pull request
-to `main`, every push to `main`, and on request.
+to `main`, every push to `main`, and on request, and each of whose jobs
+that runs npm installs npm 12 first
+([Building with npm 12](publishing-to-npm.md#building-with-npm-12)).
 
 - `ci.yml` runs `npm run check` on each supported version of Node, as two
   checks named for their roles: `check-latest-nodejs-lts` and
@@ -207,6 +253,11 @@ to `main`, every push to `main`, and on request.
   the upload, on `main` alone. Two settings of the repo on GitHub go with
   it: Pages takes its site from a workflow, and the environment the
   deploy runs in, `github-pages`, takes a deploy from `main` alone.
+
+A fourth workflow, `publish.yml`, stages a version on npm when the owner
+publishes a release on GitHub
+([The Workflow That Stages a Version](publishing-to-npm.md#the-workflow-that-stages-a-version));
+it is no check of a pull request.
 
 `main` is protected: the five checks of the first two workflows must pass
 on a pull request before

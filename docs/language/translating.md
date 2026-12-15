@@ -122,12 +122,11 @@ forms the sources attest. It also prints Eldamo's articles on Sindarin
 grammar, which the same file holds, and counts the entries under each
 mark. [The command list](../project-commands.md#the-tools) gives its options.
 
-The data file is fetched first, once in a copy of the repo.
+The data file is fetched first, once on a computer.
 `npm run fetch-outside-sources`, this repo's command for the outside
-sources its tools read, puts it in `outside-sources/` at the repo's top
-folder, where the lookup reads it, and checks that it is the version this
-repo pins ([The Outside Sources](../architecture.md#the-outside-sources)).
-Git ignores that folder, so no commit holds the file.
+sources its tools read, puts it in a folder of the owner's home, where
+the lookup reads it, and checks that it is the version this repo pins
+([The Outside Sources](../architecture.md#the-outside-sources)).
 
 ```bash
 npm run fetch-outside-sources

@@ -13,7 +13,6 @@
 
 import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -23,6 +22,7 @@ import {
   DOWNLOAD_LIMIT_MS,
   runFetchOutsideSources,
 } from "../lib/fetch-outside-sources.js";
+import { dataFolder } from "../lib/home-folders.js";
 import {
   OUTSIDE_FILES,
   OUTSIDE_FOLDER,
@@ -301,7 +301,7 @@ describe("the fetch of the outside sources", () => {
     assert.equal(fs.existsSync(folder), false);
   });
 
-  it("answers --help with what it fetches, how much and how long a download may take, and refuses an argument, each asking for nothing", async () => {
+  it("answers --help with what it fetches, how much, the folder that keeps it and how long a download may take, and refuses an argument, each asking for nothing", async () => {
     const fetch = serving(SERVED);
     const folder = newFolder();
     const help = await run({ fetch, folder, limitMs: DOWNLOAD_LIMIT_MS }, [
@@ -310,9 +310,11 @@ describe("the fetch of the outside sources", () => {
     assert.equal(help.exitCode, 0);
     assert.equal(help.stderr, "");
     assert.match(help.stdout, /^Usage: fetch-outside-sources \[options\]\n/);
-    assert.match(
-      help.stdout,
-      /\nfetches them, 76 bytes in all, into outside-sources\/ at the repo's top\n/,
+    assert.equal(
+      help.stdout.includes(
+        `\nfetches them, 76 bytes in all, into ${folder},\n`,
+      ),
+      true,
     );
     assert.match(help.stdout, / not complete within 30 minutes is stopped /);
     const extra = await run({ fetch, folder }, ["extra"]);
@@ -366,20 +368,13 @@ describe("the files the repo pins", () => {
     );
   });
 
-  it("are kept in outside-sources/ at the repo's top folder, which git ignores", () => {
-    assert.equal(outsideFolder(), path.join(REPO_TOP, "outside-sources"));
+  it("are kept in outside-sources/ in the folder of the user's data in the user's home, apart from the repo and from the package npm installs", () => {
+    assert.equal(outsideFolder(), path.join(dataFolder(), "outside-sources"));
     assert.equal(
       keptPath(OUTSIDE_FILES.lexicon),
-      path.join(REPO_TOP, "outside-sources", "eldamo-data.xml"),
+      path.join(dataFolder(), "outside-sources", "eldamo-data.xml"),
     );
-    for (const file of Object.values(OUTSIDE_FILES)) {
-      const ignored = spawnSync(
-        "git",
-        ["check-ignore", "--quiet", `${OUTSIDE_FOLDER}/${file.name}`],
-        { cwd: REPO_TOP },
-      );
-      assert.equal(ignored.status, 0, `git ignores ${file.name}`);
-    }
+    assert.equal(outsideFolder().startsWith(REPO_TOP), false);
   });
 
   it("are those the manifests name, with the lexicon's version and each large file's size", () => {
@@ -415,7 +410,7 @@ describe("an outside file a tool is to read", () => {
     assert.equal(outsideFileAt(voice, "--voice"), voice);
     assert.throws(
       () => outsideFileAt(`${voice}.json`, "--voice"),
-      /^Error: There is no file .*voice\.onnx\.json: npm run fetch-outside-sources fetches the copy this repo pins, and --voice names another\.$/,
+      /^Error: There is no file .*voice\.onnx\.json: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --voice names another\.$/,
     );
   });
 });

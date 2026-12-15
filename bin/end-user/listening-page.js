@@ -1,5 +1,7 @@
+#!/usr/bin/env node
 /**
- * The builder of a listening page: `npm run listening-page -- …`.
+ * The builder of a listening page: `listening-page …`, the package's
+ * bin, which `npm run listening-page -- …` runs in a clone of the repo.
  * @module bin/end-user/listening-page
  *
  * What: writes a web page that plays the spoken reading of a caption in
@@ -20,7 +22,7 @@
 
 import path from "node:path";
 import { Command, Option } from "commander";
-import { endQuietlyWhenOutputCloses } from "crypto-price-fetchers/lib/closed-output";
+import { endQuietlyWhenOutputCloses } from "../../lib/closed-output.js";
 import { commandLineSettings, languageOf } from "../../lib/languages.js";
 import { buildListeningPage } from "../../lib/listening-page.js";
 
@@ -40,17 +42,19 @@ heading, the introduction, the note on the voice, the words that introduce
 the caption in its language, and the name the reading takes beside the
 page. The gloss gives the caption: its sentences in the language, each
 under the language's key, and the English each renders. The language is
-one that config-example.json, at the repo's top folder, defines, or that a
-config.json beside it adds; the page takes the language's name and its
+one that config-example.json, which ships with the tools, defines, or
+that your config.json adds, in tolkien-language-and-speech-tools/
+in the folder $XDG_CONFIG_HOME names, or in ~/.config when that is
+unset, empty or no absolute path; the page takes the language's name and its
 tag from there. The folder must be new, empty, or hold an earlier build
 alone.
 
 Examples:
-  The page of the worked example, in a new folder beside the repo:
-    $ npm run listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page
-  The same, with node, with the language named, into the folder of a
-  project's site:
-    $ node bin/end-user/listening-page.js --language sindarin --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ~/code/a-project/pages-site
+  The page of a caption, in a new folder beside the folder it is run in:
+    $ listening-page --page caption.page.json --gloss caption.gloss.json --reading caption.reading.mp3 --out ../listening-page
+  From a clone of the repo, the page of the worked example, with the
+  language named, into the folder of a project's site:
+    $ npm run listening-page -- --language sindarin --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ~/code/a-project/pages-site
 
 Exit codes:
   0  the page and the reading were written, and each file's path printed
@@ -60,7 +64,7 @@ Exit codes:
 /**
  * Builds the command line.
  *
- * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the owner's were refused, if they were (`commandLineSettings`)
+ * @param {{settings: {language: string, languages: Object<string, object>}, refusal: ?string}} read - The repo's settings, and why the user's were refused, if they were (`commandLineSettings`)
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {

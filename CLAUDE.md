@@ -48,8 +48,9 @@ end user normally runs are in `bin/end-user/`, the owner's rule: the three
 tools, the fetch of the outside sources and the builder of a listening
 page. Any other program goes
 anywhere under `bin/` but there. Each tool's module is in `lib/`, under
-the tool's name, and `lib/outside-sources.js` holds the pins of the
-outside sources. A language's rules of spelling and sound are a module
+the tool's name, `lib/outside-sources.js` holds the pins of the
+outside sources, and `lib/home-folders.js` gives the two folders of the
+owner's home that hold his settings and the outside sources. A language's rules of spelling and sound are a module
 of the language's name, `lib/sindarin-sounds.js` and
 `lib/quenya-sounds.js`, over `lib/spelling-sounds.js`, which holds what
 they share, and `lib/language-sounds.js` names them by language. The two
@@ -65,12 +66,13 @@ reading's figures, its speaker, pace, pauses and rise, are in a JSON file
 the reading tool is handed with `--figures`. `readFigures` checks the file
 against its JSON Schema, `FIGURES_SCHEMA` in `lib/spoken-reading.js`, a
 description in JSON of the keys the file may hold and the kind of value
-each takes, with crypto-price-fetchers' shared reader of settings files
-(`crypto-price-fetchers/lib/settings-file`), which every tool of the
-owner's projects reads its settings with, keeping no copy of its steps
-(the owner's rule), and its kinds of value
-(`crypto-price-fetchers/lib/settings-schema`), as LP Ranger checks its
-settings: Ajv, an npm package that checks JSON against a schema, on draft
+each takes, with the repo's reader of settings files
+(`lib/settings-file.js`) and its kinds of value (`lib/settings-schema.js`),
+a copy of crypto-price-fetchers' shared reader cut to what the tools use,
+which the package ships so that installing it installs none of that
+library's own dependencies (the owner's ruling;
+[Its Dependencies](docs/publishing-to-npm.md#its-dependencies)), as LP
+Ranger checks its settings: Ajv, an npm package that checks JSON against a schema, on draft
 2020-12, strict. A file that is not JSON, a key the schema does not name,
 a value of the wrong kind, or a figure left out stops the run, with every
 problem listed, one line each; a value is refused, never corrected. A
@@ -87,7 +89,9 @@ tool works in when `--language` is left out, the owner's rule: no
 language is written in a tool's code but in the rules that are that
 language's own. `config-example.json`, at the repo's top folder, holds
 them as the shipped defaults, which must hold every setting, and the
-owner's `config.json` beside it is laid over them. `lib/languages.js`
+user's `config.json`, in the folder of the user's settings in the user's
+home, the owner's on his computers, is laid over them: no tool writes in its own folder, which npm empties at
+each update of the package. `lib/languages.js`
 reads the two, with the shared reader's functions for a tool's shipped
 defaults and its owner's settings, and holds each to `SETTINGS_SCHEMA`
 ([The Languages](docs/architecture.md#the-languages)). Git keeps
@@ -107,8 +111,8 @@ outside source with its version, its rights and its address, and
 
 Those a tool reads, Eldamo's data file and, for each language that has a
 reading, a voice with its settings, are
-fetched by `npm run fetch-outside-sources` into `outside-sources/`, which
-git ignores, the owner's choice over keeping copies. Each file is taken
+fetched by `fetch-outside-sources` into `outside-sources/` in the folder of
+the user's data in the user's home, the owner's choice over keeping copies. Each file is taken
 at one commit of the repository that publishes it, never at a branch, and
 is refused unless its SHA-256 is the one `lib/outside-sources.js` pins:
 that module is the one home of each file's address, size and SHA-256
@@ -134,25 +138,30 @@ file git keeps, nor a command-line argument.
 
 ## crypto-price-fetchers
 
-The top `package.json` installs crypto-price-fetchers from GitHub,
-following its main branch (`#main`); `package-lock.json` keeps the commit
-installed. The tools use its helpers for a closed pipe, for the check of
-a settings file against its schema, for a time limit on a download and
-for the message of what was thrown, and the tests its checks of each
-command line's help and of the repo's tracked files
-(`test/repo-checks.test.js`). crypto-price-fetchers' versions tool, which
-this repo runs as `npm run github-project-deps -- main|release`, sets the
-ref to `#main` or `#semver:*` (the latest release) and makes the lockfile
-again; the tool lives there, and this repo keeps no copy.
-`test/dependencies.test.js` holds the ref to that.
+The top `package.json` installs crypto-price-fetchers from npm as a
+development package, by a range of its versions; `package-lock.json` keeps the version installed,
+and `npm install crypto-price-fetchers@latest` takes a newer one. No
+dependency comes from git or a url, which npm 12 refuses (the owner's
+rule), and `test/dependencies.test.js` holds the repo to that. The tools import nothing from it (the owner's ruling): the helpers they
+use, for a closed pipe, for the check of a settings file against its
+schema, for a time limit on a download and for the message of what was
+thrown, are copies in `lib/`, so installing the package installs none of
+crypto-price-fetchers' own dependencies, and `test/npm-package.test.js`
+holds the code the package ships to importing only its dependencies. The
+tests use its checks of each command line's help and of the repo's
+tracked files (`test/repo-checks.test.js`), and the lint its runners of
+actionlint and zizmor.
 
 ## Docs
 
 `docs/architecture.md` says how the tools work, `docs/engineering.md`
 covers the files, the gates, the tests and CI (the gates, run by GitHub
-Actions on each pull request and each push to `main`), and
+Actions on each pull request and each push to `main`),
 `docs/project-commands.md` lists every command, those npm runs and those
-run with `node`, as LP Ranger's `docs/` does. The docs on the languages
+run with `node`, as LP Ranger's `docs/` does,
+`docs/publishing-to-npm.md` says how the repo is published on npm, and
+`docs/glossary.md` introduces the tools and terms that doc and the
+gates' checks name. The docs on the languages
 themselves are in `docs/language/`, the owner's place for them:
 `translating.md` is the home of how a text is put into Sindarin,
 `pronouncing.md` of its sounds and its recording, `banner-caption.md` of
@@ -215,8 +224,8 @@ declaration the program parses; the examples and exit codes go in the
 help's closing text (`addHelpText("after", …)`). Each option's value is
 checked as commander parses it, with `InvalidArgumentError` or with the
 choices commander is given, so a mistake names its option or argument
-before any file is read. Each entry point calls crypto-price-fetchers'
-`endQuietlyWhenOutputCloses` (`crypto-price-fetchers/lib/closed-output`)
+before any file is read. Each entry point calls
+`endQuietlyWhenOutputCloses` (`lib/closed-output.js`)
 before it starts, so a command line whose output is piped into a program
 that stops reading, such as `head`, ends with its exit code and no stack
 trace; the help test checks it of each command line.
@@ -232,11 +241,13 @@ JavaScript against rules, here LP Ranger's and crypto-price-fetchers'
 form of Markdown files; Prettier, which formats code; actionlint, which
 checks the GitHub Actions workflow files, run from its official release by
 crypto-price-fetchers' bin `run-actionlint`, which refuses an archive whose
-SHA-256 differs from the one it pins; and knip, which finds files nothing
-uses), the tests with at least 80% of lines covered and a minute's time limit on each (`--test-timeout=60000`), and the security
+SHA-256 differs from the one it pins; zizmor, which checks the workflows
+for security problems and fails on a finding of high severity, run from its
+official release by crypto-price-fetchers' bin `run-zizmor`, which refuses
+an archive the same way; and knip, which finds files nothing uses), the tests with at least 80% of lines covered and a minute's time limit on each (`--test-timeout=60000`) but the LXD test's, which gives its own, and the security
 audits (npm audit, npm's check of the installed packages against known
-vulnerabilities, with `run-actionlint --check`, which checks every archive
-of that release; the security lint in `eslint-security.config.js` with
+vulnerabilities, with `run-actionlint --check` and `run-zizmor --check`,
+which check every archive of those releases; the security lint in `eslint-security.config.js` with
 crypto-price-fetchers' `no-secret-logging`, a rule that refuses printing a
 name that may hold a secret; and secretlint, which looks for keys and
 credentials in files). It must pass before a commit and a push; husky, the
@@ -246,7 +257,10 @@ commit. CI runs `npm run check` on both supported versions of Node
 and each audit as a job of its own (`security-audit.yml`). A third
 workflow, `pages.yml`, builds the repo's site on GitHub Pages, the
 listening page of the README's caption, on each pull request, and
-publishes it on each push to `main`; it is no required check. `main` is
+publishes it on each push to `main`, and a fourth, `publish.yml`, stages
+a version on npm when the owner publishes a release; neither is a
+required check. Each job that runs npm installs npm 12 first, the major
+version `NPM_VERSION` names in its workflow. `main` is
 protected: those five checks must pass on a pull request, never squashed,
 and no branch is deleted. LP Ranger's eight steps in
 `docs/claude/CLAUDE-CI.md` take a change to `main`.
@@ -268,14 +282,32 @@ changes the two `node-version` values there, `NODE_VERSION` in
 `security-audit.yml`, `engines` and the docs, but never a check's or a
 file's name, so `main`'s required checks stay as they are.
 
+## Publishing to npm
+
+The repo is published on npm as `tolkien-language-and-speech-tools`,
+whose commands are its five command lines. `docs/publishing-to-npm.md`
+is the home of every rule of the package, and of the guidelines the
+owner's other repos are to take up: the package ships what `files` names
+alone; no dependency comes from git or a url; each install script is
+allowed or refused in `allowScripts`; no tool writes in its own folder;
+and every version after the first reaches npm only from `publish.yml`,
+staged, once the owner approves it with his second factor. The first,
+which npm needs before it can trust the workflow, is staged from his
+computer.
+
 ## Tests
 
-The tests are in `test/`, on Node's own test runner, and ask nothing outside
-the computer: the lookup reads a sample in the form of Eldamo's data file
+The tests are in `test/`, on Node's own test runner, and all but one ask
+nothing outside the computer. The one is the system test of the package,
+`test/lxd-package.test.js`, which installs it in a fresh Ubuntu, in a
+container of LXD, and so takes what a fresh install takes from outside
+the computer; it runs only on Linux where LXD can run a container, prints
+a line saying why where it cannot, and alone has time limits longer than
+a minute, its own (the owner's go-ahead). For the others: the lookup reads a sample in the form of Eldamo's data file
 (`test/fixtures/eldamo-sample.xml`), no test runs espeak-ng, a voice
 or ffmpeg, the outside programs a reading needs, and the fetch of the
 outside sources is run with a stand-in for Node's fetch, so no test
-downloads a file or reads `outside-sources/`. `docs/engineering.md`
+downloads a file or reads the folder of the outside sources. `docs/engineering.md`
 lists them.
 
 ```bash

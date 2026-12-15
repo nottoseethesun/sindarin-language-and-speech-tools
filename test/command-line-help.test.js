@@ -11,10 +11,12 @@
  * before any file is read. `commandLines` lists the three tools, the
  * fetch of the outside sources and the builder of a listening page, in
  * `bin/end-user/`, and the bins of
- * crypto-price-fetchers the npm targets run: its versions tool, which
- * `npm run github-project-deps` runs, and `run-actionlint`, which the lint
- * and `npm run audit:actionlint` run. A second test holds the list to the
- * repo, so a command line added later is held to the rule too.
+ * crypto-price-fetchers the npm targets run: `run-actionlint` and
+ * `run-zizmor`, which the lint, `npm run audit:actionlint` and
+ * `npm run audit:zizmor` run. A second test holds the list to the
+ * repo, so a command line added later is held to the rule too, and a
+ * third holds each example in the help of this repo's command lines to
+ * the options its command line requires, so each runs as it is written.
  */
 
 import { describe, it } from "node:test";
@@ -61,15 +63,14 @@ function dependencyBins() {
 }
 
 /**
- * Every command line: the file it runs and the subcommand, if any, whose
- * help is asked for. Each runs with an owner's `config.json` that holds
- * no settings, in place of the owner's own, which two of them would read
- * (`test/helpers/own-settings.js`).
+ * The repo's own command lines, in `bin/end-user/`: the file each runs and
+ * the subcommand, if any, whose help is asked for. Each runs with an
+ * owner's `config.json` that holds no settings, in place of the owner's
+ * own, which two of them would read (`test/helpers/own-settings.js`).
  *
  * @returns {{file: string, command: string[], env: Object<string, string>}[]} The command lines
  */
-function commandLines() {
-  const bins = dependencyBins();
+function ownCommandLines() {
   const env = ownSettingsEnv();
   return [
     { file: "bin/end-user/eldamo-lookup.js", command: [] },
@@ -77,9 +78,23 @@ function commandLines() {
     { file: "bin/end-user/spoken-reading.js", command: [] },
     { file: "bin/end-user/fetch-outside-sources.js", command: [] },
     { file: "bin/end-user/listening-page.js", command: [] },
-    { file: bins["github-project-deps"], command: [] },
-    { file: bins["run-actionlint"], command: [] },
   ].map((commandLine) => ({ ...commandLine, env }));
+}
+
+/**
+ * Every command line: the repo's own, and the bins of
+ * crypto-price-fetchers the npm targets run, each run the same way.
+ *
+ * @returns {{file: string, command: string[], env: Object<string, string>}[]} The command lines
+ */
+function commandLines() {
+  const bins = dependencyBins();
+  const env = ownSettingsEnv();
+  return [
+    ...ownCommandLines(),
+    { file: bins["run-actionlint"], command: [], env },
+    { file: bins["run-zizmor"], command: [], env },
+  ];
 }
 
 /**
@@ -89,6 +104,20 @@ function commandLines() {
 const COMMAND_MODULES = Object.freeze({
   "lib/fetch-outside-sources.js": "bin/end-user/fetch-outside-sources.js",
 });
+
+/**
+ * The options a file of the repo declares as required, with commander's
+ * `requiredOption`.
+ *
+ * @param {string} file - The file, from the repo's top
+ * @returns {string[]} The long name of each, such as `--out`
+ */
+function requiredOptionsOf(file) {
+  const source = fs.readFileSync(path.join(REPO_TOP, file), "utf8");
+  return [...source.matchAll(/\.requiredOption\(\s*"(--[\w-]+)/g)].map(
+    (match) => match[1],
+  );
+}
 
 describe("every command line's help", () => {
   for (const commandLine of commandLines()) {
@@ -132,4 +161,30 @@ describe("the list of command lines", () => {
         `${file} declares a command; list its command line`,
       );
   });
+});
+
+describe("the examples in the help of this repo's command lines", () => {
+  const declaredIn = Object.fromEntries(
+    Object.entries(COMMAND_MODULES).map(([module, file]) => [file, module]),
+  );
+  for (const commandLine of ownCommandLines()) {
+    it(`${commandLine.file} gives in each example every option it requires, so each runs as it is written`, () => {
+      const required = [
+        ...requiredOptionsOf(commandLine.file),
+        ...(Object.hasOwn(declaredIn, commandLine.file)
+          ? requiredOptionsOf(declaredIn[commandLine.file])
+          : []),
+      ];
+      const examples = helpOf(REPO_TOP, commandLine, "--help")
+        .stdout.split("\n")
+        .filter((line) => /^\s+\$ /.test(line))
+        .map((line) => line.trim());
+      assert.ok(examples.length > 0, "the help gives examples");
+      for (const example of examples) {
+        const words = example.split(/\s+/);
+        for (const option of required)
+          assert.ok(words.includes(option), `"${example}" lacks ${option}`);
+      }
+    });
+  }
 });

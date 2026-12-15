@@ -1,9 +1,9 @@
 /**
- * Tests of how tolkien-language-and-speech-tools installs
- * crypto-price-fetchers: from GitHub, following its main branch or its
- * latest release, with the versions tool, `npm run github-project-deps`,
- * that switches between the two; of which packages the tools run on; and
- * of the repo's licence, named alike wherever it is named.
+ * Tests of how tolkien-language-and-speech-tools installs its
+ * dependencies: crypto-price-fetchers from npm, as a development package
+ * alone, as every other package, and none from git or a url, which npm 12 refuses; which install scripts
+ * run; which packages the tools run on; and the repo's licence, named
+ * alike wherever it is named.
  * @module test/dependencies.test
  */
 
@@ -28,25 +28,40 @@ function manifest() {
 }
 
 describe("crypto-price-fetchers", () => {
-  it("is installed from GitHub, following its main branch or its latest release", () => {
-    assert.match(
-      manifest().dependencies["crypto-price-fetchers"],
-      /^github:nottoseethesun\/crypto-price-fetchers#(main|semver:\*)$/,
+  it("is a development package alone, installed from npm by a range of its versions from 2.2.0, the first that gives the steps of a system test in LXD", () => {
+    const { dependencies, devDependencies } = manifest();
+    assert.equal(Object.hasOwn(dependencies, "crypto-price-fetchers"), false);
+    const range = /^\^2\.(\d+)\.\d+$/.exec(
+      devDependencies["crypto-price-fetchers"],
     );
+    assert.ok(range !== null && Number(range[1]) >= 2, "a range from 2.2.0");
+    assert.ok(import.meta.resolve("crypto-price-fetchers/lib/lxd-system-test"));
+  });
+});
+
+describe("the dependencies", () => {
+  it("each come from the npm registry, by a range of versions, and none from git or a url, which npm 12 refuses to install", () => {
+    const named = manifest();
+    for (const group of ["dependencies", "devDependencies"]) {
+      for (const [name, spec] of Object.entries(named[group])) {
+        assert.doesNotMatch(
+          spec,
+          /^(github:|gitlab:|bitbucket:|git\+|git:|git@|https?:|file:)|^[\w.-]+\/[\w.-]+/,
+          `${group} → ${name} is ${spec}`,
+        );
+      }
+    }
+    const lock = JSON.parse(
+      fs.readFileSync(path.join(REPO_TOP, "package-lock.json"), "utf8"),
+    );
+    for (const [where, entry] of Object.entries(lock.packages)) {
+      if (where === "" || entry.resolved === undefined) continue;
+      assert.match(entry.resolved, /^https:\/\/registry\.npmjs\.org\//, where);
+    }
   });
 
-  it("gives the versions tool that npm run github-project-deps runs", () => {
-    assert.equal(
-      manifest().scripts["github-project-deps"],
-      "github-project-deps",
-    );
-    const store = fileURLToPath(
-      import.meta.resolve("crypto-price-fetchers/api-key-store"),
-    );
-    const packageTop = path.join(path.dirname(store), "..");
-    assert.ok(
-      fs.existsSync(path.join(packageTop, "bin", "github-project-deps.js")),
-    );
+  it("run no install script that allowScripts does not allow, and onnxruntime-node's, which fetches only the files of graphics cards, is refused", () => {
+    assert.deepEqual(manifest().allowScripts, { "onnxruntime-node": false });
   });
 });
 
@@ -54,11 +69,12 @@ describe("the tools' packages", () => {
   it("are dependencies, since the tools are what the project is for, and the gate's packages are devDependencies", () => {
     const { dependencies, devDependencies } = manifest();
     assert.deepEqual(Object.keys(dependencies).sort(), [
+      "ajv",
       "commander",
-      "crypto-price-fetchers",
       "onnxruntime-node",
     ]);
     assert.ok(Object.hasOwn(devDependencies, "eslint"));
+    assert.ok(Object.hasOwn(devDependencies, "crypto-price-fetchers"));
   });
 });
 
