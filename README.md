@@ -353,4 +353,4 @@ the full text.
 The owner's other projects:
 
 - GitHub: <https://github.com/nottoseethesun?tab=repositories>
-- GitLab: <https://gitlab.com/dashboard/projects>
+- GitLab: <https://gitlab.com/users/nottotouchtheearth/projects>
