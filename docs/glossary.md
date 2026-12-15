@@ -48,6 +48,17 @@ listening page, is introduced in the doc that is its home.
   container runs a whole Linux, launched from an image such as Ubuntu's,
   apart from the computer that runs it; `lxc` is LXD's command line, and
   `lxd init` sets LXD up.
+- **apt**, **Homebrew** and **Chocolatey**: the package managers that
+  install programs on a system, with the programs they need: apt
+  Debian's and Ubuntu's, Homebrew an outside party's for macOS, and
+  Chocolatey an outside party's for Windows. apt installs for the whole
+  computer, so it runs under **sudo**, which runs a command as the
+  computer's administrator once the user gives a password; Chocolatey
+  installs only in a terminal run as administrator
+  ([The Installer](architecture.md#the-installer)).
+- **curl**: an outside party's program that downloads the file at a
+  web address. macOS and Windows 10 and later come with it; on Linux, the
+  system's package manager installs it ([Install Manually](install-manually.md)).
 - **espeak-ng** and **ffmpeg**: outside parties' programs, which the
   reading tool runs,
   installed on the computer apart from the package: espeak-ng, a speech

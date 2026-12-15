@@ -17,13 +17,14 @@ import { builtinModules } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** The commands the package gives, one for each tool. */
+/** The commands the package gives: one for each tool, the installer of what the tools need beside the package, and the one that prints the README. */
 const COMMANDS = Object.freeze([
-  "eldamo-lookup",
-  "fetch-outside-sources",
-  "listening-page",
-  "spoken-reading",
-  "text-sounds",
+  "tlst-eldamo-lookup",
+  "tlst-install",
+  "tlst-listening-page",
+  "tlst-spoken-reading",
+  "tlst-text-sounds",
+  "tlst-tolkien-language-and-speech-tools",
 ]);
 
 /** The modules of `lib/` the package gives a program to import, by name. */
@@ -109,7 +110,7 @@ describe("the package on npm", () => {
     });
   });
 
-  it("gives the five command lines as commands, each its start file in bin/end-user/, which git keeps executable and whose first line names Node", () => {
+  it("gives the six command lines as commands, each its start file in bin/end-user/, which git keeps executable and whose first line names Node", () => {
     const { bin } = manifest();
     assert.deepEqual(Object.keys(bin).sort(), COMMANDS);
     const modes = execFileSync("git", ["ls-files", "--stage", "bin/end-user"], {
@@ -133,10 +134,11 @@ describe("the package on npm", () => {
     }
   });
 
-  it("ships the commands, every module, the shipped defaults and the page the builder fills, and none of the tests, the docs, the workflows or the worked examples", () => {
+  it("ships the commands, the script npm runs after it installs the package, every module, the shipped defaults and the page the builder fills, and none of the tests, the docs, the workflows or the worked examples", () => {
     const files = packedFiles();
     const shipped = [
       ...COMMANDS.map((command) => `bin/end-user/${command}.js`),
+      "bin/after-install.js",
       ...fs
         .readdirSync(path.join(repoTop(), "lib"))
         .map((name) => `lib/${name}`),

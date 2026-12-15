@@ -173,7 +173,7 @@ them.
 ### The Tool
 
 Working out the sounds and the stress of every word by hand is slow, and
-a slip is not seen until the text is heard. `npm run text-sounds`,
+a slip is not seen until the text is heard. `npm run tlst-text-sounds`,
 this repo's command line for a writer who has a Sindarin text in a file,
 applies the rules of [The Sounds](#the-sounds) and [Stress](#stress) to
 each word and prints the text in one of three forms: in IPA, with a dot
@@ -218,15 +218,15 @@ a comma: the voice pauses at each.
 
 ### The Steps
 
-The reading is made by `npm run spoken-reading`, this repo's command
+The reading is made by `npm run tlst-spoken-reading`, this repo's command
 line for a writer who has the voice's file, espeak-ng and ffmpeg on their
 computer: it speaks the Sindarin sentences of a gloss file with the Piper
 voice, raises the upper part of the voice's pitch range, and writes the
 MP3 file. [The command list](../project-commands.md#the-tools) gives
 its options. The voice's file is not in the repo:
-`npm run fetch-outside-sources`, this repo's command for the outside
-sources its tools read, fetches it, with its settings file, into a folder
-of the owner's home, where the tool takes it
+`npm run tlst-install`, this repo's installer of what its tools need
+beside the package, fetches it, with its settings file, into a folder
+of the user's home, where the tool takes it
 ([The Outside Sources](../architecture.md#the-outside-sources)), and
 [the manifest](../../assets/sindarin/MANIFEST.md#the-programs) gives its
 rights. The figures of the example's reading, its speaker,
@@ -234,9 +234,9 @@ pace, pauses and rise, are in `assets/sindarin/caption.reading.json`,
 which the tool reads and checks, so that none is written in its code.
 
 ```bash
-npm run fetch-outside-sources
-node bin/end-user/text-sounds.js ~/sindarin/sentences.txt --exceptions assets/sindarin/caption.names.json > assets/sindarin/caption.ipa.txt
-npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
+npm run tlst-install
+node bin/end-user/tlst-text-sounds.js ~/sindarin/sentences.txt --exceptions assets/sindarin/caption.names.json > assets/sindarin/caption.ipa.txt
+npm run tlst-spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
 ```
 
 The first command fetches the voice, unless it is already there. The
@@ -244,8 +244,8 @@ second writes the caption's file of sounds from `sentences.txt`, the
 `sindarin` values of `assets/sindarin/caption.gloss.json` written one to
 a line by hand, a working file kept in a folder outside the repo, here
 `~/sindarin/`. It runs the sounds tool with `node`, not through npm,
-since npm prints the command it runs ahead of the command's output, which
-would go into the file. The third command makes the reading, in five
+since npm before version 12 prints the command it runs ahead of the
+command's output, which would go into the file. The third command makes the reading, in five
 steps:
 
 1. It takes each sentence without its year and quotation marks
@@ -301,7 +301,7 @@ A README cannot play the reading: GitHub's page for an audio file kept in
 a repo has no player. So the README of the project a caption belongs to
 links to a listening page, a web page with a player, on the project's own
 site on GitHub Pages, the service of GitHub that serves a repo's web
-pages. `npm run listening-page`, this repo's command line for a writer
+pages. `npm run tlst-listening-page`, this repo's command line for a writer
 who has a caption's gloss and its reading, builds that page: it writes
 `index.html` and a copy of the reading into a folder.
 [The command list](../project-commands.md#the-tools) gives its options, and
@@ -326,7 +326,7 @@ The example's is `assets/sindarin/caption.page.json`:
 | `audio` | The name the reading takes beside the page: the name of an MP3 file, with no folder. |
 
 ```bash
-npm run listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page
+npm run tlst-listening-page -- --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ../listening-page
 ```
 
 The command builds the example's page in `listening-page/`, a new folder

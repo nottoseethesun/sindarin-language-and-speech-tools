@@ -9,19 +9,26 @@
  * to the same rule. Each command line runs in a child process, from the
  * repo's top folder, with no way to the owner's keys; a help is printed
  * before any file is read. `commandLines` lists the three tools, the
- * fetch of the outside sources and the builder of a listening page, in
- * `bin/end-user/`, and the bins of
+ * installer of what they need beside the package, the builder of a
+ * listening page and the command that prints the README, in
+ * `bin/end-user/`, the script npm runs
+ * after it installs the package, `bin/after-install.js`, and the bins of
  * crypto-price-fetchers the npm targets run: `run-actionlint` and
  * `run-zizmor`, which the lint, `npm run audit:actionlint` and
  * `npm run audit:zizmor` run. A second test holds the list to the
  * repo, so a command line added later is held to the rule too, and a
  * third holds each example in the help of this repo's command lines to
  * the options its command line requires, so each runs as it is written.
+ * A fourth runs each of the repo's command lines that takes a fixed
+ * number of arguments with one more, which it must refuse before it reads
+ * a file or runs a program.
  */
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -73,11 +80,16 @@ function dependencyBins() {
 function ownCommandLines() {
   const env = ownSettingsEnv();
   return [
-    { file: "bin/end-user/eldamo-lookup.js", command: [] },
-    { file: "bin/end-user/text-sounds.js", command: [] },
-    { file: "bin/end-user/spoken-reading.js", command: [] },
-    { file: "bin/end-user/fetch-outside-sources.js", command: [] },
-    { file: "bin/end-user/listening-page.js", command: [] },
+    { file: "bin/end-user/tlst-eldamo-lookup.js", command: [] },
+    { file: "bin/end-user/tlst-text-sounds.js", command: [] },
+    { file: "bin/end-user/tlst-spoken-reading.js", command: [] },
+    { file: "bin/end-user/tlst-listening-page.js", command: [] },
+    { file: "bin/end-user/tlst-install.js", command: [] },
+    {
+      file: "bin/end-user/tlst-tolkien-language-and-speech-tools.js",
+      command: [],
+    },
+    { file: "bin/after-install.js", command: [] },
   ].map((commandLine) => ({ ...commandLine, env }));
 }
 
@@ -102,7 +114,7 @@ function commandLines() {
  * file, by the file node runs.
  */
 const COMMAND_MODULES = Object.freeze({
-  "lib/fetch-outside-sources.js": "bin/end-user/fetch-outside-sources.js",
+  "lib/install.js": "bin/end-user/tlst-install.js",
 });
 
 /**
@@ -187,4 +199,66 @@ describe("the examples in the help of this repo's command lines", () => {
       }
     });
   }
+});
+
+/**
+ * The arguments of each of the repo's command lines that takes a fixed
+ * number of them, all it needs to run, laid out for a temp folder: the
+ * text the sounds tool reads, the folder the page builder and the reading
+ * tool write into, and programs that are not there, so that no reading
+ * runs espeak-ng or ffmpeg.
+ *
+ * @param {string} folder - The temp folder
+ * @returns {[string, string[]][]} Each command line's file and arguments
+ */
+function argumentsTaken(folder) {
+  const text = path.join(folder, "ithil.txt");
+  fs.writeFileSync(text, "Ithil\n");
+  const example = "assets/sindarin/caption";
+  const out = path.join(folder, "out");
+  const nowhere = path.join(folder, "no-such-program");
+  return [
+    ["bin/end-user/tlst-text-sounds.js", [text]],
+    [
+      "bin/end-user/tlst-spoken-reading.js",
+      [
+        ...["--figures", `${example}.reading.json`],
+        ...["--gloss", `${example}.gloss.json`],
+        ...["--exceptions", `${example}.names.json`],
+        ...["--out", path.join(out, "reading.mp3")],
+        ...["--espeak-ng", nowhere, "--ffmpeg", nowhere],
+      ],
+    ],
+    [
+      "bin/end-user/tlst-listening-page.js",
+      [
+        ...["--page", `${example}.page.json`],
+        ...["--gloss", `${example}.gloss.json`],
+        ...["--reading", `${example}.reading.mp3`],
+        ...["--out", out],
+      ],
+    ],
+    ["bin/end-user/tlst-tolkien-language-and-speech-tools.js", []],
+  ];
+}
+
+describe("this repo's command lines, given an argument they do not take", () => {
+  it("each refuses it, with exit code 1, before it reads a file or runs a program", () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tlst-arguments-"));
+    try {
+      for (const [file, args] of argumentsTaken(folder)) {
+        const run = spawnSync(process.execPath, [file, ...args, "extra"], {
+          cwd: REPO_TOP,
+          env: { ...process.env, ...ownSettingsEnv() },
+          encoding: "utf8",
+        });
+        assert.equal(run.status, 1, file);
+        assert.match(run.stderr, /^error: too many arguments\./, file);
+        assert.equal(run.stdout, "", file);
+        assert.equal(fs.existsSync(path.join(folder, "out")), false, file);
+      }
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
 });

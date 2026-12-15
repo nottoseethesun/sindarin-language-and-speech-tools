@@ -48,7 +48,7 @@ Eldamo writes a Middle Quenya word as its source spells it, with `k` and
 `cato`, afterwards, for the lexicon's `kato`.
 
 ```bash
-npm run eldamo-lookup -- --language quenya gloss moon
+npm run tlst-eldamo-lookup -- --language quenya gloss moon
 ```
 
 The command lists the Quenya, Middle Quenya and neo-Quenya words that
@@ -59,7 +59,7 @@ mean moon, Quenya's first.
 Tolkien's Roman spelling of Quenya gives each letter, or pair of letters,
 one sound, and *The Lord of the Rings*, Appendix E, "Writing and
 Spelling", says what each is. `lib/quenya-sounds.js` holds those rules,
-and the sounds tool applies them: `npm run text-sounds -- text.txt
+and the sounds tool applies them: `npm run tlst-text-sounds -- text.txt
 --language quenya` prints a Quenya text in the International Phonetic
 Alphabet (IPA), the alphabet in which each symbol stands for one speech
 sound ([The Tool](pronouncing.md#the-tool)). The rules also write each
@@ -147,7 +147,7 @@ voice, the Piper voice `fi_FI-harri-medium`, a model of one Finnish
 speaker, whose language has what Quenya's sounds ask for: its five vowels
 short and long, held consonants, and all six of its diphthongs.
 [The manifest](../../assets/quenya/MANIFEST.md#the-voice) gives the voice's
-rights and its address, and `npm run fetch-outside-sources` fetches it.
+rights and its address, and `npm run tlst-install` fetches it.
 
 Three things follow from the voice:
 
@@ -168,8 +168,8 @@ English and in Quenya. The Quenya's files are in `assets/quenya/`, and
 [its manifest](../../assets/quenya/MANIFEST.md) says what each holds.
 
 No reader who knows Quenya has checked the text. Every word is in the
-record with its source, and each ending follows a form Eldamo attests,
-but a turn of phrase may be at fault.
+record, most with a source, and each ending follows a form Eldamo
+attests, but a turn of phrase may be at fault.
 
 ### Names
 
@@ -246,9 +246,9 @@ The example's reading and its page are made by these commands, from the
 repo's top folder:
 
 ```bash
-npm run fetch-outside-sources
-npm run spoken-reading -- --language quenya --figures assets/quenya/caption.reading.json --gloss assets/quenya/caption.gloss.json --exceptions assets/quenya/caption.names.json --out assets/quenya/caption.reading.mp3
-npm run listening-page -- --language quenya --page assets/quenya/caption.page.json --gloss assets/quenya/caption.gloss.json --reading assets/quenya/caption.reading.mp3 --out _site
+npm run tlst-install
+npm run tlst-spoken-reading -- --language quenya --figures assets/quenya/caption.reading.json --gloss assets/quenya/caption.gloss.json --exceptions assets/quenya/caption.names.json --out assets/quenya/caption.reading.mp3
+npm run tlst-listening-page -- --language quenya --page assets/quenya/caption.page.json --gloss assets/quenya/caption.gloss.json --reading assets/quenya/caption.reading.mp3 --out _site
 ```
 
 The first fetches the Finnish voice, unless it is already there. The

@@ -36,7 +36,7 @@ chosen for the caption.
 ## The Files
 
 Each file is written by hand but `caption.ipa.txt`, which this repo's
-Sindarin sounds tool, `npm run text-sounds`, writes from the sentences
+Sindarin sounds tool, `npm run tlst-text-sounds`, writes from the sentences
 of `caption.gloss.json`
 ([The Tool](../../docs/language/pronouncing.md#the-tool)). That file and
 the reading are made again when a sentence changes.
@@ -47,8 +47,8 @@ the reading are made again when a sentence changes.
 | `caption.words.json` | The record of every word of those sentences: the form in the text, its dictionary form, its meaning, the stage of the language and the mark Eldamo files it under, the mutation or plural it shows and what causes it, a source, and a note where a choice was made. `test/caption-example.test.js` holds it to the sentences' words. |
 | `caption.names.json` | The two words of the caption that are not spelt by Sindarin's rules, Tolkien and PulseChain, each with its sounds, which the Sindarin sounds tool takes with `--exceptions`. |
 | `caption.ipa.txt` | The sentences, one to a line, in the International Phonetic Alphabet, the alphabet in which each symbol stands for one speech sound, with a dot between syllables and a mark before each stressed one, by the rules of [The Sounds](../../docs/language/pronouncing.md#the-sounds) and [Stress](../../docs/language/pronouncing.md#stress). `test/sindarin-sounds.test.js` holds it to what the tool gives for the sentences. |
-| `caption.reading.json` | The figures of the reading: its speaker, how much the voice varies, its pace, its pauses, its loudness, by how much and where its pitch is raised, and the form of the MP3 file. This repo's Sindarin reading tool, `npm run spoken-reading`, takes them with `--figures` ([The Steps](../../docs/language/pronouncing.md#the-steps)), and `test/spoken-reading.test.js` holds the file to the tool's check. |
-| `caption.page.json` | The words of the caption's listening page, the web page that plays the reading, that are not the caption's: the project and its address, the heading, the introduction, the note on the voice, the words that introduce the Sindarin, and the name the reading takes beside the page. This repo's page builder, `npm run listening-page`, takes them with `--page` ([A Page That Plays the Reading](../../docs/language/pronouncing.md#a-page-that-plays-the-reading)), and `test/listening-page.test.js` holds the file to the builder's check. |
+| `caption.reading.json` | The figures of the reading: its speaker, how much the voice varies, its pace, its pauses, its loudness, by how much and where its pitch is raised, and the form of the MP3 file. This repo's Sindarin reading tool, `npm run tlst-spoken-reading`, takes them with `--figures` ([The Steps](../../docs/language/pronouncing.md#the-steps)), and `test/spoken-reading.test.js` holds the file to the tool's check. |
+| `caption.page.json` | The words of the caption's listening page, the web page that plays the reading, that are not the caption's: the project and its address, the heading, the introduction, the note on the voice, the words that introduce the Sindarin, and the name the reading takes beside the page. This repo's page builder, `npm run tlst-listening-page`, takes them with `--page` ([A Page That Plays the Reading](../../docs/language/pronouncing.md#a-page-that-plays-the-reading)), and `test/listening-page.test.js` holds the file to the builder's check. |
 
 The reading itself is `caption.reading.mp3`, in this folder;
 [The Steps](../../docs/language/pronouncing.md#the-steps) makes it.
@@ -58,14 +58,16 @@ The reading itself is `caption.reading.mp3`, in this folder;
 The repo keeps none of what this section lists. The lexicon and the
 programs are named with their version, their rights and their address;
 the books are named by title and part. A reader who repeats the work gets
-the lexicon and the voice with `npm run fetch-outside-sources`, this
-repo's command that fetches both into a folder of the owner's home. It
+the lexicon and the voice with `npm run tlst-install`, this repo's
+installer, which fetches both into a folder of the user's home. It
 takes each at the commit that
 `lib/outside-sources.js` pins, and refuses a download whose SHA-256, the
 checksum that changes when any byte of a file does, is not the one
 written there
 ([The Outside Sources](../../docs/architecture.md#the-outside-sources)).
-The other programs are installed from the addresses below.
+It installs espeak-ng and ffmpeg too, with the system's package
+manager, and onnxruntime-node comes with the repo's packages
+([The Programs](#the-programs)).
 
 ### The Lexicon
 
@@ -108,7 +110,7 @@ repo quotes no passage of either.
 
 The reading was made with four programs. espeak-ng and ffmpeg are
 installed on the computer, and the voice is fetched to it, by
-`npm run fetch-outside-sources`; the repo keeps none of the three.
+`npm run tlst-install`; the repo keeps none of the three.
 onnxruntime-node comes with the repo's packages, as a dependency.
 [The Steps](../../docs/language/pronouncing.md#the-steps) says what each
 does in turn.
@@ -117,7 +119,7 @@ does in turn.
 | ------- | ------------ | ------ | ------- | ----------- |
 | espeak-ng, an open-source speech synthesizer | 1.50, with its Welsh voice, `cy` | [GNU General Public License, version 3](https://github.com/espeak-ng/espeak-ng/blob/master/COPYING) | [its repository](https://github.com/espeak-ng/espeak-ng) | Printed the caption's phoneme codes as the sounds of its Welsh voice, in the International Phonetic Alphabet. |
 | `cy_GB-bu_tts-medium`, a Piper voice: a model of seven Welsh speakers for Piper, an open-source neural speech synthesizer | the file of December 2026, 77 megabytes | The repository of Piper's voices is under the MIT licence; the voice's model card names its recordings, techiaith's `bu-tts-cy-en`, as under the CC-BY licence | [the voice](https://huggingface.co/rhasspy/piper-voices/tree/main/cy/cy_GB/bu_tts/medium), in [the repository of Piper's voices](https://huggingface.co/rhasspy/piper-voices); [the recordings](https://huggingface.co/datasets/techiaith/bu-tts-cy-en) | Spoke the caption, from its sounds, in the voice of its speaker `benyw-gogledd-pro`. |
-| onnxruntime-node, a package that runs such a model on Node, the program that runs JavaScript outside a browser | 1.31.1, on Node 24.9; `.npmrc` at the repo's top tells its install to leave out the files for graphics cards, which the reading does not use | MIT licence | [its repository](https://github.com/microsoft/onnxruntime) | Ran the voice. |
+| onnxruntime-node, a package that runs such a model on Node, the program that runs JavaScript outside a browser | 1.31.1, on Node 24.9; `allowScripts`, in `package.json`, refuses its install script, which downloads only libraries for graphics cards, which the reading does not use | MIT licence | [its repository](https://github.com/microsoft/onnxruntime) | Ran the voice. |
 | ffmpeg, an open-source converter of audio and video | 4.4.2 | LGPL or GPL, as [its page on licences](https://ffmpeg.org/legal.html) sets out | [ffmpeg.org](https://ffmpeg.org/) | Raised the upper half of the voice's pitch range with its `rubberband` filter, which is [the Rubber Band library](https://github.com/breakfastquay/rubberband), and wrote the sound as MP3. |
 
 ## Rights in What the Folder Keeps

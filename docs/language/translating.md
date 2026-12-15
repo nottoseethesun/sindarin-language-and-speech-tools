@@ -109,7 +109,7 @@ which Eldamo's page on its notation does not define.
 
 Finding the Sindarin for an English word means searching the meanings of
 all three stages at once, and seeing each hit's stage and mark.
-`npm run eldamo-lookup`, this repo's command line for a writer who has
+`npm run tlst-eldamo-lookup`, this repo's command line for a writer who has
 fetched Eldamo's data file, does that. It works in Sindarin unless
 `--language` names another language that the repo's settings define
 ([The Languages](../architecture.md#the-languages)), as they define Quenya
@@ -123,17 +123,17 @@ grammar, which the same file holds, and counts the entries under each
 mark. [The command list](../project-commands.md#the-tools) gives its options.
 
 The data file is fetched first, once on a computer.
-`npm run fetch-outside-sources`, this repo's command for the outside
-sources its tools read, puts it in a folder of the owner's home, where
+`npm run tlst-install`, this repo's installer of what its tools need
+beside the package, puts it in a folder of the user's home, where
 the lookup reads it, and checks that it is the version this repo pins
 ([The Outside Sources](../architecture.md#the-outside-sources)).
 
 ```bash
-npm run fetch-outside-sources
-npm run eldamo-lookup -- gloss moon waterfall
-npm run eldamo-lookup -- word talan --notes
-npm run eldamo-lookup -- word Imladris --names
-npm run eldamo-lookup -- grammar "soft mutation"
+npm run tlst-install
+npm run tlst-eldamo-lookup -- gloss moon waterfall
+npm run tlst-eldamo-lookup -- word talan --notes
+npm run tlst-eldamo-lookup -- word Imladris --names
+npm run tlst-eldamo-lookup -- grammar "soft mutation"
 ```
 
 The first command fetches the data file, with the voice that the reading

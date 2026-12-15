@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * The spoken reading of a text in one of Tolkien's languages:
- * `spoken-reading …`, the package's bin, which
- * `npm run spoken-reading -- …` runs in a clone of the repo.
- * @module bin/end-user/spoken-reading
+ * `tlst-spoken-reading …`, the package's bin, which
+ * `npm run tlst-spoken-reading -- …` runs in a clone of the repo.
+ * @module bin/end-user/tlst-spoken-reading
  *
  * What: speaks the sentences of a gloss file, such as the worked
  * example's, in Sindarin or in another language that has rules of sounds
@@ -20,7 +20,7 @@
  * that onnxruntime-node runs, loaded only when a reading is made; and
  * ffmpeg, which raises the pitch and writes the MP3. This file declares
  * the command line with commander and hands `makeReading` its options.
- * The voice is the one `fetch-outside-sources` keeps for the language
+ * The voice is the one `tlst-install` keeps for the language
  * (`lib/outside-sources.js`), unless `--voice` names another. It sets the
  * run to end quietly when the program reading its output stops reading.
  */
@@ -42,7 +42,7 @@ read by a voice of Welsh speakers, and Quenya by a Finnish voice.
 
 The voice is a Piper voice, a file whose name ends in .onnx, with its
 settings in a file of the same name and .json after it. The repo keeps no
-voice: fetch-outside-sources fetches one for each of the two languages,
+voice: tlst-install fetches one for each of the two languages,
 with its settings, into tolkien-language-and-speech-tools/outside-sources/
 in the folder $XDG_DATA_HOME names, or in ~/.local/share when that is
 unset, empty or no absolute path, where the tool takes the language's
@@ -50,21 +50,22 @@ unless --voice names another.
 The figures file gives the speaker, or null for a voice of one speaker,
 the pace, the pauses and by how much the high pitches are raised. The
 gloss gives the sentences, each under the language's key. espeak-ng and
-ffmpeg must be installed; --espeak-ng and --ffmpeg name them when they are
-not on the PATH.
+ffmpeg must be installed, and when the figures' rise is above 0, ffmpeg
+must have its rubberband filter, which raises the pitch; --espeak-ng and
+--ffmpeg name them when they are not on the PATH.
 
 Examples:
   The reading of the sentences of a gloss in Sindarin, with its figures
   and the sounds of the words names.json lists, into reading.mp3:
-    $ spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
+    $ tlst-spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
   The same, with a voice kept in another folder and espeak-ng in a folder
   of its own:
-    $ spoken-reading --voice ~/voices/cy_GB-bu_tts-medium.onnx --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3 --espeak-ng ~/espeak-ng/bin/espeak-ng
+    $ tlst-spoken-reading --voice ~/voices/cy_GB-bu_tts-medium.onnx --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3 --espeak-ng ~/espeak-ng/bin/espeak-ng
   From a clone of the repo, the reading of the worked example, in
   Sindarin, as the repo keeps it:
-    $ npm run spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
+    $ npm run tlst-spoken-reading -- --figures assets/sindarin/caption.reading.json --gloss assets/sindarin/caption.gloss.json --exceptions assets/sindarin/caption.names.json --out assets/sindarin/caption.reading.mp3
   From a clone of the repo, the reading of its own caption, in Quenya:
-    $ npm run spoken-reading -- --language quenya --figures assets/quenya/caption.reading.json --gloss assets/quenya/caption.gloss.json --exceptions assets/quenya/caption.names.json --out assets/quenya/caption.reading.mp3
+    $ npm run tlst-spoken-reading -- --language quenya --figures assets/quenya/caption.reading.json --gloss assets/quenya/caption.gloss.json --exceptions assets/quenya/caption.names.json --out assets/quenya/caption.reading.mp3
 
 Exit codes:
   0  the reading was written
@@ -80,7 +81,8 @@ Exit codes:
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {
-  const command = new Command("spoken-reading")
+  const command = new Command("tlst-spoken-reading")
+    .allowExcessArguments(false)
     .description(
       "Speaks the sentences of a gloss file, in one of Tolkien's languages, with a neural voice, raises the upper part of the voice's pitch range when the figures say so, and writes the reading as an MP3 file.",
     )
@@ -91,7 +93,7 @@ function buildCommand({ settings, refusal }) {
     )
     .option(
       "--voice <file>",
-      "the Piper voice's .onnx file (default: the voice fetch-outside-sources fetches for the language)",
+      "the Piper voice's .onnx file (default: the voice tlst-install fetches for the language)",
     )
     .requiredOption(
       "--figures <file>",

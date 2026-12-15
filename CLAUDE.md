@@ -26,29 +26,46 @@ reply, a log line, an error message, a test's output, or a listing.
 
 The repo has three tools for the languages J. R. R. Tolkien invented,
 which work in two of his Elvish ones, Sindarin and Quenya, and take the
-language with `--language`. `eldamo-lookup` finds words, and prints the
+language with `--language`. `tlst-eldamo-lookup` finds words, and prints the
 grammar articles, in the data file of Eldamo, a lexicon of Tolkien's
-languages; `text-sounds` gives a text as its sounds; and
-`spoken-reading` speaks a text with a neural voice. Each is a command
+languages; `tlst-text-sounds` gives a text as its sounds; and
+`tlst-spoken-reading` speaks a text with a neural voice. Each is a command
 line, declared with commander, the package that reads a command line's
 options, beside the module that does its work, which the tests run
-directly. A fourth command line, `fetch-outside-sources`, fetches the
-outside sources two of them read ([Outside sources](#outside-sources)).
-It is declared with commander in its module,
-`lib/fetch-outside-sources.js`, which its start file runs, so that its
-tests run the whole command with a stand-in for Node's fetch. A fifth,
-`listening-page`, builds a web page that plays a reading, in a folder for
-the caption's project to copy into its repo and publish: it publishes
-nothing itself. One package holds all five, the top `package.json`.
+directly. A fourth command line, `tlst-install`, installs what the tools
+need beside the package, asking y or n before each part and running the
+system's package manager in the terminal (the owner's choices): the
+outside sources two of them read, which it fetches with
+`lib/fetch-outside-sources.js` ([Outside sources](#outside-sources)),
+and the programs the reading runs. It is declared with commander in its
+module, `lib/install.js`, which its start file runs, so that its tests
+run the whole command with stand-ins for Node's fetch and for the
+programs it runs ([The Installer](docs/architecture.md#the-installer));
+a global install of the package that runs its install script ends
+with the message that names it
+([Its Dependencies](docs/publishing-to-npm.md#its-dependencies)); and
+`docs/install-manually.md` gives its steps by hand, for a computer where
+it does not work (the owner's rule). A fifth, `tlst-listening-page`,
+builds a web page that plays a reading, in a folder for the caption's
+project to copy into its repo and publish: it publishes nothing itself.
+A sixth, `tlst-tolkien-language-and-speech-tools`, prints the README, the
+User Manual, with `--print-readme`, an option no other command line
+takes, and its `--help` lists every command of the package, says how to
+read the README on the user's own computer, and gives the addresses on
+GitHub of the README and of `docs/` (the owner's rules). One package
+holds all six, the top `package.json`.
 
 ## Where things are
 
 The programs a reader runs from a terminal are in `bin/`. Those only an
 end user normally runs are in `bin/end-user/`, the owner's rule: the three
-tools, the fetch of the outside sources and the builder of a listening
-page. Any other program goes
-anywhere under `bin/` but there. Each tool's module is in `lib/`, under
-the tool's name, `lib/outside-sources.js` holds the pins of the
+tools, the installer, the builder of a listening page and the command
+that prints the README. Any other
+program goes
+anywhere under `bin/` but there, as `bin/after-install.js`, which npm
+runs after it installs the package, does. Each tool's module is in `lib/`, under
+its command's name without `tlst-`, but for the sounds tool, whose modules
+are below; `lib/outside-sources.js` holds the pins of the
 outside sources, and `lib/home-folders.js` gives the two folders of the
 owner's home that hold his settings and the outside sources. A language's rules of spelling and sound are a module
 of the language's name, `lib/sindarin-sounds.js` and
@@ -111,14 +128,15 @@ outside source with its version, its rights and its address, and
 
 Those a tool reads, Eldamo's data file and, for each language that has a
 reading, a voice with its settings, are
-fetched by `fetch-outside-sources` into `outside-sources/` in the folder of
+fetched by `tlst-install` into `outside-sources/` in the folder of
 the user's data in the user's home, the owner's choice over keeping copies. Each file is taken
 at one commit of the repository that publishes it, never at a branch, and
 is refused unless its SHA-256 is the one `lib/outside-sources.js` pins:
 that module is the one home of each file's address, size and SHA-256
 ([The Outside Sources](docs/architecture.md#the-outside-sources)). A new
-version is taken by changing the pins and the manifest together, which a
-test holds to each other. A tool takes its file from that folder unless
+version is taken by changing together the pins, the manifests and the
+`curl` lines of `docs/install-manually.md`, which tests hold to each
+other. A tool takes its file from that folder unless
 an option names another.
 
 ## Tolkien's names
@@ -159,7 +177,9 @@ covers the files, the gates, the tests and CI (the gates, run by GitHub
 Actions on each pull request and each push to `main`),
 `docs/project-commands.md` lists every command, those npm runs and those
 run with `node`, as LP Ranger's `docs/` does,
-`docs/publishing-to-npm.md` says how the repo is published on npm, and
+`docs/install-manually.md` gives the steps that install by hand what
+`tlst-install` installs, `docs/publishing-to-npm.md` says how the repo is
+published on npm, and
 `docs/glossary.md` introduces the tools and terms that doc and the
 gates' checks name. The docs on the languages
 themselves are in `docs/language/`, the owner's place for them:
@@ -185,7 +205,9 @@ introduces what its reader needs in a few words.
 
 Each fact lives in one text, its home, and the other texts link to its
 heading. The docs above are the homes of what they cover. The README is
-the home of a user's steps; `docs/glossary.md`, of tools and terms; and a
+the home of a user's steps, but for those that install by hand what
+`tlst-install` installs, whose home is `docs/install-manually.md`;
+`docs/glossary.md`, of tools and terms; and a
 topic's own doc, where the repo has one, of that topic. This file is the
 home of rules, with links to the docs that hold their facts, and states no
 fact a doc holds.
@@ -279,13 +301,13 @@ CI runs the gate on each, as two checks named for their roles, never for
 their versions: `check-latest-nodejs-lts` and
 `check-oldest-nodejs-supported`, in `ci.yml`. Moving to newer versions
 changes the two `node-version` values there, `NODE_VERSION` in
-`security-audit.yml`, `engines` and the docs, but never a check's or a
+`security-audit.yml` and in `publish.yml`, `engines` and the docs, but never a check's or a
 file's name, so `main`'s required checks stay as they are.
 
 ## Publishing to npm
 
 The repo is published on npm as `tolkien-language-and-speech-tools`,
-whose commands are its five command lines, and whose exports are the
+whose commands are its six command lines, and whose exports are the
 modules a program imports. `docs/publishing-to-npm.md` is the home of
 every rule of the package, and of the guidelines the owner's other repos
 are to take up: the package ships what `files` names alone; a program
@@ -309,7 +331,9 @@ a minute, its own (the owner's go-ahead). For the others: the lookup reads a sam
 (`test/fixtures/eldamo-sample.xml`), no test runs espeak-ng, a voice
 or ffmpeg, the outside programs a reading needs, and the fetch of the
 outside sources is run with a stand-in for Node's fetch, so no test
-downloads a file or reads the folder of the outside sources. `docs/engineering.md`
+downloads a file or reads the folder of the outside sources; the
+installer is run with stand-ins for the programs it looks at and runs,
+so no test runs a package manager. `docs/engineering.md`
 lists them.
 
 ```bash
@@ -319,7 +343,8 @@ npm run check
 
 ## Known bugs
 
-None is known. When one is found, it gets a test in
+One is known ([Known Bugs](docs/engineering.md#known-bugs)). When a bug
+is found, it gets a test in
 `test/known-bugs.test.js`, declared with `knownBug`
 (`test/helpers/known-bug.js`), so the test passes while the bug is present.
 The bug's fix makes its test fail; declare that test with `it` instead, in
