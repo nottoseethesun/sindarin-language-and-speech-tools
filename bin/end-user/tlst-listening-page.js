@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * The builder of a listening page: `listening-page …`, the package's
- * bin, which `npm run listening-page -- …` runs in a clone of the repo.
- * @module bin/end-user/listening-page
+ * The builder of a listening page: `tlst-listening-page …`, the package's
+ * bin, which `npm run tlst-listening-page -- …` runs in a clone of the repo.
+ * @module bin/end-user/tlst-listening-page
  *
  * What: writes a web page that plays the spoken reading of a caption in
  * one of Tolkien's languages and shows the caption's words, with a copy
@@ -51,10 +51,10 @@ alone.
 
 Examples:
   The page of a caption, in a new folder beside the folder it is run in:
-    $ listening-page --page caption.page.json --gloss caption.gloss.json --reading caption.reading.mp3 --out ../listening-page
+    $ tlst-listening-page --page caption.page.json --gloss caption.gloss.json --reading caption.reading.mp3 --out ../listening-page
   From a clone of the repo, the page of the worked example, with the
   language named, into the folder of a project's site:
-    $ npm run listening-page -- --language sindarin --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ~/code/a-project/pages-site
+    $ npm run tlst-listening-page -- --language sindarin --page assets/sindarin/caption.page.json --gloss assets/sindarin/caption.gloss.json --reading assets/sindarin/caption.reading.mp3 --out ~/code/a-project/pages-site
 
 Exit codes:
   0  the page and the reading were written, and each file's path printed
@@ -68,7 +68,8 @@ Exit codes:
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {
-  const command = new Command("listening-page")
+  const command = new Command("tlst-listening-page")
+    .allowExcessArguments(false)
     .description(
       "Builds a listening page, a web page that plays the spoken reading of a caption in one of Tolkien's languages and shows the caption's words, in a folder for a project to copy into its repo and publish.",
     )

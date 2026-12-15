@@ -5,7 +5,7 @@
  * values, in `lib/listening-page.js`; the page built from the worked
  * example's files, its player and its reading; a page in another
  * language; and the builder's command line,
- * `bin/end-user/listening-page.js`, run as its user runs it. Each build
+ * `bin/end-user/tlst-listening-page.js`, run as its user runs it. Each build
  * goes into a temp folder of the test's own, and the command line reads
  * an owner's `config.json` of the test's own
  * (`test/helpers/own-settings.js`), never the owner's.
@@ -87,7 +87,7 @@ function exampleInto(folder) {
 function runBuilder(args, own = {}) {
   return spawnSync(
     process.execPath,
-    ["bin/end-user/listening-page.js", ...args],
+    ["bin/end-user/tlst-listening-page.js", ...args],
     {
       cwd: REPO_TOP,
       encoding: "utf8",

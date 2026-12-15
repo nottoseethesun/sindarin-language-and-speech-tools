@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * The sounds of a text in one of Tolkien's languages:
- * `text-sounds <text-file>`, the package's bin, which
- * `npm run text-sounds -- <text-file>` runs in a clone of the repo.
- * @module bin/end-user/text-sounds
+ * `tlst-text-sounds <text-file>`, the package's bin, which
+ * `npm run tlst-text-sounds -- <text-file>` runs in a clone of the repo.
+ * @module bin/end-user/tlst-text-sounds
  *
  * What: prints a text written in Sindarin, or in another of Tolkien's
  * languages whose rules of sounds are written, as its sounds: in the
@@ -61,14 +61,14 @@ are those of its Finnish voice.
 Examples:
   A Sindarin text in the International Phonetic Alphabet, its punctuation
   kept:
-    $ text-sounds text.txt
+    $ tlst-text-sounds text.txt
   The same text for espeak-ng, each word as phoneme codes between [[ and
   ]], with each word a file of exceptions lists given the sounds listed
   for it:
-    $ text-sounds text.txt --format espeak --exceptions names.json
+    $ tlst-text-sounds text.txt --format espeak --exceptions names.json
   From a clone of the repo, a Quenya text, as one JSON object for each
   word, with its syllables and its stress, through npm:
-    $ npm run text-sounds -- quenya.txt --language quenya --format json
+    $ npm run tlst-text-sounds -- quenya.txt --language quenya --format json
 
 Exit codes:
   0  the text was printed in the form asked for
@@ -96,11 +96,12 @@ function formOf(value) {
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {
-  const command = new Command("text-sounds")
+  const command = new Command("tlst-text-sounds")
     .description(
       "Prints a text in one of Tolkien's languages, in his Roman spelling, as its sounds: in the International Phonetic Alphabet, in the phoneme codes of a voice of espeak-ng, or as JSON.",
     )
     .argument("<text-file>", "a UTF-8 file of text in the language")
+    .allowExcessArguments(false)
     .addOption(
       new Option("--language <language>", "the text's language")
         .choices(Object.keys(settings.languages))

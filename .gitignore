@@ -8,7 +8,7 @@ api-keys.json.tmp
 # no commit holds an owner's settings
 /config.json
 
-# The repo's site on GitHub Pages, as `npm run listening-page` builds it
+# The repo's site on GitHub Pages, as `npm run tlst-listening-page` builds it
 # for a look at it before a push: the workflow pages.yml builds it anew
 _site/
 

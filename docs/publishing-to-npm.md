@@ -11,8 +11,9 @@ tools and terms they name are in [`glossary.md`](glossary.md).
 
 A repo on npm installs with one command, from any folder, with no clone:
 `npm install --global tolkien-language-and-speech-tools` puts this
-repo's five commands on the computer, the three tools, the fetch of the
-outside sources and the builder of a listening page
+repo's six commands on the computer, the three tools, the installer of
+what the tools need beside the package, the builder of a listening page
+and the command that prints the README
 ([The Tools](architecture.md#the-tools)). A version on npm
 never changes, so each install of it gives the same files.
 
@@ -73,12 +74,12 @@ a published package holds no `private` field.
 the tools read as they run, and no test, doc, workflow or example. npm
 adds to them, whatever `files` says, `package.json`, the README, the
 licence, a `COPYING` file and the files `main`, `browser` and `bin` name,
-and never ships `.git`, `.npmrc`, `node_modules` or `package-lock.json`. This repo ships its commands, its
-modules, its shipped defaults and the page the builder of a listening
-page fills:
+and never ships `.git`, `.npmrc`, `node_modules` or `package-lock.json`. This repo ships its commands, the
+script npm runs after it installs the package, its modules, its shipped
+defaults and the page the builder of a listening page fills:
 
 ```json
-"files": ["assets/listening-page/", "bin/end-user/", "config-example.json", "lib/"]
+"files": ["assets/listening-page/", "bin/after-install.js", "bin/end-user/", "config-example.json", "lib/"]
 ```
 
 `npm pack --dry-run` lists every file the package would ship, and its
@@ -128,9 +129,21 @@ This repo refuses onnxruntime-node's. onnxruntime-node, the package that
 runs the voice, ships the library that runs it on the processor in its
 own package, as its authors publish it, and its script fetches only the
 files a graphics card would run the voice with, on Linux on x64, which
-the reading does not use. The repo's own package has no install script,
-and ships no program but its JavaScript; the programs a tool runs, such
-as espeak-ng and ffmpeg, are installed apart from it.
+the reading does not use.
+
+The repo's own package has one install script, its `postinstall`,
+`bin/after-install.js`, which fetches nothing. At a global install, it
+writes to the terminal that more is left to install, and that
+`tlst-install` installs it ([The Installer](architecture.md#the-installer)).
+It writes to the terminal itself, `/dev/tty` on Linux and
+macOS and the console on Windows, since npm 11 shows what an install
+script prints only when the script fails. npm 12 runs it only when the
+install allows it, as it does any package's script. Step 2 of the
+README's install skips it, and onnxruntime-node's, with
+`--ignore-scripts`, since its reader is following the steps already
+([2. Install the Tools](../README.md#2-install-the-tools)). The package ships no
+program but its JavaScript; the programs a tool runs, such as espeak-ng
+and ffmpeg, are installed apart from it, by `tlst-install` or by hand.
 
 ## The User's Files, Outside the Package
 
@@ -169,11 +182,11 @@ list:
   install that runs the command, in every project run with that Node, so
   it is run once for each Node install.
 - It refuses a flag it does not know. So a program's own flags go after
-  `--` in `npm run` and `npm exec`, as in `npm run text-sounds -- --help`.
+  `--` in `npm run` and `npm exec`, as in `npm run tlst-text-sounds -- --help`.
   npx puts that `--` in itself, before the program's name, save after
   `--no`, or another `--no-` option but `--no-install`, whose next word it
   takes as the option's value; so a `--` follows such an option, as in
-  `npx --no -- text-sounds ithil.txt`.
+  `npx --no -- tlst-text-sounds ithil.txt`.
 - `npm pack --json` and `npm publish --json` print an object of each
   package, by its name, and `npm view --json` always prints an array.
 
@@ -341,5 +354,6 @@ A repo is ready for its first version when:
   ([The User's Files, Outside the Package](#the-users-files-outside-the-package));
 - `publish.yml` is on `main`, and zizmor reports no finding of high
   severity in any workflow;
-- the README's install is `npm install --global <name>`, and its steps
-  run the commands by their names.
+- the README's install is `npm install --global <name>`, with
+  `--ignore-scripts` before the name when the tools need no install
+  script, as here, and its steps run the commands by their names.

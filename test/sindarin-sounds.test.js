@@ -3,7 +3,7 @@
  * `lib/sindarin-sounds.js`, which give a Sindarin text its sounds, held to
  * the rules of `docs/language/pronouncing.md` and to the IPA file the repo keeps
  * for the worked example, the caption of a README banner; and of the
- * sounds tool's command line, `bin/end-user/text-sounds.js`, run as its
+ * sounds tool's command line, `bin/end-user/tlst-text-sounds.js`, run as its
  * user runs it, in Sindarin and in the language `--language` names, with
  * an owner's `config.json` of the test's own
  * (`test/helpers/own-settings.js`).
@@ -73,11 +73,15 @@ function sindarinFile(name) {
  * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
  */
 function run(args, own = {}) {
-  return spawnSync(process.execPath, ["bin/end-user/text-sounds.js", ...args], {
-    cwd: REPO_TOP,
-    encoding: "utf8",
-    env: { ...process.env, ...ownSettingsEnv(own) },
-  });
+  return spawnSync(
+    process.execPath,
+    ["bin/end-user/tlst-text-sounds.js", ...args],
+    {
+      cwd: REPO_TOP,
+      encoding: "utf8",
+      env: { ...process.env, ...ownSettingsEnv(own) },
+    },
+  );
 }
 
 describe("a Sindarin word's sounds", () => {

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * The lookup in Eldamo's data file: `eldamo-lookup <command> [terms…]`,
- * the package's bin, which `npm run eldamo-lookup -- <command> [terms…]`
+ * The lookup in Eldamo's data file: `tlst-eldamo-lookup <command> [terms…]`,
+ * the package's bin, which `npm run tlst-eldamo-lookup -- <command> [terms…]`
  * runs in a clone of the repo.
- * @module bin/end-user/eldamo-lookup
+ * @module bin/end-user/tlst-eldamo-lookup
  *
  * What: lists the words of one of Tolkien's languages, in Eldamo, the
  * lexicon of his languages, whose English gloss or Elvish form has a
@@ -19,7 +19,7 @@
  * `--language` names, of those the repo's settings define
  * (`lib/languages.js`), or the one the settings name when the option is
  * left out. The data file it reads is the copy
- * `fetch-outside-sources` keeps (`lib/outside-sources.js`),
+ * `tlst-install` keeps (`lib/outside-sources.js`),
  * unless `--data-file` names another. It sets the run to end quietly when
  * the program reading its output stops reading.
  */
@@ -57,7 +57,7 @@ import {
 function helpAfter(settings) {
   return `
 The data file is eldamo-data.xml, the one file in which Eldamo publishes
-its content. This repo does not keep it: fetch-outside-sources fetches it
+its content. This repo does not keep it: tlst-install fetches it
 to ${keptPath(OUTSIDE_FILES.lexicon)},
 where the lookup reads it unless --data-file names another copy.
 
@@ -93,22 +93,22 @@ Commands:
 
 Examples:
   The words that mean moon, then those that mean waterfall:
-    $ eldamo-lookup gloss moon waterfall
+    $ tlst-eldamo-lookup gloss moon waterfall
   The entries of talan, one for each stage that has it, with their sources
   and Eldamo's notes:
-    $ eldamo-lookup word talan --notes
+    $ tlst-eldamo-lookup word talan --notes
   The entry of a name, which a listing leaves out without --names:
-    $ eldamo-lookup word Imladris --names
+    $ tlst-eldamo-lookup word Imladris --names
   Every word with ithil in it, from a clone of the repo, through npm:
-    $ npm run eldamo-lookup -- word ithil --part
+    $ npm run tlst-eldamo-lookup -- word ithil --part
   The titles of the grammar articles, then one article:
-    $ eldamo-lookup grammar
-    $ eldamo-lookup grammar "soft mutation"
+    $ tlst-eldamo-lookup grammar
+    $ tlst-eldamo-lookup grammar "soft mutation"
   Every word with ithil in it, with the language named:
-    $ eldamo-lookup --language sindarin word ithil --part
+    $ tlst-eldamo-lookup --language sindarin word ithil --part
   How many entries each stage has under each mark, in a copy of the data
   file kept in another folder:
-    $ eldamo-lookup --data-file ~/eldamo/eldamo-data.xml marks
+    $ tlst-eldamo-lookup --data-file ~/eldamo/eldamo-data.xml marks
 
 Exit codes:
   0  something was found and printed
@@ -209,7 +209,7 @@ function termsMistake(name, terms) {
  * @returns {import('commander').Command} The command, with its action
  */
 function buildCommand({ settings, refusal }) {
-  const command = new Command("eldamo-lookup")
+  const command = new Command("tlst-eldamo-lookup")
     .description(
       "Looks the words of one of Tolkien's languages up in Eldamo's data file, the lexicon of his languages, by English gloss or Elvish form, and prints the language's grammar articles.",
     )
@@ -227,7 +227,7 @@ function buildCommand({ settings, refusal }) {
         "Eldamo's data file, eldamo-data.xml",
       ).default(
         keptPath(OUTSIDE_FILES.lexicon),
-        "the copy fetch-outside-sources fetches",
+        "the copy tlst-install fetches",
       ),
     )
     .addArgument(

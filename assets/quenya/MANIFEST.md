@@ -29,7 +29,7 @@ the sounds, the voice and what was chosen for the caption.
 ## The Files
 
 Each file is written by hand but the reading, which this repo's reading
-tool, `npm run spoken-reading`, makes from the sentences of
+tool, `npm run tlst-spoken-reading`, makes from the sentences of
 `caption.gloss.json` ([The Steps](../../docs/language/quenya.md#the-steps)). The
 reading is made again when a sentence changes.
 
@@ -39,15 +39,15 @@ reading is made again when a sentence changes.
 | `caption.words.json` | The record of every word of those sentences outside their brackets: the form in the text, its dictionary form, its meaning, the stage of the language and the mark Eldamo files it under, the ending it shows and what that says, a source, and a note where a choice was made. `test/caption-example.test.js` holds it to the sentences' words. |
 | `caption.names.json` | The two names of the caption that are not spelt by Quenya's rules, Tolkien and Ælfwine, in the forms the sentences give them, each with its sounds, which the sounds tool and the reading tool take with `--exceptions`. |
 | `caption.reading.json` | The figures of the reading: no speaker, since the voice has one alone; how much the voice varies, its pace, its pauses and its loudness; no rise of its pitch; and the form of the MP3 file. The reading tool takes them with `--figures`, and `test/spoken-reading.test.js` holds the file to the tool's check. |
-| `caption.page.json` | The words of the caption's listening page, the web page that plays the reading, that are not the caption's: the project and its address, the heading, the introduction, the note on the voice, the voice's name, address and credit, the words that introduce the Quenya, and the name the reading takes beside the page. The page builder, `npm run listening-page`, takes them with `--page`, and `test/readme-banner-caption.test.js` holds the README's link to the heading. |
+| `caption.page.json` | The words of the caption's listening page, the web page that plays the reading, that are not the caption's: the project and its address, the heading, the introduction, the note on the voice, the voice's name, address and credit, the words that introduce the Quenya, and the name the reading takes beside the page. The page builder, `npm run tlst-listening-page`, takes them with `--page`, and `test/readme-banner-caption.test.js` holds the README's link to the heading. |
 
 The reading itself is `caption.reading.mp3`, in this folder.
 
 ## Outside Sources
 
 The repo keeps none of what this section lists.
-`npm run fetch-outside-sources` fetches the voice, with the first
-example's, into a folder of the owner's home
+`npm run tlst-install` fetches the voice, with the first
+example's, into a folder of the user's home
 ([The Outside Sources](../../docs/architecture.md#the-outside-sources)).
 
 ### The Voice

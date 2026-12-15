@@ -14,11 +14,12 @@
   ],
   "type": "module",
   "bin": {
-    "eldamo-lookup": "bin/end-user/eldamo-lookup.js",
-    "fetch-outside-sources": "bin/end-user/fetch-outside-sources.js",
-    "listening-page": "bin/end-user/listening-page.js",
-    "spoken-reading": "bin/end-user/spoken-reading.js",
-    "text-sounds": "bin/end-user/text-sounds.js"
+    "tlst-eldamo-lookup": "bin/end-user/tlst-eldamo-lookup.js",
+    "tlst-install": "bin/end-user/tlst-install.js",
+    "tlst-listening-page": "bin/end-user/tlst-listening-page.js",
+    "tlst-spoken-reading": "bin/end-user/tlst-spoken-reading.js",
+    "tlst-text-sounds": "bin/end-user/tlst-text-sounds.js",
+    "tlst-tolkien-language-and-speech-tools": "bin/end-user/tlst-tolkien-language-and-speech-tools.js"
   },
   "exports": {
     "./eldamo-lookup": "./lib/eldamo-lookup.js",
@@ -32,17 +33,20 @@
   },
   "files": [
     "assets/listening-page/",
+    "bin/after-install.js",
     "bin/end-user/",
     "config-example.json",
     "lib/"
   ],
   "scripts": {
-    "eldamo-lookup": "node bin/end-user/eldamo-lookup.js",
-    "text-sounds": "node bin/end-user/text-sounds.js",
-    "spoken-reading": "node bin/end-user/spoken-reading.js",
-    "fetch-outside-sources": "node bin/end-user/fetch-outside-sources.js",
-    "listening-page": "node bin/end-user/listening-page.js",
+    "tlst-install": "node bin/end-user/tlst-install.js",
+    "tlst-eldamo-lookup": "node bin/end-user/tlst-eldamo-lookup.js",
+    "tlst-text-sounds": "node bin/end-user/tlst-text-sounds.js",
+    "tlst-spoken-reading": "node bin/end-user/tlst-spoken-reading.js",
+    "tlst-listening-page": "node bin/end-user/tlst-listening-page.js",
+    "tlst-tolkien-language-and-speech-tools": "node bin/end-user/tlst-tolkien-language-and-speech-tools.js",
     "prepare": "husky",
+    "postinstall": "node bin/after-install.js",
     "lint": "eslint . --max-warnings 0 && markdownlint-cli2 && npm run format:check && run-actionlint .github/workflows/*.yml && run-zizmor --min-severity high . && npm run knip:files",
     "lint:fix": "eslint . --fix && markdownlint-cli2 --fix && npm run format",
     "format": "prettier --write \"**/*.{js,json,yml,yaml}\"",

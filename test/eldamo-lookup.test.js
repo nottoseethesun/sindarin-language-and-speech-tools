@@ -1,11 +1,11 @@
 /**
  * Tests of the lookup in Eldamo's data file: the reading of the xml and
  * the matching of `lib/eldamo-lookup.js`, and its command line,
- * `bin/end-user/eldamo-lookup.js`, run as its user runs it, against a
+ * `bin/end-user/tlst-eldamo-lookup.js`, run as its user runs it, against a
  * sample in the form of Eldamo's file, `test/fixtures/eldamo-sample.xml`,
  * written for these tests and named with `--data-file`. The repo keeps no
  * copy of Eldamo's own file, and no test reads the copy
- * `npm run fetch-outside-sources` fetches. The command line reads an
+ * `tlst-install` fetches. The command line reads an
  * owner's `config.json` of the test's own (`test/helpers/own-settings.js`),
  * never the owner's.
  * @module test/eldamo-lookup.test
@@ -76,7 +76,7 @@ function entry(stage, word) {
 function run(args, dataFile = SAMPLE, own = {}) {
   return spawnSync(
     process.execPath,
-    ["bin/end-user/eldamo-lookup.js", "--data-file", dataFile, ...args],
+    ["bin/end-user/tlst-eldamo-lookup.js", "--data-file", dataFile, ...args],
     {
       cwd: REPO_TOP,
       encoding: "utf8",
@@ -301,7 +301,7 @@ describe("the lookup's command line", () => {
     );
     const helped = run(["--help"], SAMPLE, { colour: "blue" });
     assert.equal(helped.status, 0);
-    assert.match(helped.stdout, /^Usage: eldamo-lookup /);
+    assert.match(helped.stdout, /^Usage: tlst-eldamo-lookup /);
   });
 
   it("ends with exit code 1 when nothing is found, for terms that do not fit the command, and for a data file that is not there, naming the command that fetches it", () => {
@@ -317,7 +317,7 @@ describe("the lookup's command line", () => {
     assert.equal(missing.status, 1);
     assert.equal(
       missing.stderr,
-      "Error: There is no file test/fixtures/none.xml: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --data-file names another.\n",
+      "Error: There is no file test/fixtures/none.xml: tlst-install, or npm run tlst-install in a clone of the repo, fetches the copy this repo pins, and --data-file names another.\n",
     );
   });
 });

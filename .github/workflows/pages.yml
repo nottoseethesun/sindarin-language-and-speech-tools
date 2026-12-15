@@ -5,7 +5,7 @@
 # Quenya. The README's link beneath the caption opens it.
 #
 # The site is built by the repo's own builder of listening pages,
-# `npm run listening-page`, from the caption's files in assets/quenya/,
+# `npm run tlst-listening-page`, from the caption's files in assets/quenya/,
 # so the page is never kept as a copy that could fall behind them. The
 # build job runs on a pull request too, so that a change which breaks the
 # page is found before it is merged; the deploy job runs on `main` alone.
@@ -59,7 +59,7 @@ jobs:
 
       - name: Build the site in _site
         run: >-
-          npm run listening-page --
+          npm run tlst-listening-page --
           --language quenya
           --page assets/quenya/caption.page.json
           --gloss assets/quenya/caption.gloss.json

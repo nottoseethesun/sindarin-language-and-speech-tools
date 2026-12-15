@@ -22,17 +22,17 @@ their lore. Tolkien left both unfinished, so a text written in either
 today is pieced together from his words and his rules. These tools do the
 looking up and the sounding out, and the docs give the method.
 
-- The lookup, `eldamo-lookup`, finds the Sindarin or the Quenya for an
+- The lookup, `tlst-eldamo-lookup`, finds the Sindarin or the Quenya for an
   English word in Eldamo, a lexicon of Tolkien's languages, and shows
   where each word comes from: Tolkien's own writing, or a later writer's.
-- The sounds tool, `text-sounds`, writes a text in either language as
+- The sounds tool, `tlst-text-sounds`, writes a text in either language as
   its sounds, with each word's syllables and stress.
-- The reading tool, `spoken-reading`, speaks a text with a neural voice,
+- The reading tool, `tlst-spoken-reading`, speaks a text with a neural voice,
   a model trained on recordings of a person. Sindarin is read by a Welsh
   speaker's voice, since Welsh is the language whose sounds Tolkien
   modelled Sindarin's on, and Quenya by a Finnish one, since he drew on
   Finnish, with Latin and Greek, for Quenya's.
-- The page builder, `listening-page`, writes a web page that plays a
+- The page builder, `tlst-listening-page`, writes a web page that plays a
   reading and shows its words, for any project to publish beside a
   caption that it gives in one of the two languages.
 
@@ -50,7 +50,11 @@ browser, and are written for nothing else.
 ## Table of Contents
 
 - [Install](#install)
-  - [What the Repo Does Not Keep](#what-the-repo-does-not-keep)
+  - [1. Check Node](#1-check-node)
+  - [2. Install the Tools](#2-install-the-tools)
+  - [3. Install the Rest](#3-install-the-rest)
+  - [Update](#update)
+  - [Uninstall](#uninstall)
 - [Run](#run)
   - [Look a Word Up](#look-a-word-up)
   - [Write a Text as Its Sounds](#write-a-text-as-its-sounds)
@@ -64,64 +68,235 @@ browser, and are written for nothing else.
 
 ## Install
 
-The tools need Node 24 or newer, and npm, which comes with it
-([the glossary](docs/glossary.md#programs-and-services)), to install them
-from npm's registry as commands of the computer:
+Run the steps in order, in a terminal; on Windows, in Command Prompt.
+Step 3 is needed only by the tools it names.
+
+### 1. Check Node
 
 ```bash
-npm install --global tolkien-language-and-speech-tools
+node --version
 ```
 
-Node 24 and 26 come with npm 11, which `npm --version` shows. With it,
-put `ONNXRUNTIME_NODE_INSTALL=skip` before the command: on Linux on x64,
-it keeps onnxruntime-node, the package that runs the voice, from fetching
-files the reading does not use
-([Its Dependencies](docs/publishing-to-npm.md#its-dependencies)). npm 12
-needs no variable: it runs no package's install script unless the install
-allows it, so it skips onnxruntime-node's, and ends with a warning,
-`… install scripts blocked because they are not covered by allowScripts:`,
-and the commands that would allow it, which would fetch those files. Run
-again, the install command takes a newer version, and
-`npm uninstall --global tolkien-language-and-speech-tools` removes the
-tools; neither touches the files of your own that the tools read, which
-are kept in your home
-([The User's Files, Outside the Package](docs/publishing-to-npm.md#the-users-files-outside-the-package)).
+**Check:** it prints `v24` or higher, such as `v24.11.1` or `v26.1.0`.
+`npm`, which installs the tools, comes with Node
+([the glossary](docs/glossary.md#programs-and-services)).
 
-### What the Repo Does Not Keep
+**If not:** install Node with [`nvm`](https://github.com/nvm-sh/nvm),
+which keeps any versions you already have, then check again.
 
-The repo copies nothing that others hold rights in. Two of the tools read
-such files, and the reading tool runs two programs that you install.
-
-| Tool | What it needs |
-| ---- | ------------- |
-| `eldamo-lookup` | `eldamo-data.xml`, the one file in which Eldamo publishes its lexicon. |
-| `text-sounds` | Nothing more. |
-| `spoken-reading` | A Piper voice for the text's language, a model of Welsh speakers for Sindarin and of a Finnish speaker for Quenya: a file whose name ends in `.onnx`, with its settings in a file of the same name and `.json` after it. espeak-ng, a speech synthesizer, and ffmpeg, a converter of audio, installed on the computer. |
-
-One command fetches the lexicon and the two voices, each with its
-settings, into a folder of your home, which `fetch-outside-sources --help`
-names and where the two tools look for them:
+On macOS, first:
 
 ```bash
-fetch-outside-sources
+xcode-select --install
+touch ~/.zshrc
 ```
 
-The command takes each file from one commit of the repository that
-publishes it, and refuses a download whose SHA-256, the checksum that
-changes when any byte of a file does, is not the one this repo writes for
-it. Run again, it keeps each file that is still as it was fetched and
-fetches any other again.
-[The manifest](assets/sindarin/MANIFEST.md#outside-sources) gives the
-version, the size and the rights of each source, and
-[the Quenya example's](assets/quenya/MANIFEST.md#the-voice) those of the
-Finnish voice. A tool reads another
-copy of its file when an option names one: `--data-file` for the lookup,
-and `--voice` for the reading tool.
+On Debian or Ubuntu, first:
+
+```bash
+sudo apt update
+sudo apt install curl
+```
+
+On Linux and macOS, with or without Homebrew, install `nvm`:
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+```
+
+Then, in a new terminal:
+
+```bash
+nvm install --lts
+```
+
+On Windows, with [Chocolatey](https://chocolatey.org/install), in a
+Command Prompt run as administrator, install nvm for Windows:
+
+```bat
+choco install nvm
+```
+
+Then, in a new Command Prompt:
+
+```bat
+nvm install lts
+nvm use lts
+```
+
+The installer on [nodejs.org](https://nodejs.org/en/download) also
+works, but keeps only one version of Node.
+
+### 2. Install the Tools
+
+```bash
+npm install --global --ignore-scripts tolkien-language-and-speech-tools
+tlst-text-sounds --help
+```
+
+The install puts six commands on the computer, each run by its name,
+with no `npm` before it: `tlst-install`, which step 3 runs,
+`tlst-eldamo-lookup`, `tlst-text-sounds`, `tlst-spoken-reading`,
+`tlst-listening-page`, and `tlst-tolkien-language-and-speech-tools`,
+whose `--print-readme` prints this README.
+
+`--ignore-scripts` skips the install scripts of the packages the tools
+use. The tools need none of them. One, in onnxruntime-node, the package
+that runs the voice, downloads 285 MB of libraries for NVIDIA graphics
+cards on Linux on x64, and fails the whole install when that download
+fails;
+the tools run the voice on the processor and never use those libraries
+([Its Dependencies](docs/publishing-to-npm.md#its-dependencies)).
+
+**Check:** the second command prints the help of `tlst-text-sounds`.
+
+**If it fails:** if npm reported `EACCES`, it cannot write where your
+Node is installed: install Node with `nvm`, as in step 1, and repeat
+this step. If `tlst-text-sounds` is not found, open a new terminal and repeat
+the check. With `nvm`, first switch to the Node you installed the tools
+with:
+
+```bash
+nvm use --lts
+```
+
+On Windows:
+
+```bat
+nvm use lts
+```
+
+### 3. Install the Rest
+
+Needed by `tlst-eldamo-lookup` and `tlst-spoken-reading` alone. On
+Windows, first open a Command Prompt run as administrator, since
+Chocolatey installs programs only there.
+
+```bash
+tlst-install
+```
+
+It looks at the two parts the tools need beside the package, and asks,
+`y` or `n`, before it installs one that is missing: Eldamo's lexicon and
+the voices, 171 MB, which it downloads into a folder in your home; and
+espeak-ng and ffmpeg, which it installs with apt on Debian or Ubuntu,
+Homebrew on macOS, or Chocolatey on Windows, by the commands of
+[Install Manually](docs/install-manually.md#2-install-espeak-ng-and-ffmpeg).
+Then it checks each part.
+
+**Check:** its last line is `Everything the tools need is installed.`
+
+**If it fails:** the lines above it name each part that is missing. If
+a program was installed just now, open a new terminal, and run the
+command above again: it checks each part again, and installs only what
+is still missing. Otherwise, install that part by hand, as
+[Install Manually](docs/install-manually.md) says.
+
+### Update
+
+Repeat steps 2 and 3: the install takes the newest version, and
+`tlst-install` fetches any file that version pins anew.
+
+### Uninstall
+
+Undo the steps you took:
+
+1. Remove the tools, with the packages npm installed for them:
+
+   ```bash
+   npm uninstall --global tolkien-language-and-speech-tools
+   ```
+
+2. Delete the fetched files and your settings. On Linux and macOS:
+
+   ```bash
+   rm -rf ~/.local/share/tolkien-language-and-speech-tools
+   rm -rf ~/.config/tolkien-language-and-speech-tools
+   ```
+
+   On Windows:
+
+   ```bat
+   rmdir /s /q "%USERPROFILE%\.local\share\tolkien-language-and-speech-tools"
+   rmdir /s /q "%USERPROFILE%\.config\tolkien-language-and-speech-tools"
+   ```
+
+   If you set `XDG_DATA_HOME` or `XDG_CONFIG_HOME`, the folders are in
+   those instead.
+
+3. Remove espeak-ng and ffmpeg, if nothing else uses them. On Debian or
+   Ubuntu:
+
+   ```bash
+   sudo apt remove espeak-ng ffmpeg
+   sudo apt autoremove
+   ```
+
+   On macOS:
+
+   ```bash
+   brew uninstall espeak-ng ffmpeg-full
+   brew autoremove
+   ```
+
+   If Homebrew's plain `ffmpeg` was there before, link it again:
+
+   ```bash
+   brew link ffmpeg
+   ```
+
+   On Windows, in a Command Prompt run as administrator:
+
+   ```bat
+   choco uninstall espeak-ng ffmpeg
+   ```
+
+4. Remove the Node that step 1 installed, if nothing else uses it. The
+   first command lists your versions. On Linux and macOS:
+
+   ```bash
+   nvm ls
+   nvm deactivate
+   nvm uninstall <version>
+   ```
+
+   On Windows:
+
+   ```bat
+   nvm ls
+   nvm uninstall <version>
+   ```
+
+5. Remove `nvm`, if nothing else uses it. On Linux and macOS, follow
+   [its removal steps](https://github.com/nvm-sh/nvm#uninstalling--removal).
+   On Windows, in a Command Prompt run as administrator:
+
+   ```bat
+   choco uninstall nvm
+   ```
+
+#### Linux: Remove Only the Graphics-Card Libraries
+
+If the tools were installed on Linux without `--ignore-scripts`,
+onnxruntime-node may have downloaded its NVIDIA libraries. To check:
+
+```bash
+find "$(npm prefix --global)/lib/node_modules/tolkien-language-and-speech-tools" -name 'libonnxruntime_providers_*'
+```
+
+If it lists files, install the tools again as step 2 does:
+
+```bash
+npm uninstall --global tolkien-language-and-speech-tools
+npm install --global --ignore-scripts tolkien-language-and-speech-tools
+```
+
+Then the check lists nothing.
 
 ## Run
 
 Each tool is a command, which answers `--help` with its options,
-examples and exit codes, as `text-sounds --help`.
+examples and exit codes, as `tlst-text-sounds --help`.
 [`docs/project-commands.md`](docs/project-commands.md) lists every
 command.
 
@@ -138,8 +313,8 @@ beside it to work in a language.
 ### Look a Word Up
 
 ```bash
-eldamo-lookup gloss moon
-eldamo-lookup word talan --notes
+tlst-eldamo-lookup gloss moon
+tlst-eldamo-lookup word talan --notes
 ```
 
 The first command lists the words whose English meaning has the word
@@ -152,7 +327,7 @@ and how a text is put into Sindarin with it.
 ### Write a Text as Its Sounds
 
 ```bash
-text-sounds text.txt
+tlst-text-sounds text.txt
 ```
 
 The command prints the Sindarin text of `text.txt` in the International
@@ -165,7 +340,7 @@ speech sound: `Ithil` comes out as `ˈi.θil`.
 ### Speak a Text
 
 ```bash
-spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
+tlst-spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
 ```
 
 The command speaks the Sindarin sentences of `gloss.json` with the
@@ -183,7 +358,7 @@ what the tool does with it. The Quenya example is spoken with
 ### Build a Page That Plays the Reading
 
 ```bash
-listening-page --page caption.page.json --gloss caption.gloss.json --reading caption.reading.mp3 --out ../listening-page
+tlst-listening-page --page caption.page.json --gloss caption.gloss.json --reading caption.reading.mp3 --out ../listening-page
 ```
 
 GitHub shows no player for an audio file kept in a repo, so a README
@@ -201,18 +376,18 @@ gives the steps, and the words a page file holds.
 ### Run Programmatically
 
 A program of your own can import the modules that do the tools' work.
-Install the package in the program's project, and fetch the outside
-sources, which the lookup and the reading read:
+Install the package in the program's project, with `--ignore-scripts`
+as step 2 does, then what the tools need beside it, as step 3 does
+([3. Install the Rest](#3-install-the-rest)):
 
 ```bash
-npm install tolkien-language-and-speech-tools
-npx fetch-outside-sources
+npm install --ignore-scripts tolkien-language-and-speech-tools
+npx tlst-install
 ```
 
 Each example below is a program of its own: save it as `example.mjs`, and
 run `node example.mjs`. Each takes its language, here Sindarin, from the
-settings, as the commands do. A reading needs espeak-ng and ffmpeg
-([What the Repo Does Not Keep](#what-the-repo-does-not-keep)).
+settings, as the commands do.
 
 #### Look Words Up
 
@@ -301,6 +476,9 @@ for (const name of written) console.log(name);
 
 ## Documentation
 
+- [`docs/install-manually.md`](docs/install-manually.md): the steps that
+  install by hand what `tlst-install` installs, for a computer where it
+  does not work.
 - [`docs/language/translating.md`](docs/language/translating.md): the
   method and the rules of grammar by which a text is put into Sindarin.
 - [`docs/language/pronouncing.md`](docs/language/pronouncing.md):
@@ -333,7 +511,7 @@ owner's repos: its `CLAUDE.md` and everything under its `docs/claude/`.
 Work on the repo is done in a clone of it, with npm 12, as
 [Quick Start](docs/engineering.md#quick-start) sets one up. There, each
 tool runs as an npm command, its flags after a `--`, as
-`npm run text-sounds -- --help`, and one command runs every check a
+`npm run tlst-text-sounds -- --help`, and one command runs every check a
 change must pass, which [`docs/engineering.md`](docs/engineering.md)
 lists; on Linux with LXD set up, its tests install the package in a fresh
 Ubuntu too

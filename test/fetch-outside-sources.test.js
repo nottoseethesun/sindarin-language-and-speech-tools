@@ -1,13 +1,14 @@
 /**
- * Tests of the fetch of the outside sources: the command line of
- * `lib/fetch-outside-sources.js`, which `npm run fetch-outside-sources`
- * runs, and `lib/outside-sources.js`, the files the repo pins and where
- * they are kept.
+ * Tests of the fetch of the outside sources: `fetchOutsideSources`, in
+ * `lib/fetch-outside-sources.js`, which `tlst-install` runs, and
+ * `lib/outside-sources.js`, the files the repo pins and where they are
+ * kept, with the steps of `docs/install-manually.md` that download them
+ * by hand.
  * @module test/fetch-outside-sources.test
  *
  * The tests ask nothing outside the computer: a stand-in fetch serves
  * stand-in files made here, with the SHA-256 of each worked out here, and
- * the command keeps them in temp folders of the test's own. No test
+ * the fetch keeps them in temp folders of the test's own. No test
  * downloads a file the repo pins.
  */
 
@@ -18,11 +19,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  DOWNLOAD_LIMIT_MS,
-  runFetchOutsideSources,
-} from "../lib/fetch-outside-sources.js";
-import { dataFolder } from "../lib/home-folders.js";
+import { fetchOutsideSources } from "../lib/fetch-outside-sources.js";
+import { TOOLS_FOLDER, dataFolder } from "../lib/home-folders.js";
 import {
   OUTSIDE_FILES,
   OUTSIDE_FOLDER,
@@ -40,6 +38,9 @@ const MANIFEST = "assets/sindarin/MANIFEST.md";
 
 /** The manifest that gives the Finnish voice's version and rights. */
 const QUENYA_MANIFEST = "assets/quenya/MANIFEST.md";
+
+/** The doc that gives the steps that install by hand what `tlst-install` installs. */
+const INSTALL_MANUALLY = "docs/install-manually.md";
 
 /** The temp folders made and not yet removed. */
 const tempFolders = [];
@@ -153,20 +154,22 @@ function taker() {
 }
 
 /**
- * Runs the command line on the stand-in files, unless others are given.
+ * Runs the fetch on the stand-in files, unless others are given.
  *
  * @param {Object} options - What the run uses: at least `fetch` and `folder`
- * @param {string[]} [args] - The arguments after the file node runs
- * @returns {Promise<{exitCode: number, stdout: string, stderr: string}>} How it ended and what it wrote
+ * @returns {Promise<{everyFile: boolean, stdout: string, stderr: string}>} Whether every file is there, and what it wrote
  */
-async function run(options, args = []) {
+async function run(options) {
   const stdout = taker();
   const stderr = taker();
-  const exitCode = await runFetchOutsideSources(
-    ["node", "bin/end-user/fetch-outside-sources.js", ...args],
-    { files: FILES, limitMs: 1000, stdout, stderr, ...options },
-  );
-  return { exitCode, stdout: stdout.text, stderr: stderr.text };
+  const everyFile = await fetchOutsideSources({
+    files: FILES,
+    limitMs: 1000,
+    stdout,
+    stderr,
+    ...options,
+  });
+  return { everyFile, stdout: stdout.text, stderr: stderr.text };
 }
 
 /**
@@ -193,7 +196,7 @@ describe("the fetch of the outside sources", () => {
     const fetch = serving(SERVED);
     const folder = newFolder();
     assert.deepEqual(await run({ fetch, folder }), {
-      exitCode: 0,
+      everyFile: true,
       stdout: lines(folder, [
         ["lexicon.xml", "fetching 29 bytes from the stand-in"],
         ["lexicon.xml", FETCHED],
@@ -212,7 +215,7 @@ describe("the fetch of the outside sources", () => {
     for (const [name, text] of Object.entries(TEXTS))
       assert.equal(fs.readFileSync(path.join(folder, name), "utf8"), text);
     assert.deepEqual(await run({ fetch, folder }), {
-      exitCode: 0,
+      everyFile: true,
       stdout: lines(
         folder,
         FILES.map((file) => [file.name, KEPT]),
@@ -228,7 +231,7 @@ describe("the fetch of the outside sources", () => {
     await run({ fetch, folder });
     fs.writeFileSync(path.join(folder, "voice.onnx"), "a changed voice");
     const again = await run({ fetch, folder });
-    assert.equal(again.exitCode, 0);
+    assert.equal(again.everyFile, true);
     assert.equal(
       again.stdout,
       lines(folder, [
@@ -247,7 +250,7 @@ describe("the fetch of the outside sources", () => {
     );
   });
 
-  it("refuses a download whose SHA-256 or size is not the one written for it, keeps nothing of it, fetches the other files, and exits with 1", async () => {
+  it("refuses a download whose SHA-256 or size is not the one written for it, keeps nothing of it, fetches the other files, and says not every file is there", async () => {
     const [lexicon, voice, settings] = FILES;
     const folder = newFolder();
     const refused = await run({
@@ -258,7 +261,7 @@ describe("the fetch of the outside sources", () => {
       folder,
       files: [lexicon, voice, { ...settings, bytes: settings.bytes + 1 }],
     });
-    assert.equal(refused.exitCode, 1);
+    assert.equal(refused.everyFile, false);
     const [ofVoice, ofSettings, ...rest] = refused.stderr.split("\n");
     assert.match(
       ofVoice,
@@ -275,7 +278,7 @@ describe("the fetch of the outside sources", () => {
   it("names the address of a download that fails, and the service of one that is not complete in time, making no folder", async () => {
     const folder = newFolder();
     assert.deepEqual(await run({ fetch: serving({}), folder }), {
-      exitCode: 1,
+      everyFile: false,
       stdout: lines(
         folder,
         FILES.map((file) => [
@@ -293,35 +296,11 @@ describe("the fetch of the outside sources", () => {
       files: [FILES[0]],
       limitMs: 50,
     });
-    assert.equal(late.exitCode, 1);
+    assert.equal(late.everyFile, false);
     assert.equal(
       late.stderr,
       "Could not download https://stand-in.example/lexicon.xml: the stand-in gave no answer within 0.05 seconds\n",
     );
-    assert.equal(fs.existsSync(folder), false);
-  });
-
-  it("answers --help with what it fetches, how much, the folder that keeps it and how long a download may take, and refuses an argument, each asking for nothing", async () => {
-    const fetch = serving(SERVED);
-    const folder = newFolder();
-    const help = await run({ fetch, folder, limitMs: DOWNLOAD_LIMIT_MS }, [
-      "--help",
-    ]);
-    assert.equal(help.exitCode, 0);
-    assert.equal(help.stderr, "");
-    assert.match(help.stdout, /^Usage: fetch-outside-sources \[options\]\n/);
-    assert.equal(
-      help.stdout.includes(
-        `\nfetches them, 76 bytes in all, into ${folder},\n`,
-      ),
-      true,
-    );
-    assert.match(help.stdout, / not complete within 30 minutes is stopped /);
-    const extra = await run({ fetch, folder }, ["extra"]);
-    assert.equal(extra.exitCode, 1);
-    assert.equal(extra.stdout, "");
-    assert.match(extra.stderr, /^error: too many arguments/);
-    assert.deepEqual(fetch.requests, []);
     assert.equal(fs.existsSync(folder), false);
   });
 });
@@ -399,6 +378,31 @@ describe("the files the repo pins", () => {
     ])
       assert.equal(manifest.includes(words), true, `it has "${words}"`);
   });
+
+  it("are each downloaded from its pinned address, under its name, into the folder the tools read, by the steps of docs/install-manually.md", () => {
+    const doc = fs.readFileSync(path.join(REPO_TOP, INSTALL_MANUALLY), "utf8");
+    const lines = doc.split("\n");
+    assert.deepEqual(
+      lines.filter((line) => line.startsWith("curl ")),
+      Object.values(OUTSIDE_FILES).map(
+        (file) => `curl -fL -o ${file.name} ${file.url}`,
+      ),
+    );
+    const home = path.join(path.sep, "home", "someone");
+    assert.equal(
+      path.join(dataFolder({}, home), OUTSIDE_FOLDER),
+      path.join(home, ".local", "share", TOOLS_FOLDER, OUTSIDE_FOLDER),
+    );
+    const unix = `~/.local/share/${TOOLS_FOLDER}/${OUTSIDE_FOLDER}`;
+    const windows = `"%USERPROFILE%\\.local\\share\\${TOOLS_FOLDER}\\${OUTSIDE_FOLDER}"`;
+    for (const line of [
+      `mkdir -p ${unix}`,
+      `cd ${unix}`,
+      `mkdir ${windows}`,
+      `cd /d ${windows}`,
+    ])
+      assert.equal(lines.includes(line), true, `it has "${line}"`);
+  });
 });
 
 describe("an outside file a tool is to read", () => {
@@ -410,7 +414,7 @@ describe("an outside file a tool is to read", () => {
     assert.equal(outsideFileAt(voice, "--voice"), voice);
     assert.throws(
       () => outsideFileAt(`${voice}.json`, "--voice"),
-      /^Error: There is no file .*voice\.onnx\.json: fetch-outside-sources, or npm run fetch-outside-sources in a clone of the repo, fetches the copy this repo pins, and --voice names another\.$/,
+      /^Error: There is no file .*voice\.onnx\.json: tlst-install, or npm run tlst-install in a clone of the repo, fetches the copy this repo pins, and --voice names another\.$/,
     );
   });
 });
