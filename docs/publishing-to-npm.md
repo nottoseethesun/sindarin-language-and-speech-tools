@@ -271,7 +271,8 @@ and `npm stage approve` need.
 
 4. On the package's page on npm's site, in its settings, under
    publishing access, choose "Require two-factor authentication and
-   disallow tokens (recommended)", so no token publishes a version.
+   disallow bypass 2fa tokens (recommended)", so no token publishes a
+   version.
    Trusted publishing goes on working.
 
 A command that needs the second factor opens npm's sign-in in the
