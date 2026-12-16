@@ -172,7 +172,7 @@ of the tools alone: the outside sources, which the lookup and the
 reading tool read ([The Outside Sources](#the-outside-sources)); and
 espeak-ng and ffmpeg, with ffmpeg's `rubberband` filter, which the
 reading tool runs ([The Reading](#the-reading)). The command
-`tlst-install`, which step 3 of the README's install runs, installs
+`tlst-install`, which step 2 of the README's install runs, installs
 them. `runInstall`, in `lib/install.js`:
 
 1. looks in the folder of the outside sources for each file with its
@@ -189,7 +189,7 @@ them. `runInstall`, in `lib/install.js`:
    can leave the next one able to work;
 3. checks each part again, a line each, and ends with exit code 0 when
    every part is there, after it gives a command to try the tools with,
-   `FIRST_TRY`, the lookup of "friend" that the README's step 4 runs, and
+   `FIRST_TRY`, the lookup of "friend" that the README's step 3 runs, and
    with 1 when any is missing.
 
 It asks nothing about a part that is there, and installs only what the
