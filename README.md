@@ -53,6 +53,7 @@ browser, and are written for nothing else.
   - [1. Check Node](#1-check-node)
   - [2. Install the Tools](#2-install-the-tools)
   - [3. Say Friend and Enter](#3-say-friend-and-enter)
+  - [4. Hear the Word Spoken](#4-hear-the-word-spoken)
   - [Update](#update)
   - [Uninstall](#uninstall)
 - [Run](#run)
@@ -69,7 +70,7 @@ browser, and are written for nothing else.
 ## Install
 
 Run the steps in order, in a terminal; on Windows, in Command Prompt.
-Step 3 only tries one of the tools.
+Steps 3 and 4 only try two of the tools.
 
 ### 1. Check Node
 
@@ -206,6 +207,24 @@ tlst-eldamo-lookup gloss friend
 "friend", which opens the doors.
 
 **If it fails:** run step 2 again.
+
+### 4. Hear the Word Spoken
+
+Optional, after step 2: it speaks *mellon* with the Welsh voice that
+`tlst-install` fetched, and plays it on the computer's speakers.
+
+```bash
+tlst-spoken-reading --text mellon --play
+```
+
+**Check:** you hear the voice say *mellon*.
+
+**If it fails:**
+
+- If it names a file or a program that is not there, run step 2 again.
+- If you hear nothing, turn the sound up, and run it again.
+- If it says `ffplay could not play the reading`, the computer has no
+  sound device that ffplay, the player that comes with ffmpeg, can use.
 
 ### Update
 
@@ -364,13 +383,17 @@ speech sound: `Ithil` comes out as `ˈi.θil`.
 ### Speak a Text
 
 ```bash
+tlst-spoken-reading --text "pedo mellon a minno" --play
 tlst-spoken-reading --figures reading.json --gloss gloss.json --exceptions names.json --out reading.mp3
 ```
 
-The command speaks the Sindarin sentences of `gloss.json` with the
-fetched Welsh voice, by the figures of `reading.json`, with the sounds
-`names.json` gives the words not spelt by Sindarin's rules, and writes
-`reading.mp3`. The Sindarin worked example's files, in
+The first command speaks the Sindarin words it is given with the
+fetched Welsh voice, by the figures `config-example.json` gives
+Sindarin's reading, and plays them; with `--out` it keeps them, as an
+MP3 file. The second speaks the Sindarin sentences of `gloss.json`, by
+the figures of `reading.json`, with the sounds `names.json` gives the
+words not spelt by Sindarin's rules, and writes `reading.mp3`. The
+Sindarin worked example's files, in
 [`assets/sindarin/`](assets/sindarin/), are of each of those forms. The
 voice does not speak a sentence the same way twice, so each run is a new
 take.

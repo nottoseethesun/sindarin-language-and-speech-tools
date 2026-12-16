@@ -80,7 +80,8 @@ listening page that the builder writes each caption's words into is in
 
 No setting's default is written in a tool's code, the owner's rule. The
 reading's figures, its speaker, pace, pauses and rise, are in a JSON file
-the reading tool is handed with `--figures`. `readFigures` checks the file
+the reading tool is handed with `--figures`, or, with none, in the
+language's `reading` in the settings (below). `readFigures` checks the file
 against its JSON Schema, `FIGURES_SCHEMA` in `lib/spoken-reading.js`, a
 description in JSON of the keys the file may hold and the kind of value
 each takes, with the repo's reader of settings files

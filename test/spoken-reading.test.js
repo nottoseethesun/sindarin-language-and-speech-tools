@@ -1,27 +1,30 @@
 /**
- * Tests of the reading tool: the steps of `lib/spoken-reading.js` that
- * need no outside program, the file of figures the repo keeps for the
- * worked example's reading, and the refusals `makeReading` makes, called
- * directly and through `bin/end-user/tlst-spoken-reading.js`, before it runs
- * espeak-ng, the voice or ffmpeg, none of which the tests rely on.
+ * Tests of the reading tool's module, `lib/spoken-reading.js`: the steps
+ * that need no outside program, the file of figures the repo keeps for
+ * the worked example's reading and the figures the settings give a
+ * language, the refusals `makeReading` makes before it runs espeak-ng,
+ * the voice or ffmpeg, none of which the tests rely on, and
+ * `playReading` run with a stand-in for ffplay. The tool's command line
+ * has tests of its own, in `test/spoken-reading-command-line.test.js`.
  * @module test/spoken-reading.test
  */
 
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { languageOf, readShippedSettings } from "../lib/languages.js";
 import {
+  figuresFor,
   inVoiceForms,
   inWelshVowels,
   makeReading,
   phonemeIds,
   pitchCommands,
   pitchOf,
+  playReading,
   readFigures,
   riseFactors,
   sentencesOf,
@@ -31,7 +34,6 @@ import {
   valueAtShare,
   wavOf,
 } from "../lib/spoken-reading.js";
-import { ownSettingsEnv } from "./helpers/own-settings.js";
 
 /** The repo's top folder. */
 const REPO_TOP = fileURLToPath(new URL("..", import.meta.url));
@@ -271,6 +273,28 @@ describe("a reading's figures", () => {
       /none\.json/,
     );
   });
+
+  it("are those of the file a reading is handed, else those the settings give its language, and are refused, naming --figures, when the settings give none", () => {
+    const shipped = readShippedSettings();
+    const sindarin = languageOf(shipped, "sindarin");
+    const quenya = languageOf(shipped, "quenya");
+    assert.equal(figuresFor(undefined, sindarin), sindarin.reading);
+    assert.equal(figuresFor(undefined, sindarin).speaker, "benyw-gogledd-pro");
+    assert.equal(figuresFor(undefined, quenya).speaker, null);
+    assert.deepEqual(
+      figuresFor(
+        path.join(REPO_TOP, "assets/quenya/caption.reading.json"),
+        sindarin,
+      ),
+      quenya.reading,
+    );
+    const { reading, ...unread } = sindarin;
+    assert.equal(Object.keys(reading).length, 12);
+    assert.throws(() => figuresFor(undefined, unread), {
+      message:
+        "The settings give Sindarin no figures for a reading: --figures names a file of them",
+    });
+  });
 });
 
 describe("a reading made by makeReading", () => {
@@ -326,7 +350,7 @@ describe("a reading made by makeReading", () => {
       }),
       {
         message:
-          "A reading needs each of figures, gloss, out, espeakNg, ffmpeg, the path of a file or a program, and was not given espeakNg, ffmpeg",
+          "A reading needs each of out, espeakNg, ffmpeg, the path of a file or a program, and was not given espeakNg, ffmpeg",
       },
     );
   });
@@ -348,90 +372,98 @@ describe("a reading made by makeReading", () => {
     );
     assert.equal(fs.existsSync(files.out), false);
   });
+
+  it("speaks a gloss or a text, refusing both, neither and a text with no letter", async () => {
+    const { gloss, ...glossless } = files;
+    for (const [given, said] of [
+      [{ ...files, text: "mellon" }, "both"],
+      [glossless, "neither"],
+    ]) {
+      await assert.rejects(makeReading(sindarin, given), {
+        message: `A reading speaks either a gloss, the path of a file, or a text, the words to speak, and was given ${said}`,
+      });
+    }
+    assert.equal(gloss.endsWith("caption.gloss.json"), true);
+    await assert.rejects(makeReading(sindarin, { ...glossless, text: "1 2" }), {
+      message: "A reading's text must be words to speak, such as mellon",
+    });
+  });
+
+  it("speaks a text by the figures the settings give its language, with no exceptions, when it is handed no file of either, and then runs espeak-ng, with nothing written", async () => {
+    await assert.rejects(
+      makeReading(sindarin, {
+        text: "mellon",
+        out: files.out,
+        espeakNg: files.espeakNg,
+        ffmpeg: files.ffmpeg,
+        voice: voiceWith("welsh.onnx", "cy"),
+      }),
+      (error) => error.message.startsWith(`Cannot run ${files.espeakNg}: `),
+    );
+    const { reading, ...unread } = sindarin;
+    assert.equal(reading.speaker, "benyw-gogledd-pro");
+    await assert.rejects(
+      makeReading(unread, {
+        text: "mellon",
+        out: files.out,
+        espeakNg: files.espeakNg,
+        ffmpeg: files.ffmpeg,
+      }),
+      {
+        message:
+          "The settings give Sindarin no figures for a reading: --figures names a file of them",
+      },
+    );
+    assert.equal(fs.existsSync(files.out), false);
+  });
 });
 
-describe("the reading tool's command line", () => {
+describe("a reading played by playReading", () => {
   let folder;
+  let ffplay;
 
   before(() => {
-    folder = fs.mkdtempSync(path.join(os.tmpdir(), "spoken-reading-"));
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), "play-reading-"));
+    ffplay = path.join(folder, "ffplay.mjs");
+    fs.writeFileSync(
+      ffplay,
+      [
+        "#!/usr/bin/env node",
+        'import fs from "node:fs";',
+        "const file = process.argv.at(-1);",
+        'if (file.includes("no-device")) console.error("audio open failed");',
+        'else if (file.includes("broken")) process.exitCode = 3;',
+        'else fs.writeFileSync(`${file}.played`, process.argv.slice(2).join(" "));',
+        "",
+      ].join("\n"),
+    );
+    fs.chmodSync(ffplay, 0o755);
   });
 
   after(() => fs.rmSync(folder, { recursive: true }));
 
-  /**
-   * Runs the command line on a worked example's files, from the repo's
-   * top folder, with a voice of the test's own.
-   *
-   * @param {string} voice - The voice's file
-   * @param {string} [example] - The example's folder in `assets/`, Sindarin's unless another is named
-   * @param {string[]} [more] - More options
-   * @param {object} [own] - What the owner's `config.json` holds: no settings, unless a test gives some
-   * @returns {{status: number, stdout: string, stderr: string}} How it ended and what it printed
-   */
-  function readingWith(voice, example = "sindarin", more = [], own = {}) {
-    return spawnSync(
-      process.execPath,
-      [
-        "bin/end-user/tlst-spoken-reading.js",
-        ...["--voice", voice],
-        ...["--figures", `assets/${example}/caption.reading.json`],
-        ...["--gloss", `assets/${example}/caption.gloss.json`],
-        ...["--exceptions", `assets/${example}/caption.names.json`],
-        ...["--out", path.join(folder, "no-such-reading.mp3")],
-        ...["--espeak-ng", "no-such-program"],
-        ...more,
-      ],
-      {
-        cwd: REPO_TOP,
-        encoding: "utf8",
-        env: { ...process.env, ...ownSettingsEnv(own) },
-      },
-    );
-  }
-
-  it("reads the gloss in the language --language names, and refuses a gloss in another language and a language with no rules of sounds", () => {
-    const none = path.join(folder, "no-such-voice.onnx");
-    const quenya = readingWith(none, "quenya", ["--language", "quenya"]);
-    assert.equal(quenya.status, 1);
+  it("runs ffplay with no window, to the reading's end, printing only an error, on the reading's full path", () => {
+    const reading = path.join(folder, "reading.mp3");
+    fs.writeFileSync(reading, "");
+    playReading(ffplay, path.relative(process.cwd(), reading));
     assert.equal(
-      quenya.stderr,
-      `Error: There is no file ${none}: tlst-install, or npm run tlst-install in a clone of the repo, fetches the copy this repo pins, and --voice names another.\n`,
-    );
-    assert.equal(
-      readingWith(none, "sindarin", ["--language", "quenya"]).stderr,
-      "Error: The gloss has a sentence with no text in Quenya, under `quenya`\n",
-    );
-    const telerin = {
-      name: "Telerin",
-      tag: "art-x-telerin",
-      kind: "an Elvish language of J. R. R. Tolkien's",
-      stages: [{ code: "t", name: "Telerin" }],
-    };
-    assert.equal(
-      readingWith(none, "sindarin", ["--language", "telerin"], {
-        languages: { telerin },
-      }).stderr,
-      "Error: No rules of sounds are written for Telerin: they are written for sindarin and quenya\n",
+      fs.readFileSync(`${reading}.played`, "utf8"),
+      `-nodisp -autoexit -loglevel error ${reading}`,
     );
   });
 
-  it("ends with exit code 1, naming the command that fetches a voice, for a voice that is not there and for one with no settings file beside it, before it runs an outside program", () => {
-    const none = path.join(folder, "another-voice.onnx");
-    const run = readingWith(none);
-    assert.equal(run.status, 1);
-    assert.equal(run.stdout, "");
-    assert.equal(
-      run.stderr,
-      `Error: There is no file ${none}: tlst-install, or npm run tlst-install in a clone of the repo, fetches the copy this repo pins, and --voice names another.\n`,
+  it("is refused when ffplay prints an error, though it ends with exit code 0, when it ends with another exit code, and when it cannot be run", () => {
+    assert.throws(
+      () => playReading(ffplay, path.join(folder, "no-device.mp3")),
+      { message: `${ffplay} could not play the reading: audio open failed` },
     );
-    const alone = path.join(folder, "voice.onnx");
-    fs.writeFileSync(alone, "");
-    const unsettled = readingWith(alone);
-    assert.equal(unsettled.status, 1);
-    assert.equal(
-      unsettled.stderr,
-      `Error: There is no file ${alone}.json: tlst-install, or npm run tlst-install in a clone of the repo, fetches the copy this repo pins, and --voice names another.\n`,
+    assert.throws(() => playReading(ffplay, path.join(folder, "broken.mp3")), {
+      message: `${ffplay} could not play the reading: it ended with exit code 3`,
+    });
+    const none = path.join(folder, "no-such-ffplay");
+    assert.throws(
+      () => playReading(none, path.join(folder, "reading.mp3")),
+      (error) => error.message.startsWith(`Cannot run ${none}: `),
     );
   });
 });

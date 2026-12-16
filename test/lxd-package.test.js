@@ -4,7 +4,10 @@
  * installs as the commands of the computer by the README's step 2,
  * `tlst-install` installing the rest, and its commands read the user's
  * files from the user's home, write nothing in their own folder, look
- * "friend" up in the lexicon, as step 3 does, and speak a text; and it
+ * "friend" up in the lexicon, as step 3 does, speak mellon and play it,
+ * as step 4 does, on the dummy sound device of SDL, the library ffplay
+ * plays through, since the container has no sound device, and speak a
+ * text; and it
  * installs as a dependency of another project, with no git dependency,
  * its commands, the README's example of a text's sounds and the voice's
  * library running there. npm is npm 12.
@@ -46,6 +49,7 @@ import {
   writingFile,
 } from "crypto-price-fetchers/lib/lxd-system-test";
 import { EVERY_PART_THERE, FIRST_TRY } from "../lib/install.js";
+import { FRIEND_SPOKEN } from "../lib/spoken-reading.js";
 import { readmeExamples } from "./helpers/readme-examples.js";
 
 /** How long setting the container up may take: each of launching it, installing Node and copying the repo's files in. */
@@ -213,7 +217,7 @@ describe(
     );
 
     it(
-      "installs from the archive npm packs as the commands of the computer, by the README's step 2, and its commands read the user's files from the user's home, write nothing in their own folder, and, once tlst-install has installed the rest, look friend up in the lexicon, as step 4 does, and speak a text",
+      "installs from the archive npm packs as the commands of the computer, by the README's step 2, and its commands read the user's files from the user's home, write nothing in their own folder, and, once tlst-install has installed the rest, look friend up in the lexicon, as step 3 does, speak mellon and play it, as step 4 does, on a dummy sound device, and speak a text",
       { timeout: INSTALL_LIMIT_MS + REST_LIMIT_MS },
       async () => {
         const options = { limitMs: INSTALL_LIMIT_MS };
@@ -285,6 +289,14 @@ describe(
         assert.match(
           await user(FIRST_TRY.split(" ")),
           /\n s {4}mellon {2}\[n\] "friend"/,
+        );
+        assert.match(
+          await user([
+            "env",
+            "SDL_AUDIODRIVER=dummy",
+            ...FRIEND_SPOKEN.split(" "),
+          ]),
+          /^The reading: \d+\.\d seconds, played\n$/,
         );
         await user([
           "tlst-spoken-reading",

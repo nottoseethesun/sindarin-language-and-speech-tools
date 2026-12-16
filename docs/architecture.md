@@ -79,6 +79,7 @@ such as `sindarin`:
 | `tag` | The language's tag as a web page takes one, such as `sjn`, by which a browser and a screen reader know the language of a text. | The page builder, for the caption. |
 | `kind` | What kind of language it is, in words that follow its name. | The page builder, for the page's description. |
 | `stages` | The stages of the language that Eldamo files its words under, each with Eldamo's code and its name. The first is the language's own: it is listed first, and its grammar articles are the ones printed. | The lookup. |
+| `reading` | The figures of a reading that is handed no file of them: its speaker, pace, pauses and rise, held to the schema of such a file ([The Reading](#the-reading)). A language the reading tool does not speak may leave it out. | The reading tool. |
 
 The settings also name, as `language`, the key of the language a tool
 works in when it is not told. Each of the three tools, and the page
@@ -286,6 +287,7 @@ turn and runs the three programs, for the command line or for a program
 that imports the module.
 
 1. `sentencesOf` takes the gloss's sentences in the reading's language,
+   or the words the tool is given with `--text` stand as one sentence,
    and `spokenRuns` cuts each into runs of words, each ended by its mark
    of punctuation, without the quotation marks or what stands in round
    brackets, such as a year or a reference. The language's rules give
@@ -312,9 +314,21 @@ that imports the module.
    converter of audio, whose `rubberband` filter raises the pitch and
    which then writes the MP3 file.
 
-The figures of a reading, its speaker, pace, pauses and rise, come from a
-JSON file, which `readFigures` checks before anything is spoken
-([Files on Disk](engineering.md#files-on-disk)).
+With `--play`, `playReading` plays the reading once it is written, with
+ffplay, the player that comes with ffmpeg, on the computer's sound
+device and with no window; with `--out` left out, the reading is
+written in a temp folder of its own, which is removed once it is
+played. ffplay ends with exit code 0 even when it cannot open the file
+or a sound device, and prints nothing when it plays, so what it prints
+is taken as its failure.
+
+The figures of a reading, its speaker, pace, pauses and rise, come from
+the JSON file the tool is handed with `--figures`, which `readFigures`
+checks before anything is spoken
+([Files on Disk](engineering.md#files-on-disk)), or, when it is handed
+none, from the language's `reading` in the settings, which their check
+holds to the same schema, `FIGURES_SCHEMA`
+([The Languages](#the-languages)); `figuresFor` takes one or the other.
 
 ## The Listening Page
 

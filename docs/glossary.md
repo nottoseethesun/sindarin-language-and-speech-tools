@@ -62,7 +62,8 @@ listening page, is introduced in the doc that is its home.
 - **espeak-ng** and **ffmpeg**: outside parties' programs, which the
   reading tool runs,
   installed on the computer apart from the package: espeak-ng, a speech
-  synthesizer, and ffmpeg, a converter of audio
+  synthesizer, and ffmpeg, a converter of audio, with ffplay, the player
+  that comes with it
   ([The Reading](architecture.md#the-reading)).
 
 ## Publishing to npm
