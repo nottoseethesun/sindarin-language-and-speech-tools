@@ -7,8 +7,9 @@
  * espeak-ng or ffmpeg: a stand-in answers for each program the installer
  * looks at or runs, and throws for any other; a stand-in fetch serves
  * stand-in files, kept in temp folders of the tests' own; and the answers
- * come from a stream in place of the terminal. Only Node itself is run,
- * to test the functions that run a program.
+ * come from a stream in place of the terminal. The functions that look at
+ * and run a program are tested on Node itself, in
+ * `test/install-programs.test.js`.
  */
 
 import { after, describe, it } from "node:test";
@@ -22,10 +23,9 @@ import { fileURLToPath } from "node:url";
 import { DOWNLOAD_LIMIT_MS } from "../lib/fetch-outside-sources.js";
 import {
   EVERY_PART_THERE,
+  FIRST_TRY,
   INSTALL_MANUALLY,
   PROGRAM_INSTALLS,
-  probeProgram,
-  runInTerminal,
   runInstall,
   terminalAsker,
 } from "../lib/install.js";
@@ -258,7 +258,26 @@ describe("tlst-install", () => {
       run.stdout,
       /\n {2}ok {7}ffmpeg: with its rubberband filter\n/,
     );
-    assert.equal(run.stdout.endsWith(`\n${EVERY_PART_THERE}\n`), true);
+    assert.equal(run.stdout.includes(`\n${EVERY_PART_THERE}\n`), true);
+  });
+
+  it("ends, when every part is there, with the command to try the tools with, the lookup of friend, which the README's step 4 runs", async () => {
+    const on = computer({ espeakNg: true, ffmpeg: RUBBERBAND });
+    const run = await install({ on, folder: folderKeeping(EVERY_FILE) });
+    const end = run.stdout.slice(run.stdout.lastIndexOf("\nCheck:\n"));
+    assert.equal(end.includes(`\n${EVERY_PART_THERE}\nTry them:`), true);
+    assert.equal(run.stdout.endsWith(`\n  ${FIRST_TRY}\n`), true);
+    assert.equal(FIRST_TRY, "tlst-eldamo-lookup gloss friend");
+    const readme = fs.readFileSync(path.join(REPO_TOP, "README.md"), "utf8");
+    const step = readme.slice(
+      readme.indexOf("\n### 4. Say Friend and Enter\n"),
+      readme.indexOf("\n### Update\n"),
+    );
+    assert.match(step, /^\n### 4\. Say Friend and Enter\n/);
+    assert.deepEqual(
+      [...step.matchAll(/```bash\n([^`]*)```/g)].map(([, code]) => code),
+      [`${FIRST_TRY}\n`],
+    );
   });
 
   it("fetches the outside files that are missing, and those alone, once the answer is yes", async () => {
@@ -541,6 +560,7 @@ describe("tlst-install", () => {
     );
     const run = await install({ on: computer(), folder: folderKeeping([]) });
     assert.equal(run.stdout.endsWith(`\n${INSTALL_MANUALLY}\n`), true);
+    assert.equal(run.stdout.includes(FIRST_TRY), false);
   });
 
   it("runs the commands that docs/install-manually.md gives for each system", () => {
@@ -560,34 +580,5 @@ describe("tlst-install", () => {
     for (const { commands } of Object.values(PROGRAM_INSTALLS))
       for (const command of commands)
         assert.equal(lines.has(command.join(" ")), true, command.join(" "));
-  });
-});
-
-describe("the programs the installer runs", () => {
-  it("are looked at with what they print kept, and a program that is not there gives no exit code", () => {
-    assert.deepEqual(probeProgram(process.execPath, ["--version"]), {
-      status: 0,
-      stdout: `${process.version}\n`,
-    });
-    assert.deepEqual(probeProgram("tlst-no-such-program", ["--version"]), {
-      status: null,
-      stdout: "",
-    });
-  });
-
-  it("are run in the terminal, and say what went wrong: an exit code other than 0, a signal or a program that is not there", () => {
-    assert.equal(runInTerminal(process.execPath, ["--eval", ""]), undefined);
-    assert.equal(
-      runInTerminal(process.execPath, ["--eval", "process.exit(3)"]),
-      "ended with exit code 3",
-    );
-    assert.equal(
-      runInTerminal(process.execPath, [
-        "--eval",
-        "process.kill(process.pid, 'SIGTERM')",
-      ]),
-      "stopped by SIGTERM",
-    );
-    assert.match(runInTerminal("tlst-no-such-program", []), /ENOENT/);
   });
 });

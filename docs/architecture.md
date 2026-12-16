@@ -188,7 +188,9 @@ them. `runInstall`, in `lib/install.js`:
    as an `apt update` that cannot read one of the system's repositories,
    can leave the next one able to work;
 3. checks each part again, a line each, and ends with exit code 0 when
-   every part is there, and 1 when any is missing.
+   every part is there, after it gives a command to try the tools with,
+   `FIRST_TRY`, the lookup of "friend" that the README's step 4 runs, and
+   with 1 when any is missing.
 
 It asks nothing about a part that is there, and installs only what the
 answer y or yes allows. It installs no program, and says what to do
