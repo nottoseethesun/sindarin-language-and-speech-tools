@@ -343,8 +343,7 @@ npm run check
 
 ## Known bugs
 
-One is known ([Known Bugs](docs/engineering.md#known-bugs)). When a bug
-is found, it gets a test in
+None is known. When one is found, it gets a test in
 `test/known-bugs.test.js`, declared with `knownBug`
 (`test/helpers/known-bug.js`), so the test passes while the bug is present.
 The bug's fix makes its test fail; declare that test with `it` instead, in
