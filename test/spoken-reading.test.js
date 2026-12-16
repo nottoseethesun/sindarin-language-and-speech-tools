@@ -95,6 +95,13 @@ describe("a reading's steps", () => {
     ]);
   });
 
+  it("end a run of words at a question mark and at an exclamation mark, and give the mark to the voice, as at a comma or a full stop", () => {
+    assert.deepEqual(spokenRuns("Ai! Yá i Eldar allumë firir?"), [
+      { words: ["Ai"], mark: "!" },
+      { words: ["Yá", "i", "Eldar", "allumë", "firir"], mark: "?" },
+    ]);
+  });
+
   it("give Sindarin's vowels the forms a Welsh voice was trained on", () => {
     assert.equal(
       inWelshVowels("ˈiθil nu lˈuːθ ɡarˈalluɪn dˈɛjθad rˈiː"),

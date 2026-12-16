@@ -214,7 +214,8 @@ Before the text is written as codes, whatever stands in round brackets is
 taken out: in the example the year, `(1937)`, which a voice would read as
 a figure in Welsh, and in another caption a reference or a name given a
 second way. The quotation marks are taken out too. The commas and full stops stay, and a colon is given as
-a comma: the voice pauses at each.
+a comma: the voice pauses at each. Question marks and exclamation marks
+stay as well.
 
 ### The Steps
 

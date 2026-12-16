@@ -184,7 +184,6 @@ of the repo it is skipped the same way.
 | `readme-examples.test.js` | The README's examples of the package's use from a program, in its Run Programmatically: one for each use, each importing the package by its name and nothing but Node's own modules beside it, only modules its exports name, and only names those modules export; and, each run as a project that installed the package runs it, from a temp folder whose `node_modules` holds the repo under the package's name, with an owner's `config.json` of the test's own, a text's sounds printed, the sample of Eldamo's file looked up where the fetch keeps the lexicon, and the Sindarin worked example's listening page built. The example that speaks a gloss runs espeak-ng, a voice and ffmpeg, so only its imports are checked. |
 | `lxd-package.test.js` | The system test of the package, where LXD can run a container: in a fresh Ubuntu, with npm 12, the gate passing in a copy of the repo after `npm ci`; the package's archive installed as the computer's commands by the README's steps 2 and 3, which give a text's sounds, read an owner's `config.json` and the sample of Eldamo's file, name the folder of the outside sources in the user's home and apt's commands that install espeak-ng and ffmpeg, build a listening page, and, once `tlst-install`, answered y twice, has fetched the outside sources and installed espeak-ng and ffmpeg with apt, look a word up in the fetched lexicon and speak the Sindarin worked example, writing nothing in their own folder; and the archive installed as another project's dependency, every package from npm's registry, its commands, the README's example of a text's sounds, which imports its modules by the package's name, and the voice's library running there. |
 | `dependencies.test.js` | crypto-price-fetchers installed from npm as a development package alone, by a range of its versions from 2.2.0; every dependency, and every package the lockfile holds, from npm's registry, none from git or a url; `allowScripts` refusing onnxruntime-node's install script; the three packages the tools run on listed as dependencies, and the repo's licence, the Apache License, version 2.0, named alike in `package.json`, the lockfile, the README and `LICENSE`. |
-| `known-bugs.test.js` | The known bugs, each declared with `knownBug`, whose test passes while the bug is there ([Known Bugs](#known-bugs)): a reading's run of words not ended at a question mark or an exclamation mark, whose mark the voice is not given. |
 
 `test/helpers/` holds three helpers: `known-bug.js`, which declares a
 known-bug test; `own-settings.js`, which hands a command line, or an
@@ -282,11 +281,8 @@ a change to `main`.
 
 ## Known Bugs
 
-One is known: `spokenRuns`, in `lib/spoken-reading.js`, ends a run of
-words only at a comma, a full stop, a colon or a semicolon, and leaves out
-a question mark and an exclamation mark, so the voice is never given one:
-the Quenya worked example's question was spoken without its mark. When
-a bug is found, it gets a test in `test/known-bugs.test.js`, declared with `knownBug`
+None is known. When one is found, it gets a test in
+`test/known-bugs.test.js`, declared with `knownBug`
 (`test/helpers/known-bug.js`), so the test passes while the bug is
 present. The bug's fix makes its test fail; that test is then declared
 with `it`, in the same change, among the tests of the code it is about.
