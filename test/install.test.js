@@ -271,7 +271,7 @@ describe("tlst-install", () => {
     const readme = fs.readFileSync(path.join(REPO_TOP, "README.md"), "utf8");
     const step = readme.slice(
       readme.indexOf("\n### 3. Say Friend and Enter\n"),
-      readme.indexOf("\n### Update\n"),
+      readme.indexOf("\n### 4. Hear the Word Spoken\n"),
     );
     assert.match(step, /^\n### 3\. Say Friend and Enter\n/);
     assert.deepEqual(

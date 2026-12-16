@@ -20,7 +20,7 @@ import {
   readShippedSettings,
 } from "../lib/languages.js";
 
-/** Sindarin, as the shipped defaults define it. */
+/** Sindarin, as the shipped defaults define it, with the figures of its reading. */
 const SINDARIN = Object.freeze({
   name: "Sindarin",
   tag: "sjn",
@@ -30,9 +30,23 @@ const SINDARIN = Object.freeze({
     { code: "n", name: "Noldorin" },
     { code: "ns", name: "neo-Sindarin" },
   ],
+  reading: {
+    speaker: "benyw-gogledd-pro",
+    noise: 0.7,
+    pace: 1.15,
+    length_noise: 0.9,
+    silence_before_seconds: 0.25,
+    silence_after_sentence_seconds: 0.6,
+    peak: 0.89,
+    rise: 0.2,
+    rise_from: 0.5,
+    rise_full_at: 0.75,
+    mp3_kilobits: 96,
+    mp3_samples_per_second: 44100,
+  },
 });
 
-/** Quenya, as the shipped defaults define it. */
+/** Quenya, as the shipped defaults define it, with the figures of its reading. */
 const QUENYA = Object.freeze({
   name: "Quenya",
   tag: "qya",
@@ -42,6 +56,20 @@ const QUENYA = Object.freeze({
     { code: "mq", name: "Middle Quenya" },
     { code: "nq", name: "neo-Quenya" },
   ],
+  reading: {
+    speaker: null,
+    noise: 0.5,
+    pace: 1.1,
+    length_noise: 0.333,
+    silence_before_seconds: 0.25,
+    silence_after_sentence_seconds: 0.6,
+    peak: 0.89,
+    rise: 0,
+    rise_from: 0.5,
+    rise_full_at: 0.75,
+    mp3_kilobits: 96,
+    mp3_samples_per_second: 44100,
+  },
 });
 
 /** A third language, as an owner's `config.json` may define one. */
@@ -77,7 +105,7 @@ describe("the languages the settings define", () => {
     return file;
   }
 
-  it("are Sindarin and Quenya in the shipped defaults, each with its three stages, and Sindarin is the language a tool works in when none is named", () => {
+  it("are Sindarin and Quenya in the shipped defaults, each with its three stages and the figures of its reading, and Sindarin is the language a tool works in when none is named", () => {
     assert.deepEqual(readShippedSettings(), {
       language: "sindarin",
       languages: { sindarin: SINDARIN, quenya: QUENYA },
@@ -142,8 +170,10 @@ describe("the languages the settings define", () => {
     );
   });
 
-  it("are refused in a config.json with a key that is no setting, a key or a value of the wrong form, a language that lacks a part, or a language to work in that no file defines, every problem listed", () => {
+  it("are refused in a config.json with a key that is no setting, a key or a value of the wrong form, a language that lacks a part, a reading that lacks a figure or has one of the wrong kind or one that is no figure, or a language to work in that no file defines, every problem listed", () => {
     const shipped = readShippedSettings();
+    const { peak, ...unpeaked } = SINDARIN.reading;
+    assert.equal(peak, 0.89);
     assert.throws(
       () =>
         readSettings(
@@ -153,6 +183,10 @@ describe("the languages the settings define", () => {
             languages: {
               "Bad Key": { ...QUENYA, tag: "x", stages: [] },
               telerin: { name: "Telerin", tag: "tlr", stages: [{ code: "T" }] },
+              sylvan: {
+                ...TELERIN,
+                reading: { ...unpeaked, pace: "slow", tune: 1 },
+              },
             },
           }),
         ),
@@ -165,6 +199,9 @@ describe("the languages the settings define", () => {
           "config.json → languages.telerin.kind is missing",
           "config.json → languages.telerin.stages[0].name is missing",
           'config.json → languages.telerin.stages[0].code must be a code of Eldamo\'s for a stage of a language: one to eight small letters, such as ns; it is "T"',
+          "config.json → languages.sylvan.reading.peak is missing",
+          "config.json → languages.sylvan.reading.tune is not a setting this tool reads",
+          'config.json → languages.sylvan.reading.pace must be a number above 0; it is "slow"',
         ].every((problem) => message.split("\n").includes(problem)),
     );
     assert.throws(
