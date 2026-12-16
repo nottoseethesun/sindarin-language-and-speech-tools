@@ -1,10 +1,11 @@
 # tolkien-language-and-speech-tools — Install Manually
 
 The steps that install by hand what the tools need beside the package,
-for a computer where `tlst-install`, step 3 of the README's install,
-does not work: Eldamo's lexicon and the voices, and espeak-ng and
-ffmpeg. They come after steps 1 and 2 of the README's install
-([Install](../README.md#install)), which install Node and the package.
+for a computer where `tlst-install`, the second command of step 2 of the
+README's install, does not work: Eldamo's lexicon and the voices, and
+espeak-ng and ffmpeg. They come after step 1 of the README's install
+and the first command of step 2 ([Install](../README.md#install)),
+which install Node and the package.
 Run them in a terminal; on Windows, in Command Prompt. Each step is
 needed only by the tools it names.
 [The Installer](architecture.md#the-installer) says how `tlst-install`

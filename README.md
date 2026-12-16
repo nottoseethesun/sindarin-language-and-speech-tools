@@ -52,8 +52,7 @@ browser, and are written for nothing else.
 - [Install](#install)
   - [1. Check Node](#1-check-node)
   - [2. Install the Tools](#2-install-the-tools)
-  - [3. Install the Rest](#3-install-the-rest)
-  - [4. Say Friend and Enter](#4-say-friend-and-enter)
+  - [3. Say Friend and Enter](#3-say-friend-and-enter)
   - [Update](#update)
   - [Uninstall](#uninstall)
 - [Run](#run)
@@ -70,7 +69,7 @@ browser, and are written for nothing else.
 ## Install
 
 Run the steps in order, in a terminal; on Windows, in Command Prompt.
-Step 3 is needed only by the tools it names, and step 4 only tries one.
+Step 3 only tries one of the tools.
 
 ### 1. Check Node
 
@@ -133,12 +132,16 @@ works, but keeps only one version of Node.
 
 ### 2. Install the Tools
 
+On Windows, first open a Command Prompt run as administrator, since
+Chocolatey installs programs only there.
+
 ```bash
 npm install --global --ignore-scripts tolkien-language-and-speech-tools
+tlst-install
 ```
 
-The install puts six commands on the computer, each run by its name,
-with no `npm` before it: `tlst-install`, which step 3 runs,
+The first command puts six commands on the computer, each run by its
+name, with no `npm` before it: `tlst-install`, which the second runs,
 `tlst-eldamo-lookup`, `tlst-text-sounds`, `tlst-spoken-reading`,
 `tlst-listening-page`, and `tlst-tolkien-language-and-speech-tools`,
 whose `--print-readme` prints this README.
@@ -151,60 +154,46 @@ fails;
 the tools run the voice on the processor and never use those libraries
 ([Its Dependencies](docs/publishing-to-npm.md#its-dependencies)).
 
-**Check:** if you like, you can verify the install so far with the
-command below, which prints the help of `tlst-text-sounds`; then go on
-to step 3.
-
-```bash
-tlst-text-sounds --help
-```
-
-**If it fails:** if npm reported `EACCES`, it cannot write where your
-Node is installed: install Node with `nvm`, as in step 1, and repeat
-this step. If `tlst-text-sounds` is not found, open a new terminal and repeat
-the check. With `nvm`, first switch to the Node you installed the tools
-with:
-
-```bash
-nvm use --lts
-```
-
-On Windows:
-
-```bat
-nvm use lts
-```
-
-### 3. Install the Rest
-
-Needed by `tlst-eldamo-lookup` and `tlst-spoken-reading` alone. On
-Windows, first open a Command Prompt run as administrator, since
-Chocolatey installs programs only there.
-
-```bash
-tlst-install
-```
-
-It looks at the two parts the tools need beside the package, and asks,
-`y` or `n`, before it installs one that is missing: Eldamo's lexicon and
-the voices, 171 MB, which it downloads into a folder in your home; and
-espeak-ng and ffmpeg, which it installs with apt on Debian or Ubuntu,
-Homebrew on macOS, or Chocolatey on Windows, by the commands of
+The second, `tlst-install`, installs what `tlst-eldamo-lookup` and
+`tlst-spoken-reading` need beside the package. It looks at the two
+parts, and asks, `y` or `n`, before it installs one that is missing:
+Eldamo's lexicon and the voices, 171 MB, which it downloads into a
+folder in your home; and espeak-ng and ffmpeg, which it installs with
+apt on Debian or Ubuntu, Homebrew on macOS, or Chocolatey on Windows, by
+the commands of
 [Install Manually](docs/install-manually.md#2-install-espeak-ng-and-ffmpeg).
 Then it checks each part.
 
-**Check:** it prints `Everything the tools need is installed.`, then the
-command that step 4 runs.
+**Check:** `tlst-install` prints `Everything the tools need is installed.`,
+then the command that step 3 runs.
 
-**If it fails:** the lines above its end name each part that is missing. If
-a program was installed just now, open a new terminal, and run the
-command above again: it checks each part again, and installs only what
-is still missing. Otherwise, install that part by hand, as
-[Install Manually](docs/install-manually.md) says.
+**If it fails:**
 
-### 4. Say Friend and Enter
+- If npm reported `EACCES`, it cannot write where your Node is
+  installed: install Node with `nvm`, as in step 1, and repeat this
+  step.
+- If `tlst-install` is not found, or names as missing a program it
+  installed just now, open a new terminal and run it again. With `nvm`,
+  first switch to the Node you installed the tools with:
 
-Optional, after step 3: it tries the lexicon with the riddle of the
+  ```bash
+  nvm use --lts
+  tlst-install
+  ```
+
+  On Windows:
+
+  ```bat
+  nvm use lts
+  tlst-install
+  ```
+
+- If it names another part as missing, install that part by hand, as
+  [Install Manually](docs/install-manually.md) says.
+
+### 3. Say Friend and Enter
+
+Optional, after step 2: it tries the lexicon with the riddle of the
 Doors of Durin in *The Lord of the Rings*, whose inscription,
 *pedo mellon a minno*, says "speak, friend, and enter", or "say 'friend'
 and enter".
@@ -216,12 +205,12 @@ tlst-eldamo-lookup gloss friend
 **Check:** among the words it lists is `mellon`, the Elvish word for
 "friend", which opens the doors.
 
-**If it fails:** run step 3 again.
+**If it fails:** run step 2 again.
 
 ### Update
 
-Repeat steps 2 and 3: the install takes the newest version, and
-`tlst-install` fetches any file that version pins anew.
+Repeat step 2: the install takes the newest version, and `tlst-install`
+fetches any file that version pins anew.
 
 ### Uninstall
 
@@ -411,9 +400,9 @@ gives the steps, and the words a page file holds.
 ### Run Programmatically
 
 A program of your own can import the modules that do the tools' work.
-Install the package in the program's project, with `--ignore-scripts`
-as step 2 does, then what the tools need beside it, as step 3 does
-([3. Install the Rest](#3-install-the-rest)):
+Install the package in the program's project, with `--ignore-scripts`,
+then what the tools need beside it, as step 2 does
+([2. Install the Tools](#2-install-the-tools)):
 
 ```bash
 npm install --ignore-scripts tolkien-language-and-speech-tools

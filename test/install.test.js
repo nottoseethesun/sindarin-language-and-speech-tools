@@ -261,7 +261,7 @@ describe("tlst-install", () => {
     assert.equal(run.stdout.includes(`\n${EVERY_PART_THERE}\n`), true);
   });
 
-  it("ends, when every part is there, with the command to try the tools with, the lookup of friend, which the README's step 4 runs", async () => {
+  it("ends, when every part is there, with the command to try the tools with, the lookup of friend, which the README's step 3 runs", async () => {
     const on = computer({ espeakNg: true, ffmpeg: RUBBERBAND });
     const run = await install({ on, folder: folderKeeping(EVERY_FILE) });
     const end = run.stdout.slice(run.stdout.lastIndexOf("\nCheck:\n"));
@@ -270,10 +270,10 @@ describe("tlst-install", () => {
     assert.equal(FIRST_TRY, "tlst-eldamo-lookup gloss friend");
     const readme = fs.readFileSync(path.join(REPO_TOP, "README.md"), "utf8");
     const step = readme.slice(
-      readme.indexOf("\n### 4. Say Friend and Enter\n"),
+      readme.indexOf("\n### 3. Say Friend and Enter\n"),
       readme.indexOf("\n### Update\n"),
     );
-    assert.match(step, /^\n### 4\. Say Friend and Enter\n/);
+    assert.match(step, /^\n### 3\. Say Friend and Enter\n/);
     assert.deepEqual(
       [...step.matchAll(/```bash\n([^`]*)```/g)].map(([, code]) => code),
       [`${FIRST_TRY}\n`],

@@ -1,10 +1,10 @@
 /**
  * The system test of the package, on a fresh Ubuntu in a container of
  * LXD: the gate passes in a copy of the repo; the package npm packs
- * installs as the commands of the computer by the README's steps 2 and 3,
+ * installs as the commands of the computer by the README's step 2,
  * `tlst-install` installing the rest, and its commands read the user's
  * files from the user's home, write nothing in their own folder, look
- * "friend" up in the lexicon, as step 4 does, and speak a text; and it
+ * "friend" up in the lexicon, as step 3 does, and speak a text; and it
  * installs as a dependency of another project, with no git dependency,
  * its commands, the README's example of a text's sounds and the voice's
  * library running there. npm is npm 12.
@@ -213,7 +213,7 @@ describe(
     );
 
     it(
-      "installs from the archive npm packs as the commands of the computer, by the README's steps 2 and 3, and its commands read the user's files from the user's home, write nothing in their own folder, and, once tlst-install has installed the rest, look friend up in the lexicon, as step 4 does, and speak a text",
+      "installs from the archive npm packs as the commands of the computer, by the README's step 2, and its commands read the user's files from the user's home, write nothing in their own folder, and, once tlst-install has installed the rest, look friend up in the lexicon, as step 4 does, and speak a text",
       { timeout: INSTALL_LIMIT_MS + REST_LIMIT_MS },
       async () => {
         const options = { limitMs: INSTALL_LIMIT_MS };
