@@ -135,7 +135,6 @@ works, but keeps only one version of Node.
 
 ```bash
 npm install --global --ignore-scripts tolkien-language-and-speech-tools
-tlst-text-sounds --help
 ```
 
 The install puts six commands on the computer, each run by its name,
@@ -152,7 +151,13 @@ fails;
 the tools run the voice on the processor and never use those libraries
 ([Its Dependencies](docs/publishing-to-npm.md#its-dependencies)).
 
-**Check:** the second command prints the help of `tlst-text-sounds`.
+**Check:** if you like, you can verify the install so far with the
+command below, which prints the help of `tlst-text-sounds`; then go on
+to step 3.
+
+```bash
+tlst-text-sounds --help
+```
 
 **If it fails:** if npm reported `EACCES`, it cannot write where your
 Node is installed: install Node with `nvm`, as in step 1, and repeat
