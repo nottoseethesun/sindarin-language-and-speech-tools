@@ -3,11 +3,11 @@
  * LXD: the gate passes in a copy of the repo; the package npm packs
  * installs as the commands of the computer by the README's steps 2 and 3,
  * `tlst-install` installing the rest, and its commands read the user's
- * files from the user's home, write nothing in their own folder, look a
- * word up in the lexicon and speak a text; and it installs as a
- * dependency of another project, with no git dependency, its commands,
- * the README's example of a text's sounds and the voice's library
- * running there. npm is npm 12.
+ * files from the user's home, write nothing in their own folder, look
+ * "friend" up in the lexicon, as step 4 does, and speak a text; and it
+ * installs as a dependency of another project, with no git dependency,
+ * its commands, the README's example of a text's sounds and the voice's
+ * library running there. npm is npm 12.
  * @module test/lxd-package.test
  *
  * LXD runs on Linux alone, for a user it lets run containers. Where it
@@ -45,7 +45,7 @@ import {
   remove,
   writingFile,
 } from "crypto-price-fetchers/lib/lxd-system-test";
-import { EVERY_PART_THERE } from "../lib/install.js";
+import { EVERY_PART_THERE, FIRST_TRY } from "../lib/install.js";
 import { readmeExamples } from "./helpers/readme-examples.js";
 
 /** How long setting the container up may take: each of launching it, installing Node and copying the repo's files in. */
@@ -213,7 +213,7 @@ describe(
     );
 
     it(
-      "installs from the archive npm packs as the commands of the computer, by the README's steps 2 and 3, and its commands read the user's files from the user's home, write nothing in their own folder, and, once tlst-install has installed the rest, look a word up in the lexicon and speak a text",
+      "installs from the archive npm packs as the commands of the computer, by the README's steps 2 and 3, and its commands read the user's files from the user's home, write nothing in their own folder, and, once tlst-install has installed the rest, look friend up in the lexicon, as step 4 does, and speak a text",
       { timeout: INSTALL_LIMIT_MS + REST_LIMIT_MS },
       async () => {
         const options = { limitMs: INSTALL_LIMIT_MS };
@@ -280,10 +280,11 @@ describe(
           limitMs: REST_LIMIT_MS,
           input: Buffer.from("y\ny\n"),
         });
-        assert.equal(rest.trimEnd().split("\n").at(-1), EVERY_PART_THERE);
+        assert.equal(rest.includes(`\n${EVERY_PART_THERE}\n`), true);
+        assert.equal(rest.trimEnd().split("\n").at(-1), `  ${FIRST_TRY}`);
         assert.match(
-          await user(["tlst-eldamo-lookup", "gloss", "moon"]),
-          /Ithil {2}\[n\] "Moon"/,
+          await user(FIRST_TRY.split(" ")),
+          /\n s {4}mellon {2}\[n\] "friend"/,
         );
         await user([
           "tlst-spoken-reading",

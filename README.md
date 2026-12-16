@@ -53,6 +53,7 @@ browser, and are written for nothing else.
   - [1. Check Node](#1-check-node)
   - [2. Install the Tools](#2-install-the-tools)
   - [3. Install the Rest](#3-install-the-rest)
+  - [4. Say Friend and Enter](#4-say-friend-and-enter)
   - [Update](#update)
   - [Uninstall](#uninstall)
 - [Run](#run)
@@ -69,7 +70,7 @@ browser, and are written for nothing else.
 ## Install
 
 Run the steps in order, in a terminal; on Windows, in Command Prompt.
-Step 3 is needed only by the tools it names.
+Step 3 is needed only by the tools it names, and step 4 only tries one.
 
 ### 1. Check Node
 
@@ -84,11 +85,14 @@ node --version
 **If not:** install Node with [`nvm`](https://github.com/nvm-sh/nvm),
 which keeps any versions you already have, then check again.
 
-On macOS, first:
+On macOS, with [Homebrew](https://brew.sh), install `nvm`, and have
+each new terminal load it:
 
 ```bash
-xcode-select --install
-touch ~/.zshrc
+brew install nvm
+mkdir -p ~/.nvm
+echo 'export NVM_DIR="$HOME/.nvm"' >> ~/.zshrc
+echo "[ -s $(brew --prefix nvm)/nvm.sh ] && . $(brew --prefix nvm)/nvm.sh" >> ~/.zshrc
 ```
 
 On Debian or Ubuntu, first:
@@ -98,13 +102,13 @@ sudo apt update
 sudo apt install curl
 ```
 
-On Linux and macOS, with or without Homebrew, install `nvm`:
+On Linux, install `nvm`:
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 ```
 
-Then, in a new terminal:
+Then, on macOS and Linux, in a new terminal:
 
 ```bash
 nvm install --lts
@@ -184,13 +188,30 @@ Homebrew on macOS, or Chocolatey on Windows, by the commands of
 [Install Manually](docs/install-manually.md#2-install-espeak-ng-and-ffmpeg).
 Then it checks each part.
 
-**Check:** its last line is `Everything the tools need is installed.`
+**Check:** it prints `Everything the tools need is installed.`, then the
+command that step 4 runs.
 
-**If it fails:** the lines above it name each part that is missing. If
+**If it fails:** the lines above its end name each part that is missing. If
 a program was installed just now, open a new terminal, and run the
 command above again: it checks each part again, and installs only what
 is still missing. Otherwise, install that part by hand, as
 [Install Manually](docs/install-manually.md) says.
+
+### 4. Say Friend and Enter
+
+Optional, after step 3: it tries the lexicon with the riddle of the
+Doors of Durin in *The Lord of the Rings*, whose inscription,
+*pedo mellon a minno*, says "speak, friend, and enter", or "say 'friend'
+and enter".
+
+```bash
+tlst-eldamo-lookup gloss friend
+```
+
+**Check:** among the words it lists is `mellon`, the Elvish word for
+"friend", which opens the doors.
+
+**If it fails:** run step 3 again.
 
 ### Update
 
@@ -267,7 +288,16 @@ Undo the steps you took:
    nvm uninstall <version>
    ```
 
-5. Remove `nvm`, if nothing else uses it. On Linux and macOS, follow
+5. Remove `nvm`, if nothing else uses it. On macOS, delete the two lines
+   that step 1 added to `~/.zshrc`, which begin `export NVM_DIR` and
+   `[ -s`, then:
+
+   ```bash
+   brew uninstall nvm
+   rm -rf ~/.nvm
+   ```
+
+   On Linux, follow
    [its removal steps](https://github.com/nvm-sh/nvm#uninstalling--removal).
    On Windows, in a Command Prompt run as administrator:
 
