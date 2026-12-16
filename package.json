@@ -1,6 +1,6 @@
 {
   "name": "tolkien-language-and-speech-tools",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Tools for writing and speaking the languages J. R. R. Tolkien invented, today Sindarin and Quenya: a lookup in the Eldamo lexicon, a text written as its sounds, a spoken reading by a neural voice, and a web page that plays the reading",
   "keywords": [
     "tolkien",
